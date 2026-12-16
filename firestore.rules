@@ -1,0 +1,527 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Tú Asesor (Concursos de Mérito CNSC / SIMO)
+// ===============================================================
+//
+// Authority Model (Zero-Trust RBAC):
+//   Roles ('root', 'admin', 'usuario') are derived EXCLUSIVELY from
+//   Firebase Auth Custom Claims (`request.auth.token.rol`), managed
+//   server-side via Firebase Admin SDK (`gestionarUsuarioAdmin`).
+//   Client-supplied `rol` fields in Firestore are NEVER trusted for
+//   authorization decisions.
+//
+// Collection: /perfiles/{uid}
+// Document ID: Firebase Auth UID (`request.auth.uid`)
+// Contains PII (nombre, ciudad, cargo, intereses) -> owner or admin/root only.
+// Fields:
+//   - nombre: string (required, 0..120 chars)
+//   - ciudad: string (optional, 0..80 chars)
+//   - cargo: string (optional, 0..120 chars)
+//   - expAnios: int (optional, 0..70)
+//   - intereses: string (optional, 0..300 chars)
+//   - nivelEstudios: int (optional, 0..3)
+//   - autoevaluacion: list<int> (optional, fixed size 3, each int 1..5)
+//   - rol: string (required, enum ['root','admin','usuario']; 'usuario' on create,
+//                  immutable for owner and non-root admin; UI metadata only)
+//   - puedePruebas: bool (required; false on create, immutable for owner)
+//   - preferenciasWidget: map (optional, max 10 keys; tighten sub-keys once finalized)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & owner update)
+// Delete: DENIED on client (handled atomically by `eliminarCuentaYDatos` Cloud Function).
+//
+// Subcollection: /perfiles/{uid}/tareas/{tareaId}
+// Document ID: auto-generated ID
+// Fields:
+//   - titulo: string (required, 1..200 chars)
+//   - completada: bool (required)
+//   - prioridad: string (required, enum ['baja','media','alta'])
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
+//
+// Collection: /preguntas/{preguntaId}
+// Document ID: auto-generated ID (linked 1:1 with /claves/{preguntaId})
+// Fields:
+//   - enunciado: string (required, 5..600 chars)
+//   - opciones: list<string> (required, size 2..6, each item 1..300 chars)
+//   - categoria: string (required, 1..60 chars)
+//   - activa: bool (required)
+//   - creadoEn: timestamp (optional, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (optional, == request.time on create & when updated)
+// Note: Answer keys (`correcta`, `explicacion`) are strictly excluded here.
+//
+// Collection: /claves/{preguntaId}
+// Document ID: matches /preguntas/{preguntaId}
+// Access: Admin/Root ONLY (students NEVER read; `calificarPrueba` reads via Admin SDK).
+// Fields:
+//   - correcta: int (required, 0..5)
+//   - explicacion: string (optional, 0..600 chars)
+//   - actualizadoEn: timestamp (optional, == request.time on create & when updated)
+//
+// Collection: /resultados/{resultadoId}
+// Document ID: auto-generated ID (created exclusively by `calificarPrueba` Cloud Function)
+// Fields (server-managed):
+//   - usuarioId: string (owner UID, used to authorize read queries)
+//   - puntaje, total, detalle, creadoEn, etc. (immutable from client; all client writes denied)
+//
+// Collection: /citas/{citaId}
+// Document ID: auto-generated ID
+// Fields:
+//   - usuarioId: string (required, == request.auth.uid on create, 1..128 chars, immutable)
+//   - usuarioNombre: string (required, 1..120 chars, immutable for owner)
+//   - tipo: string (required, enum ['Asesoría','Simulacro de prueba','Revisión de hoja de vida SIMO'],
+//                   immutable for owner)
+//   - inicio: timestamp (required, > request.time on create and when rescheduled by owner)
+//   - estado: string (required, 'programada' on create; owner may set ['programada','cancelada']
+//                     while not 'completada'; admin/root may set ['programada','cancelada','completada','reprogramada'])
+//   - notas: string (required, 0..400 chars)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//
+// Collection: /noticias/{noticiaId}
+// Document ID: auto-generated ID (public CNSC merit news, zero PII)
+// Fields:
+//   - titulo: string (required, 3..200 chars)
+//   - fuente: string (required, 2..80 chars)
+//   - url: string (required, 10..1000 chars, matches ^https://)
+//   - resumen: string (optional, 0..500 chars)
+//   - fechaPublicacion: timestamp (optional)
+//   - activa: bool (optional)
+//   - creadoEn: timestamp (optional, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (optional, == request.time on create & when updated)
+//
+// Collections: /rate_limits/{uid} and /auditoria/{logId}
+// Access: DENIED for all clients (Firebase Admin SDK / Cloud Functions only).
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions — Authentication, RBAC & Ownership
+    // ===============================================================
+
+    // Check if the caller is authenticated with Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Alias matching Tu Asesor domain naming
+    function isSignedIn() {
+      return isAuthenticated();
+    }
+
+    // Safely verify Firebase Auth Custom Claim `rol` without risking
+    // CEL property-undefined errors when the claim is absent.
+    function hasRoleClaim(allowedRoles) {
+      return isSignedIn()
+        && ('rol' in request.auth.token)
+        && request.auth.token.rol is string
+        && request.auth.token.rol in allowedRoles;
+    }
+
+    // Root super-administrator (Custom Claim rol == 'root')
+    function isRoot() {
+      return hasRoleClaim(['root']);
+    }
+
+    // Non-root administrator (Custom Claim rol == 'admin')
+    function isAdminOnly() {
+      return hasRoleClaim(['admin']);
+    }
+
+    // Any administrator (Custom Claim rol in ['root', 'admin'])
+    function isAdminOrRoot() {
+      return hasRoleClaim(['root', 'admin']);
+    }
+
+    // Verify caller owns the path-scoped document
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Verify `usuarioId` matches the authenticated caller on create
+    function uidUnchanged() {
+      return isSignedIn()
+        && ('usuarioId' in request.resource.data)
+        && request.resource.data.usuarioId == request.auth.uid;
+    }
+
+    // Verify `usuarioId` is never reassigned on update
+    function uidNotModified() {
+      return ('usuarioId' in request.resource.data)
+        && ('usuarioId' in resource.data)
+        && request.resource.data.usuarioId == resource.data.usuarioId;
+    }
+
+    // Check whether an authenticated user has exam access enabled on their profile
+    function puedePresentarPruebas() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/perfiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.get('puedePruebas', false) == true;
+    }
+
+    // ===============================================================
+    // Helper Functions — Schema, Types, Bounds & Immutability
+    // ===============================================================
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function affectedKeysOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStringLen(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isIntRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string
+        && url.size() >= 10
+        && url.size() <= 1000
+        && url.matches('^https://[^\\s]+$');
+    }
+
+    // Protect optional `creadoEn` against modification or backdating on update
+    function optionalCreadoEnImmutable() {
+      return (!('creadoEn' in resource.data)
+          && (!('creadoEn' in request.resource.data)
+              || request.resource.data.creadoEn == request.time))
+        || (('creadoEn' in resource.data)
+          && ('creadoEn' in request.resource.data)
+          && request.resource.data.creadoEn == resource.data.creadoEn);
+    }
+
+    // Protect optional `actualizadoEn` against spoofing or deletion on update
+    function optionalActualizadoEnValid() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['actualizadoEn'])
+        || (('actualizadoEn' in request.resource.data)
+            && request.resource.data.actualizadoEn == request.time);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    // Deep inspection for 3-element Likert self-assessment array (each int 1..5)
+    function isValidAutoevaluacion(listVal) {
+      return listVal is list
+        && listVal.size() == 3
+        && isIntRange(listVal[0], 1, 5)
+        && isIntRange(listVal[1], 1, 5)
+        && isIntRange(listVal[2], 1, 5);
+    }
+
+    // Bounded map for widget preferences (tighten allowed sub-keys once schema is finalized)
+    function isValidPreferenciasWidget(widgetMap) {
+      return widgetMap is map && widgetMap.size() <= 10;
+    }
+
+    function isValidPerfil(data) {
+      return hasOnlyAllowedFields(data, [
+          'nombre', 'ciudad', 'cargo', 'expAnios', 'intereses',
+          'nivelEstudios', 'autoevaluacion', 'rol', 'puedePruebas',
+          'preferenciasWidget', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'nombre', 'rol', 'puedePruebas', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.nombre, 0, 120)
+        && (!('ciudad' in data) || isStringLen(data.ciudad, 0, 80))
+        && (!('cargo' in data) || isStringLen(data.cargo, 0, 120))
+        && (!('expAnios' in data) || isIntRange(data.expAnios, 0, 70))
+        && (!('intereses' in data) || isStringLen(data.intereses, 0, 300))
+        && (!('nivelEstudios' in data) || isIntRange(data.nivelEstudios, 0, 3))
+        && (!('autoevaluacion' in data) || isValidAutoevaluacion(data.autoevaluacion))
+        && (!('preferenciasWidget' in data) || isValidPreferenciasWidget(data.preferenciasWidget))
+        && data.rol is string
+        && data.rol in ['root', 'admin', 'usuario']
+        && data.puedePruebas is bool
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    function isValidTarea(data) {
+      return hasOnlyAllowedFields(data, [
+          'titulo', 'completada', 'prioridad', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'titulo', 'completada', 'prioridad', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.titulo, 1, 200)
+        && data.completada is bool
+        && data.prioridad is string
+        && data.prioridad in ['baja', 'media', 'alta']
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    // Deep inspection for 2..6 answer option strings
+    function isValidOpcionItem(item) {
+      return isStringLen(item, 1, 300);
+    }
+
+    function isValidOpciones(opciones) {
+      return opciones is list
+        && opciones.size() >= 2
+        && opciones.size() <= 6
+        && isValidOpcionItem(opciones[0])
+        && isValidOpcionItem(opciones[1])
+        && (opciones.size() < 3 || isValidOpcionItem(opciones[2]))
+        && (opciones.size() < 4 || isValidOpcionItem(opciones[3]))
+        && (opciones.size() < 5 || isValidOpcionItem(opciones[4]))
+        && (opciones.size() < 6 || isValidOpcionItem(opciones[5]));
+    }
+
+    function isValidPregunta(data) {
+      return hasOnlyAllowedFields(data, [
+          'enunciado', 'opciones', 'categoria', 'activa', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, ['enunciado', 'opciones', 'categoria', 'activa'])
+        && isStringLen(data.enunciado, 5, 600)
+        && isValidOpciones(data.opciones)
+        && isStringLen(data.categoria, 1, 60)
+        && data.activa is bool
+        && (!('creadoEn' in data) || data.creadoEn is timestamp)
+        && (!('actualizadoEn' in data) || data.actualizadoEn is timestamp);
+    }
+
+    function isValidClave(data) {
+      return hasOnlyAllowedFields(data, ['correcta', 'explicacion', 'actualizadoEn'])
+        && hasRequiredFields(data, ['correcta'])
+        && isIntRange(data.correcta, 0, 5)
+        && (!('explicacion' in data) || isStringLen(data.explicacion, 0, 600))
+        && (!('actualizadoEn' in data) || data.actualizadoEn is timestamp);
+    }
+
+    function isValidCita(data) {
+      return hasOnlyAllowedFields(data, [
+          'usuarioId', 'usuarioNombre', 'tipo', 'inicio', 'estado', 'notas', 'creadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'usuarioId', 'usuarioNombre', 'tipo', 'inicio', 'estado', 'notas', 'creadoEn'
+        ])
+        && isStringLen(data.usuarioId, 1, 128)
+        && isStringLen(data.usuarioNombre, 1, 120)
+        && data.tipo is string
+        && data.tipo in [
+          'Asesoría',
+          'Simulacro de prueba',
+          'Revisión de hoja de vida SIMO'
+        ]
+        && data.inicio is timestamp
+        && data.estado is string
+        && data.estado in ['programada', 'cancelada', 'completada', 'reprogramada']
+        && isStringLen(data.notas, 0, 400)
+        && data.creadoEn is timestamp;
+    }
+
+    function isValidNoticia(data) {
+      return hasOnlyAllowedFields(data, [
+          'titulo', 'fuente', 'url', 'resumen',
+          'fechaPublicacion', 'activa', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, ['titulo', 'fuente', 'url'])
+        && isStringLen(data.titulo, 3, 200)
+        && isStringLen(data.fuente, 2, 80)
+        && isValidHttpsUrl(data.url)
+        && (!('resumen' in data) || isStringLen(data.resumen, 0, 500))
+        && (!('fechaPublicacion' in data) || data.fechaPublicacion is timestamp)
+        && (!('activa' in data) || data.activa is bool)
+        && (!('creadoEn' in data) || data.creadoEn is timestamp)
+        && (!('actualizadoEn' in data) || data.actualizadoEn is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User Profiles (PII-protected; strict anti-escalation RBAC)
+    match /perfiles/{uid} {
+      allow read: if isOwner(uid) || isAdminOrRoot();
+
+      allow create: if isOwner(uid)
+        && isValidPerfil(request.resource.data)
+        && request.resource.data.rol == 'usuario'
+        && request.resource.data.puedePruebas == false
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow update: if isValidPerfil(request.resource.data)
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && (
+          // Owner: non-privileged profile fields only; cannot alter rol, puedePruebas, or creadoEn
+          (isOwner(uid)
+            && affectedKeysOnly([
+              'nombre', 'ciudad', 'cargo', 'expAnios', 'intereses',
+              'nivelEstudios', 'autoevaluacion', 'preferenciasWidget', 'actualizadoEn'
+            ])
+            && areImmutableFieldsUnchanged(['rol', 'puedePruebas', 'creadoEn'])
+            && request.resource.data.rol == resource.data.rol
+            && request.resource.data.puedePruebas == resource.data.puedePruebas
+            && request.resource.data.actualizadoEn == request.time)
+          ||
+          // Non-root Admin: may manage ONLY standard 'usuario' profiles (zero privilege escalation)
+          (isAdminOnly()
+            && resource.data.get('rol', '') == 'usuario'
+            && affectedKeysOnly(['puedePruebas', 'nombre', 'actualizadoEn'])
+            && areImmutableFieldsUnchanged(['rol', 'creadoEn'])
+            && request.resource.data.rol == 'usuario'
+            && optionalActualizadoEnValid())
+          ||
+          // Root: may manage exam access, profile role metadata, and display name
+          (isRoot()
+            && affectedKeysOnly(['puedePruebas', 'rol', 'nombre', 'actualizadoEn'])
+            && areImmutableFieldsUnchanged(['creadoEn'])
+            && request.resource.data.rol in ['root', 'admin', 'usuario']
+            && optionalActualizadoEnValid())
+        );
+
+      // Account deletion is handled exclusively by `eliminarCuentaYDatos` Cloud Function (Admin SDK)
+      allow delete: if false;
+
+      // 2. Per-User Study Tasks Subcollection
+      match /tareas/{tareaId} {
+        allow read: if isOwner(uid) || isAdminOrRoot();
+
+        allow create: if isOwner(uid)
+          && existsAfter(/databases/$(database)/documents/perfiles/$(uid))
+          && isValidTarea(request.resource.data)
+          && request.resource.data.creadoEn == request.time
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow update: if isOwner(uid)
+          && isValidTarea(request.resource.data)
+          && affectedKeysOnly(['titulo', 'completada', 'prioridad', 'actualizadoEn'])
+          && areImmutableFieldsUnchanged(['creadoEn'])
+          && request.resource.data.creadoEn == resource.data.creadoEn
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // 3. CNSC Question Bank (decoupled from answer keys)
+    match /preguntas/{preguntaId} {
+      allow read: if isAdminOrRoot() || puedePresentarPruebas();
+
+      allow create: if isAdminOrRoot()
+        && isValidPregunta(request.resource.data)
+        && (!('creadoEn' in request.resource.data)
+            || request.resource.data.creadoEn == request.time)
+        && (!('actualizadoEn' in request.resource.data)
+            || request.resource.data.actualizadoEn == request.time);
+
+      allow update: if isAdminOrRoot()
+        && isValidPregunta(request.resource.data)
+        && optionalCreadoEnImmutable()
+        && optionalActualizadoEnValid();
+
+      allow delete: if isAdminOrRoot();
+    }
+
+    // 4. Exam Answer Keys (Admin/Root ONLY; students NEVER read; graded by `calificarPrueba`)
+    match /claves/{preguntaId} {
+      allow read: if isAdminOrRoot();
+
+      allow create: if isAdminOrRoot()
+        && isValidClave(request.resource.data)
+        && (!('actualizadoEn' in request.resource.data)
+            || request.resource.data.actualizadoEn == request.time);
+
+      allow update: if isAdminOrRoot()
+        && isValidClave(request.resource.data)
+        && optionalActualizadoEnValid();
+
+      allow delete: if isAdminOrRoot();
+    }
+
+    // 5. Graded Exam Results (immutable client-side; written only by `calificarPrueba`)
+    match /resultados/{resultadoId} {
+      allow read: if isSignedIn()
+        && (resource.data.usuarioId == request.auth.uid || isAdminOrRoot());
+
+      allow create, update, delete: if false;
+    }
+
+    // 6. Advisory & Mock-Exam Appointments
+    match /citas/{citaId} {
+      allow read: if isSignedIn()
+        && (resource.data.usuarioId == request.auth.uid || isAdminOrRoot());
+
+      allow create: if isSignedIn()
+        && uidUnchanged()
+        && isValidCita(request.resource.data)
+        && request.resource.data.estado == 'programada'
+        && request.resource.data.inicio > request.time
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if isValidCita(request.resource.data)
+        && uidNotModified()
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && (
+          (isSignedIn()
+            && resource.data.usuarioId == request.auth.uid
+            && resource.data.estado != 'completada'
+            && affectedKeysOnly(['estado', 'inicio', 'notas'])
+            && areImmutableFieldsUnchanged(['usuarioId', 'usuarioNombre', 'tipo', 'creadoEn'])
+            && request.resource.data.estado in ['programada', 'cancelada']
+            && (request.resource.data.inicio == resource.data.inicio
+                || request.resource.data.inicio > request.time))
+          ||
+          isAdminOrRoot()
+        );
+
+      allow delete: if isSignedIn()
+        && (resource.data.usuarioId == request.auth.uid || isAdminOrRoot());
+    }
+
+    // 7. Curated CNSC Merit News (authenticated read, admin/root write)
+    match /noticias/{noticiaId} {
+      allow read: if isSignedIn();
+
+      allow create: if isAdminOrRoot()
+        && isValidNoticia(request.resource.data)
+        && (!('creadoEn' in request.resource.data)
+            || request.resource.data.creadoEn == request.time)
+        && (!('actualizadoEn' in request.resource.data)
+            || request.resource.data.actualizadoEn == request.time);
+
+      allow update: if isAdminOrRoot()
+        && isValidNoticia(request.resource.data)
+        && optionalCreadoEnImmutable()
+        && optionalActualizadoEnValid();
+
+      allow delete: if isAdminOrRoot();
+    }
+
+    // 8. Internal Rate-Limit Counters (Admin SDK / Cloud Functions only)
+    match /rate_limits/{uid} {
+      allow read, write: if false;
+    }
+
+    // 9. Security & Admin Audit Log (Admin SDK / Cloud Functions only)
+    match /auditoria/{logId} {
+      allow read, write: if false;
+    }
+
+    // 10. Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

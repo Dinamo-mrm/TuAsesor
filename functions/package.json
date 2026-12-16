@@ -1,0 +1,17 @@
+{
+  "name": "tuasesor-functions",
+  "version": "2.0.0",
+  "description": "Cloud Functions v2 Zero-Trust para Tu Asesor (calificacion server-side, chatbot hibrido, RBAC y eliminacion de cuentas Play Store)",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check src/guardrails.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.2.0"
+  }
+}
