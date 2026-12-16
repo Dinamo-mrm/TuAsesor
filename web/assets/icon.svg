@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Emblema Tú Asesor">
+  <rect width="64" height="64" rx="16" fill="#061126"/>
+  <path d="M32 9L50 16.5V31C50 43.2 42.1 51.8 32 56C21.9 51.8 14 43.2 14 31V16.5L32 9Z" fill="none" stroke="#f0b94a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 16L34.3 22.7L41 25L34.3 27.3L32 34L29.7 27.3L23 25L29.7 22.7Z" fill="#f0b94a"/>
+  <path d="M23 45L29 33M32 48V35M41 45L35 33" stroke="#f0b94a" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

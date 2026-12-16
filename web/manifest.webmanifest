@@ -1,0 +1,49 @@
+{
+  "name": "Tú Asesor — Concursos de Mérito",
+  "short_name": "Tú Asesor",
+  "description": "Plataforma de acompañamiento, simulacros CNSC, encaje OPEC y asesorías para concursos de mérito.",
+  "lang": "es-CO",
+  "start_url": "/#inicio",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#061126",
+  "theme_color": "#061126",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mi Panel y Widgets",
+      "short_name": "Panel",
+      "url": "/#mio"
+    },
+    {
+      "name": "Portal de Pruebas",
+      "short_name": "Pruebas",
+      "url": "/#pruebas"
+    },
+    {
+      "name": "Agendar Asesoría",
+      "short_name": "Agenda",
+      "url": "/#agenda"
+    }
+  ]
+}

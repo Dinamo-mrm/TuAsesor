@@ -1,100 +1,238 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tú Asesor | Concursos de mérito</title>
-<meta name="claude:search" content="Página de Tú Asesor con servicios de apoyo para concursos de mérito. Incluye portal de pruebas, panel de usuarios y permisos, informes, chatbot y agendamiento, en modo demostración. Estilo azul oscuro y dorado.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f3f6fb;--card:#fff;--tx:#0a1a33;--mu:#506078;--line:#ccd6e6;--acc:#8a5d0a;--gold:#f0b94a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#061126;--card:#0d1d3b;--tx:#eef3fb;--mu:#a9b8d2;--line:#243a62;--acc:#f0b94a;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#061126;--card:#0d1d3b;--tx:#eef3fb;--mu:#a9b8d2;--line:#243a62;--acc:#f0b94a;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Figtree,system-ui,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}header a.logo{font:700 1.3rem Fraunces,serif;color:var(--tx);text-decoration:none}
-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px}nav:empty{display:none}nav a{color:var(--tx);text-decoration:none;padding:6px 14px;border-radius:20px;white-space:nowrap}nav a.on{background:var(--gold);color:#0a1a33}
-main{max-width:760px;margin:auto;padding:16px 16px 90px}section{display:none}section.on{display:block}
-h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1}h1{font-size:clamp(2.3rem,9vw,4rem);margin:28px 0 12px}
-.ruta{list-style:none;padding:0;margin:36px 0;counter-reset:p}.ruta li{counter-increment:p;position:relative;padding:0 0 30px 62px}
-.ruta li::before{content:counter(p);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;border:2px solid var(--acc);color:var(--acc);display:grid;place-items:center;font:700 1.2rem Fraunces,serif}
-.ruta li:not(:last-child)::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;border-left:2px dashed var(--acc)}.ruta b{display:block;font-size:1.15rem}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0;overflow-x:auto}
-button,.b,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);color:var(--tx)}
-button,.b{cursor:pointer;background:var(--gold);color:#0a1a33;border:0;font-weight:600;text-decoration:none;display:inline-block;margin:3px 0}
-input,select{width:100%;margin:4px 0}input[type=checkbox],input[type=radio]{width:auto;margin-right:6px}
-label{display:block}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}small{color:var(--mu)}
-#bot{position:fixed;right:12px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:min(340px,calc(100% - 24px))}#bot summary{list-style:none;cursor:pointer;background:var(--gold);color:#0a1a33;font-weight:600;border-radius:24px;padding:10px 16px;width:max-content;margin-left:auto}#log{max-height:40vh;overflow:auto}
-</style></head><body>
-<header><a class="logo" href="#inicio">Tú Asesor</a><a class="b" id="acceso" href="#login">Iniciar sesión</a></header>
-<nav id="nav"></nav><main>
-<section id="inicio"><h1>Tu ruta al cargo por mérito</h1><p>Te acompaño paso a paso, desde revisar tu perfil hasta preparar la prueba.</p>
-<a class="b" target="_blank" rel="noopener" href="https://wa.me/573176871395?text=Hola%2C%20quiero%20asesor%C3%ADa%20para%20un%20concurso%20de%20m%C3%A9rito">Empezar por WhatsApp</a>
-<ol class="ruta" id="serv"></ol>
-<p><a class="b" target="_blank" rel="noopener" href="https://wa.me/p/26827593816894482/573176871395">Ver portafolio</a></p>
-<p>Compartir: <a class="b" target="_blank" rel="noopener" id="fb">Facebook</a> <a class="b" target="_blank" rel="noopener" id="x">X</a> <a class="b" target="_blank" rel="noopener" id="wa">WhatsApp</a></p></section>
-<section id="login"><h2>Iniciar sesión</h2><div class="c"><p>Acceso de demostración, sin contraseña. Elige una cuenta.</p><select id="who" aria-label="Cuenta"></select><button id="entrar">Entrar</button></div></section>
-<section id="mio"><h2>Mi panel</h2><div id="d-mio"></div></section><section id="perfil"><h2>Mi perfil</h2><div id="d-perfil"></div></section><section id="encaje"><h2>Encaje a perfiles</h2><div id="d-encaje"></div></section><section id="noticias"><h2>Noticias de interés</h2><div class="c"><a target="_blank" rel="noopener" href="https://newsroom.rcnradio.com/colombia/concurso-docente-2026-cnsc-cambia-fechas-de-inscripcion-y-asi-queda-el-cronograma">Concurso docente: inscripciones reprogramadas hacia 2027 (RCN Radio)</a></div><div class="c"><a target="_blank" rel="noopener" href="https://www.pulzo.com/nacion/cnsc-reporto-65000-vacantes-2026-PP5371893">Cifras de vacantes de la CNSC en 2026 (Pulzo)</a></div><small>Selección del 15 de diciembre de 2026. Confirma fechas en la CNSC.</small></section><section id="pruebas"><h2>Portal de pruebas</h2><div id="quiz"></div></section>
-<section id="panel"><h2>Panel del administrador</h2><div id="admin"></div></section>
-<section id="informes"><h2>Informes</h2><div id="rep"></div></section>
-<section id="agenda"><h2>Programar actividad</h2><div class="c"><select id="tipo"><option>Asesoría</option><option>Simulacro de prueba</option><option>Revisión de hoja de vida SIMO</option></select><input type="datetime-local" id="cuando"><button id="ag">Programar</button><div id="citas"></div></div></section>
-</main>
-<details id="bot"><summary>Asistente</summary><div class="c"><div id="log" aria-live="polite"></div><input id="q" placeholder="Escribe tu pregunta"><button id="send">Enviar</button></div></details>
-<script>
-const $=i=>document.getElementById(i);
-const el=(t,txt,p,a)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;Object.assign(e,a||{});p&&p.appendChild(e);return e};
-const base={users:[{n:'Root DinamoDev',rol:'root',admin:true,p:true},{n:'Tú Asesor',rol:'admin',admin:true,p:true},{n:'Carlos Eduardo Barahona',admin:false,p:true,perfil:{cargo:'Analista TIC',exp:10}}],res:[],citas:[]};
-let db=base;try{db=JSON.parse(localStorage.getItem('ta2'))||base}catch(e){}
-let me=null;try{const v=sessionStorage.getItem('ta-me');if(v!==null&&db.users[+v])me=+v}catch(e){}const save=()=>{try{localStorage.setItem('ta2',JSON.stringify(db))}catch(e){}};
-const views={pruebas:'Pruebas',agenda:'Agenda',panel:'Panel',informes:'Informes'};
-[['Verificación de perfiles por convocatoria','Reviso que cumplas los requisitos de cada convocatoria.'],['Selección de vacante','Te ayudo a identificar la mejor vacante según tu perfil y objetivos.'],['Verificación de hoja de vida SIMO','Reviso y optimizo tu hoja de vida en SIMO para que esté conforme.'],['Material de estudio','Alineado al manual de funciones de la convocatoria.']].forEach((s,i)=>{const d=el('li',null,$('serv'));el('b',s[0],d);el('span',s[1],d)});
-const Q=[['¿Qué principio rige el ingreso a los empleos de carrera?',['El mérito','La antigüedad','El sorteo'],0],['¿Qué plataforma usa la CNSC para inscribirse?',['SECOP','SIMO','SIGEP'],1],['¿Qué norma regula el empleo público y la carrera administrativa?',['Ley 100 de 1993','Ley 80 de 1993','Ley 909 de 2004'],2]];
-function quiz(){const b=$('quiz');b.textContent='';const u=db.users[me];if(!u.p){el('p','No tienes permiso para presentar pruebas. Solicítalo al administrador.',b);return}
-Q.forEach((q,i)=>{const d=el('div',null,b,{className:'c'});el('b',q[0],d);q[1].forEach((o,j)=>{const l=el('label',null,d);el('input',null,l,{type:'radio',name:'q'+i,value:j});l.append(o)})});
-const out=el('p',null,b);el('button','Enviar respuestas',b,{onclick(){const a=Q.map((_,i)=>b.querySelector(`[name=q${i}]:checked`));if(a.includes(null)){out.textContent='Responde todas las preguntas.';return}const s=a.filter((x,i)=>+x.value===Q[i][2]).length;db.res.push({u:u.n,s,f:new Date().toLocaleDateString('es-CO')});save();out.textContent=`Resultado: ${s} de ${Q.length}`}})}
-function admin(){const b=$('admin');b.textContent='';if(!db.users[me].admin){el('p','Solo el administrador puede ver este panel.',b);return}
-el('p',`Usuarios: ${db.users.length} · Pruebas: ${db.res.length} · Citas: ${db.citas.length}`,b);
-db.users.forEach(u=>{if(u.rol==='root'&&db.users[me].rol!=='root')return;const d=el('div',null,b,{className:'c'});el('b',u.n,d);const h=db.res.filter(r=>r.u===u.n);el('div',h.length?`Última prueba: ${h.at(-1).s}/${Q.length}`:'Sin pruebas',d);const l=el('label',null,d);el('input',null,l,{type:'checkbox',checked:u.p,onchange(e){u.p=e.target.checked;save()}});l.append('Puede presentar pruebas');if(db.users[me].rol==='root'&&u.rol!=='root'){const m=el('label',null,d);el('input',null,m,{type:'checkbox',checked:u.admin,onchange(e){u.admin=e.target.checked;save();admin()}});m.append('Es administrador')}});
-const i=el('input',null,b,{placeholder:'Nombre del nuevo usuario'});el('button','Crear usuario',b,{onclick(){const n=i.value.trim();if(n&&!db.users.some(u=>u.n===n)){db.users.push({n,admin:false,p:false});save();users();admin()}}})}
-function rep(){const b=$('rep');b.textContent='';const u=db.users[me],r=db.res.filter(x=>u.admin||x.u===u.n);if(!r.length){el('p','Aún no hay resultados. Presenta una prueba.',b);return}
-const t=el('table',null,el('div',null,b,{className:'c'}));[['Usuario','Puntaje','Fecha'],...r.map(x=>[x.u,x.s+'/'+Q.length,x.f])].forEach(f=>{const tr=el('tr',null,t);f.forEach(v=>el('td',v,tr))});
-el('p','Promedio: '+(r.reduce((a,x)=>a+x.s,0)/r.length).toFixed(1),b);
-el('button','Copiar CSV',b,{onclick(e){navigator.clipboard.writeText(['usuario,puntaje,fecha',...r.map(x=>`"${x.u.replace(/"/g,'""').replace(/^[=+\-@]/,"'$&")}",${x.s},${x.f}`)].join('\n')).then(()=>e.target.textContent='CSV copiado',()=>e.target.textContent='No se pudo copiar')}})}
-function citas(){const b=$('citas');b.textContent='';const u=db.users[me];db.citas.filter(c=>u.admin||c.u===u.n).forEach(c=>{const d=el('p',`${c.t} · ${c.u} · ${new Date(c.d).toLocaleString('es-CO')} `,b);const f=x=>x.toISOString().replace(/[-:]|\.\d{3}/g,'');const a=new Date(c.d),z=new Date(+a+36e5);el('a','Añadir a Google Calendar',d,{className:'b',target:'_blank',rel:'noopener',href:`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(c.t+' - Tú Asesor')}&dates=${f(a)}/${f(z)}`})})}
-$('ag').onclick=()=>{const d=$('cuando').value;if(!d||new Date(d)<new Date()){$('citas').textContent='Elige una fecha y hora futuras.';return}db.citas.push({u:db.users[me].n,t:$('tipo').value,d});save();citas()};
-const faq=[[/requisito|perfil/,'Reviso que cumplas los requisitos de cada convocatoria. Escríbeme por WhatsApp con el número OPEC.'],[/simo|hoja/,'Reviso y optimizo tu hoja de vida en SIMO.'],[/material|estudi/,'El material se alinea al manual de funciones de la convocatoria.'],[/vacante/,'Te ayudo a elegir la vacante según tu perfil y objetivos.'],[/precio|costo|valor/,'Las tarifas se confirman por WhatsApp: 317 687 1395.'],[/cita|agend|asesor|program/,'Te llevo a la agenda.','agenda'],[/prueba|simulacro/,'Te llevo al portal de pruebas.','pruebas']];
-function say(t){el('p',t,$('log'))}say('Hola, ¿en qué te ayudo?');
-function send(){const t=$('q').value.trim();if(!t)return;say('Tú: '+t);const m=faq.find(f=>f[0].test(t.toLowerCase()));say(m?m[1]:'No tengo esa respuesta. Escríbeme por WhatsApp: 317 687 1395.');$('q').value='';if(m&&m[2]){if(me===null)say('Inicia sesión para continuar.');setTimeout(()=>location.hash=m[2],900)}}
-$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};
-function users(){const s=$('who');s.textContent='';db.users.forEach((u,i)=>el('option',u.n,s,{value:i}))}
-function setMe(v){me=v;try{v===null?sessionStorage.removeItem('ta-me'):sessionStorage.setItem('ta-me',v)}catch(e){}}
-let destino='mio';
-function show(){let v=location.hash.slice(1)||'inicio';if(views[v]&&me===null){destino=v;v='login'}else if(!views[v]&&v!=='login')v='inicio';if(v==='login'&&me!==null)v='mio';
-const adm=me!==null&&db.users[me].admin;if(v==='panel'&&!adm)v='pruebas';
-document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===v));
-const n=$('nav');n.textContent='';if(me!==null)for(const k in views)if(k!=='panel'||adm)el('a',views[k],n,{href:'#'+k,className:k===v?'on':''});
-const a=$('acceso');a.textContent=me===null?'Iniciar sesión':'Cerrar sesión';a.href=me===null?'#login':'#inicio';
-if(me!==null){quiz();admin();rep();citas()}else['quiz','admin','rep','citas'].forEach(i=>$(i).textContent='')}
-$('entrar').onclick=()=>{setMe(+$('who').value);const d=destino;destino='mio';if(location.hash==='#'+d)show();else location.hash=d};
-$('acceso').onclick=()=>{if(me!==null){setMe(null);destino='mio';if(location.hash==='#inicio')setTimeout(show)}};
-const url=encodeURIComponent('https://wa.me/p/26827593816894482/573176871395');$('fb').href='https://www.facebook.com/sharer/sharer.php?u='+url;$('x').href='https://twitter.com/intent/tweet?url='+url;$('wa').href='https://wa.me/?text='+url;
-for(const k in views)delete views[k];Object.assign(views,{mio:'Mi panel',perfil:'Perfil',encaje:'Encaje',pruebas:'Pruebas',agenda:'Agenda',informes:'Informes',noticias:'Noticias',panel:'Usuarios'});
-const P=u=>u.perfil||(u.perfil={}),T=u=>u.tareas||(u.tareas=[]);
-const campos=[['ciudad','Ciudad'],['cargo','Cargo actual'],['exp','Años de experiencia','number'],['intereses','Intereses']],act=['Disciplina de estudio','Trabajo en equipo','Orientación al servicio'];
-function campo(b,t,p,a){const l=el('label',t,b);const i=el('input',null,l,a);i.value=p??'';return i}
-function mio(){const u=db.users[me],b=$('d-mio');b.textContent='';const r=db.res.filter(x=>x.u===u.n),t=T(u);
-el('div',`Pruebas: ${r.length} · Tareas: ${t.filter(x=>x.ok).length}/${t.length} · Citas: ${db.citas.filter(c=>c.u===u.n).length}`,b,{className:'c'});
-if(P(u).intereses)el('p','Intereses: '+P(u).intereses,b);const d=el('div',null,b,{className:'c'});el('b','Tareas',d);
-t.forEach(x=>{const l=el('label',null,d);el('input',null,l,{type:'checkbox',checked:x.ok,onchange(e){x.ok=e.target.checked;save();mio()}});l.append(x.t)});
-const n=el('input',null,d,{placeholder:'Nueva tarea'});el('button','Agregar tarea',d,{onclick(){if(n.value.trim()){t.push({t:n.value.trim(),ok:false});save();mio()}}})}
-function perfil(){const u=db.users[me],p=P(u),b=$('d-perfil');b.textContent='';const d=el('div',null,b,{className:'c'});
-campos.forEach(([k,t,y])=>campo(d,t,p[k],{type:y||'text'}).onchange=e=>{p[k]=e.target.value;save()});
-const s=el('select',null,el('label','Nivel de estudios terminado',d));['Sin indicar','Bachiller','Técnico o tecnólogo','Profesional'].forEach((t,i)=>el('option',t,s,{value:i}));s.value=p.est||0;s.onchange=()=>{p.est=+s.value;save()};
-act.forEach((t,i)=>{const r=campo(d,t+' (autoevaluación de 1 a 5)',(p.a||[])[i]||3,{type:'range',min:1,max:5});r.onchange=()=>{(p.a||(p.a=[]))[i]=+r.value;save()}});el('small','Los cambios se guardan al salir de cada campo.',d)}
-const peso=[40,40,20];
-function encaje(){const p=P(db.users[me]),b=$('d-encaje');b.textContent='';const out=el('div',null,null);
-const pinta=()=>{out.textContent='';[['Profesional TIC',3,2],['Técnico TIC',2,1],['Asistencial administrativo',1,0]].forEach(([n,e,x])=>{const v=[(p.est||0)>=e?1:0,x?Math.max(0,Math.min(1,(+p.exp||0)/x)):1,act.reduce((a,_,i)=>a+((p.a||[])[i]||3),0)/15],sum=peso.reduce((a,c)=>a+c,0);const pc=sum?Math.round(v.reduce((a,c,i)=>a+c*peso[i],0)/sum*100):0;const d=el('div',`${n}: ${pc} %`,out,{className:'c'});el('progress',null,d,{max:100,value:pc,style:'width:100%'});if(!v[0])el('small','Revisa el requisito de estudios.',d)})};
-['Peso de estudios','Peso de experiencia','Peso actitudinal'].forEach((t,i)=>{const r=campo(b,t,peso[i],{type:'range',min:0,max:100});r.oninput=()=>{peso[i]=+r.value;pinta()}});b.append(out);el('small','Perfiles de ejemplo. Orienta, no verifica requisitos oficiales.',b);pinta()}
-const rep0=rep;rep=function(){rep0();const b=$('rep'),yo=db.users[me];const d=el('div',null,b,{className:'c'});el('b','Seguimiento por usuario',d);const t=el('table',null,d);
-const filas=[['Usuario','Perfil','Tareas','Promedio'],...db.users.filter(u=>!u.rol&&(yo.admin||u===yo)).map(u=>{const p=P(u),r=db.res.filter(x=>x.u===u.n),k=[p.ciudad,p.cargo,p.exp,p.intereses,p.est];return[u.n,Math.round(k.filter(Boolean).length*20)+' %',T(u).filter(x=>x.ok).length+'/'+T(u).length,r.length?(r.reduce((a,x)=>a+x.s,0)/r.length).toFixed(1):'Sin pruebas']})];
-filas.forEach(f=>{const tr=el('tr',null,t);f.forEach(v=>el('td',v,tr))});
-const g=el('div',null,b,{className:'c'});el('b','Puntajes recientes',g);db.res.filter(x=>yo.admin||x.u===yo.n).slice(-8).forEach(x=>{el('div',`${x.u}: ${x.s}/${Q.length}`,g);el('progress',null,g,{max:Q.length,value:x.s,style:'width:100%'})})};
-faq.unshift([/noticia|convocatoria/,'Te llevo a las noticias.','noticias']);
-const show0=show;show=function(){show0();if(me!==null){mio();perfil();encaje()}else['d-mio','d-perfil','d-encaje'].forEach(i=>$(i).textContent='')};
-window.onhashchange=show;users();show();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="auth.js"></script></body></html>
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#061126">
+  <title>Tú Asesor | Concursos de Mérito CNSC</title>
+  <meta name="description" content="Acompañamiento integral para concursos de mérito CNSC: verificación de perfil OPEC, hoja de vida SIMO, simulacros evaluados en servidor, widgets de seguimiento y asesorías.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tú Asesor — Tu ruta al cargo por mérito">
+  <meta property="og:description" content="Verificación de perfiles OPEC, optimización SIMO, simulacros CNSC y asesoría personalizada.">
+  <meta property="og:image" content="assets/hero-editorial.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="#inicio">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="34" height="34">
+        <span>Tú Asesor</span>
+      </a>
+      <div class="header-actions">
+        <button id="theme-toggle" type="button" class="btn-secondary btn-compact" aria-label="Cambiar tema visual">Tema: Auto</button>
+        <button id="acceso" type="button" class="btn-compact" data-mode="login">Iniciar sesión</button>
+      </div>
+    </div>
+    <nav id="nav" class="app-nav" aria-label="Navegación principal"></nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Inicio / Landing -->
+    <section id="inicio" data-view="inicio" class="on">
+      <div class="hero-grid">
+        <div>
+          <span class="kicker">Concursos de mérito · CNSC &amp; SIMO</span>
+          <h1>Tu ruta al cargo por mérito</h1>
+          <p class="lead">
+            Te acompaño paso a paso con rigor técnico: desde la verificación de requisitos OPEC y optimización en SIMO hasta simulacros evaluados en servidor y mentoría personalizada.
+          </p>
+          <div class="cta-row">
+            <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20quiero%20asesor%C3%ADa%20para%20un%20concurso%20de%20m%C3%A9rito">Empezar por WhatsApp</a>
+            <a class="btn btn-secondary" href="#login">Acceder a mi panel</a>
+            <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/p/26827593816894482/573176871395">Ver portafolio</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img
+            src="assets/hero-editorial.webp"
+            alt="Ruta ascendente hacia el empleo público por mérito con verificación de perfil, análisis de resultados y asesoría programada"
+            fetchpriority="high"
+            width="1280"
+            height="720">
+        </div>
+      </div>
+
+      <h2>Tu ruta en 4 etapas verificables</h2>
+      <ol class="ruta" id="serv-list"></ol>
+
+      <div class="pillars-grid" aria-label="Diferenciales de la plataforma">
+        <article class="card">
+          <h3>Seguridad Zero-Trust</h3>
+          <p class="hint">Autenticación protegida, calificación 100 % en servidor y cumplimiento de privacidad Ley 1581 y Google Play.</p>
+        </article>
+        <article class="card">
+          <h3>Widgets de Progreso</h3>
+          <p class="hint">Panel modular tipo Bento en web y widget nativo Android para seguir tu próxima cita y racha de estudio.</p>
+        </article>
+        <article class="card">
+          <h3>Asistente Inteligente</h3>
+          <p class="hint">Orientación inmediata sobre SIMO, OPEC y pruebas con guardrails de seguridad y escalamiento humano por WhatsApp.</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>Comparte y conéctate</h3>
+        <p class="hint">Difunde Tú Asesor sin scripts de rastreo de terceros.</p>
+        <div class="social-strip">
+          <button id="share-native" type="button" class="btn-compact">Compartir</button>
+          <a id="share-wa" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a id="share-fb" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a id="share-x" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">X</a>
+          <a id="share-li" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+        <p id="share-msg" class="status-msg" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <!-- Login Seguro -->
+    <section id="login" data-view="login">
+      <h2>Iniciar sesión</h2>
+      <div id="login-box" class="card"></div>
+    </section>
+
+    <!-- Mi Panel (Bento Widgets) -->
+    <section id="mio" data-view="mio">
+      <h2>Mi panel de seguimiento</h2>
+      <div id="d-mio"></div>
+    </section>
+
+    <!-- Mi Perfil & Seguridad de Cuenta -->
+    <section id="perfil" data-view="perfil">
+      <h2>Mi perfil y seguridad de cuenta</h2>
+      <div id="d-perfil"></div>
+    </section>
+
+    <!-- Simulador de Encaje -->
+    <section id="encaje" data-view="encaje">
+      <h2>Simulador de encaje a perfiles</h2>
+      <div id="d-encaje"></div>
+    </section>
+
+    <!-- Noticias CNSC -->
+    <section id="noticias" data-view="noticias">
+      <h2>Noticias de interés CNSC</h2>
+      <div id="d-noticias"></div>
+    </section>
+
+    <!-- Portal de Pruebas -->
+    <section id="pruebas" data-view="pruebas">
+      <h2>Portal de pruebas evaluadas en servidor</h2>
+      <div id="quiz-box"></div>
+    </section>
+
+    <!-- Agenda -->
+    <section id="agenda" data-view="agenda">
+      <h2>Programar actividad</h2>
+      <div class="card">
+        <form id="agenda-form">
+          <div class="field">
+            <label for="agenda-tipo">Tipo de actividad</label>
+            <select id="agenda-tipo" name="tipo" required>
+              <option value="Asesoría">Asesoría</option>
+              <option value="Simulacro de prueba">Simulacro de prueba</option>
+              <option value="Revisión de hoja de vida SIMO">Revisión de hoja de vida SIMO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="agenda-cuando">Fecha y hora (futuras)</label>
+            <input id="agenda-cuando" name="inicio" type="datetime-local" required>
+          </div>
+          <div class="field">
+            <label for="agenda-notas">Número OPEC o notas (opcional)</label>
+            <input id="agenda-notas" name="notas" type="text" maxlength="400" placeholder="Ej. Convocatoria Territorial · OPEC 123456">
+          </div>
+          <button id="agenda-submit" type="submit">Programar actividad</button>
+          <p id="agenda-msg" class="status-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div id="citas-list"></div>
+    </section>
+
+    <!-- Informes -->
+    <section id="informes" data-view="informes">
+      <h2>Informes y resultados</h2>
+      <div id="rep-box"></div>
+    </section>
+
+    <!-- Panel Administrador -->
+    <section id="panel" data-view="panel">
+      <h2>Panel del administrador</h2>
+      <div id="admin-box"></div>
+    </section>
+
+    <!-- Política de Privacidad Pública (Requisito Google Play + Ley 1581) -->
+    <section id="privacidad" data-view="privacidad">
+      <h2>Política de Privacidad y Protección de Datos (Ley 1581 de 2012)</h2>
+      <article class="card">
+        <h3>1. Datos que recopilamos</h3>
+        <p class="hint">Correo electrónico institucional/personal de acceso, perfil profesional voluntario (ciudad, cargo, experiencia, nivel de estudios), tareas de estudio, citas agendadas y puntajes de simulacros.</p>
+        <h3>2. Finalidad y seguridad</h3>
+        <p class="hint">Los datos se utilizan exclusivamente para brindar acompañamiento en concursos de mérito, proteger el acceso por roles (Firebase Auth + Firestore Zero-Trust) y mostrar tu progreso. No vendemos datos a terceros ni almacenamos información personal en el almacenamiento local inseguro del navegador.</p>
+        <h3>3. Derechos ARCO y eliminación de cuenta</h3>
+        <p class="hint">Puedes actualizar tu información en cualquier momento desde <strong>Perfil</strong> o eliminar definitivamente tu cuenta y todos tus datos desde <a href="#eliminar-cuenta">Solicitud de eliminación de cuenta</a>.</p>
+      </article>
+    </section>
+
+    <!-- Página Pública de Eliminación de Cuenta (Requisito obligatorio Google Play Console) -->
+    <section id="eliminar-cuenta" data-view="eliminar-cuenta">
+      <h2>Eliminación de cuenta y datos personales</h2>
+      <article class="card">
+        <p>En cumplimiento de las políticas de <strong>Google Play</strong> y la <strong>Ley 1581 de 2012</strong>, puedes eliminar tu cuenta de Tú Asesor y todos los datos asociados de forma inmediata:</p>
+        <ol>
+          <li>Inicia sesión en <a href="#login">Tu Cuenta</a> y entra a <strong>Perfil → Seguridad de la cuenta y privacidad</strong>.</li>
+          <li>Pulsa <strong>Eliminar mi cuenta y datos</strong> y escribe <code>ELIMINAR</code> para confirmar.</li>
+          <li>El servidor borra atómicamente tu usuario de Firebase Auth, tu perfil, tareas, citas y resultados históricos.</li>
+        </ol>
+        <p class="hint">Si no puedes acceder a tu cuenta, solicita la eliminación verificada escribiendo desde tu correo registrado o por WhatsApp oficial (+57 317 687 1395).</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- Asistente Híbrido Accesible -->
+  <details id="bot" class="chatbot-shell">
+    <summary>Asistente</summary>
+    <div class="card chatbot-panel">
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+      <div id="chat-chips" class="chat-chips" aria-label="Consultas frecuentes"></div>
+      <form id="chat-form" class="chat-form">
+        <label for="chat-input" class="visually-hidden">Escribe tu consulta</label>
+        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Escribe tu pregunta..." enterkeyhint="send">
+        <button id="chat-send" type="submit" class="btn-compact">Enviar</button>
+      </form>
+    </div>
+  </details>
+
+  <!-- Barra No Modal de Consentimiento Analítico -->
+  <aside id="consent-bar" class="consent-bar" role="region" aria-label="Preferencias de analítica" hidden>
+    <p>¿Permites analítica anónima para mejorar Tú Asesor? Puedes cambiar esta opción en cualquier momento.</p>
+    <div class="consent-actions">
+      <button id="consent-reject" type="button" class="btn-secondary btn-compact">Rechazar</button>
+      <button id="consent-accept" type="button" class="btn-compact">Aceptar</button>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Tú Asesor · Desarrollado por DinamoDev</span>
+      <div class="footer-links">
+        <a href="#privacidad">Privacidad (Ley 1581)</a>
+        <a href="#eliminar-cuenta">Eliminar cuenta</a>
+        <button id="footer-consent-btn" type="button" class="link-btn">Preferencias de analítica</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
