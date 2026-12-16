@@ -1,0 +1,31 @@
+# Entorno y secretos (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.keystore
+*.jks
+
+# Dependencias y compilaciones
+node_modules/
+functions/lib/
+dist/
+android/app/build/
+android/.gradle/
+
+# Emuladores, logs y artefactos de prueba
+*.log
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+tests/artifacts/
+__pycache__/
+.pytest_cache/
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
