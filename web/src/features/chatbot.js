@@ -6,6 +6,8 @@ import { $, el } from '../core/dom.js';
 import { api } from '../services/api.js';
 
 const QUICK_CHIPS = [
+  'DIAN — Día 1',
+  'Abrir Centro de Entrenamiento',
   '¿Cómo reviso mi hoja de vida SIMO?',
   'Quiero presentar un simulacro',
   'Necesito agendar una asesoría',
@@ -30,7 +32,7 @@ export function initChatbot({ onNavigate }) {
     log.scrollTop = log.scrollHeight;
   };
 
-  appendBubble('Hola, soy el Asistente de Tú Asesor. ¿En qué etapa de tu concurso de mérito te ayudo?');
+  appendBubble('Hola, soy el Asistente de Tú Asesor. Prueba escribir "DIAN — Día 1" para activar el Modo Entrenador 21 Días o elige un atajo.');
 
   if (chipsBox) {
     for (const prompt of QUICK_CHIPS) {
@@ -55,6 +57,18 @@ export function initChatbot({ onNavigate }) {
     try {
       const res = await api.askChatbot(text);
       appendBubble(res.reply, false, res.disclaimer || null);
+      if (res.nextPrompt) {
+        const stepWrap = el('p', null, log, { className: 'chat-bubble' });
+        const nextBtn = el('button', `Avanzar a: ${res.nextPrompt}`, stepWrap, {
+          type: 'button',
+          className: 'btn-secondary btn-compact',
+        });
+        nextBtn.addEventListener('click', () => {
+          input.value = res.nextPrompt;
+          form.requestSubmit();
+        });
+        log.scrollTop = log.scrollHeight;
+      }
       if (res.action && typeof onNavigate === 'function') {
         if (!api.user && res.action !== 'privacidad' && res.action !== 'noticias') {
           appendBubble('Inicia sesión para abrir esta sección.');

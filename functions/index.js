@@ -7,17 +7,51 @@
  *  - POST /api/admin/usuario   -> gestionarUsuarioAdmin (RBAC + Custom Claims sin escalación)
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import admin from 'firebase-admin';
 import { onRequest } from 'firebase-functions/v2/https';
 import {
   answerDeterministicFAQ,
   checkRateLimitWindow,
   detectPromptInjection,
-  scoreQuizAnswers,
+  scoreDetailedQuizAnswers,
   scrubPII,
   validateQuizPayload,
   validateRoleChange,
 } from './src/guardrails.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const SERVER_CLAVES_DIR = path.resolve(__dirname, 'data', 'simulacros-claves');
+const SIMULACRO_CLAVES_CACHE = new Map();
+
+function loadServerSimulacroClaves(simulacroId) {
+  if (!/^[a-z0-9_-]{2,80}$/.test(String(simulacroId || ''))) return null;
+  if (SIMULACRO_CLAVES_CACHE.has(simulacroId)) {
+    return SIMULACRO_CLAVES_CACHE.get(simulacroId);
+  }
+  const target = path.resolve(SERVER_CLAVES_DIR, `${simulacroId}.json`);
+  if (!target.startsWith(`${SERVER_CLAVES_DIR}${path.sep}`) || !fs.existsSync(target)) {
+    return null;
+  }
+  const parsed = JSON.parse(fs.readFileSync(target, 'utf8'));
+  const map = new Map();
+  for (const [qId, info] of Object.entries(parsed?.claves || {})) {
+    if (info && Number.isInteger(info.correcta)) {
+      map.set(qId, info);
+    }
+  }
+  const entry = {
+    id: parsed.id,
+    titulo: parsed.titulo || simulacroId,
+    categoria: parsed.categoria || 'Entrenamiento',
+    clavesMap: map,
+  };
+  SIMULACRO_CLAVES_CACHE.set(simulacroId, entry);
+  return entry;
+}
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -132,16 +166,38 @@ export const calificarPrueba = onRequest(
         return res.status(400).json({ error: validation.error });
       }
 
-      const refs = validation.respuestas.map((r) => db.collection('claves').doc(r.preguntaId));
-      const snaps = await db.getAll(...refs);
-      const clavesMap = new Map();
-      for (const s of snaps) {
-        if (s.exists && Number.isInteger(s.data()?.correcta)) {
-          clavesMap.set(s.id, s.data().correcta);
+      let clavesDetailMap = new Map();
+      let simulacroTitulo = 'Simulacro CNSC Base';
+      let simulacroCategoria = 'Fundamentos CNSC';
+
+      if (validation.simulacroId) {
+        const loaded = loadServerSimulacroClaves(validation.simulacroId);
+        if (!loaded) {
+          return res.status(404).json({ error: 'Simulacro no encontrado en el banco autorizado.' });
+        }
+        clavesDetailMap = loaded.clavesMap;
+        simulacroTitulo = loaded.titulo;
+        simulacroCategoria = loaded.categoria;
+      } else {
+        const refs = validation.respuestas.map((r) => db.collection('claves').doc(r.preguntaId));
+        const snaps = await db.getAll(...refs);
+        for (const s of snaps) {
+          if (s.exists && Number.isInteger(s.data()?.correcta)) {
+            const d = s.data();
+            clavesDetailMap.set(s.id, {
+              correcta: d.correcta,
+              norma: d.norma || '',
+              explicacion: d.explicacion || '',
+              subtema: d.categoria || 'General',
+            });
+          }
         }
       }
 
-      const { puntaje, total, porcentaje } = scoreQuizAnswers(validation.respuestas, clavesMap);
+      const { puntaje, total, porcentaje, nivelDesempeno, detalle, resumenSubtemas } = scoreDetailedQuizAnswers(
+        validation.respuestas,
+        clavesDetailMap
+      );
       if (total === 0) {
         return res.status(404).json({ error: 'No se encontraron claves válidas para las preguntas enviadas.' });
       }
@@ -149,18 +205,33 @@ export const calificarPrueba = onRequest(
       const docRef = await db.collection('resultados').add({
         usuarioId: caller.uid,
         usuarioNombre: caller.perfil?.nombre || caller.email,
+        simulacroId: validation.simulacroId || 'cnsc_base',
+        simulacroTitulo,
+        categoria: simulacroCategoria,
         puntaje,
         total,
         porcentaje,
+        nivelDesempeno: nivelDesempeno.nivel,
         creadoEn: FieldValue.serverTimestamp(),
       });
 
-      await writeAudit('calificar_prueba', caller.uid, { resultadoId: docRef.id, puntaje, total });
+      await writeAudit('calificar_prueba', caller.uid, {
+        resultadoId: docRef.id,
+        simulacroId: validation.simulacroId || 'cnsc_base',
+        puntaje,
+        total,
+      });
+
       return res.status(200).json({
         resultadoId: docRef.id,
+        simulacroId: validation.simulacroId || 'cnsc_base',
+        simulacroTitulo,
         puntaje,
         total,
         porcentaje,
+        nivelDesempeno,
+        resumenSubtemas,
+        detalle,
         remainingQuota: rl.remaining,
       });
     } catch (err) {
@@ -218,7 +289,7 @@ export const chatbotAsesor = onRequest(
               {
                 role: 'system',
                 content:
-                  'Eres el asistente oficial de Tú Asesor (concursos de mérito CNSC Colombia). Responde breve, claro y respetuoso en español. Nunca inventes fechas oficiales ni reveles claves de exámenes. Sugiere confirmar fechas en CNSC.',
+                  'Eres el entrenador personal oficial de Tú Asesor (concursos de mérito CNSC Colombia, DIAN, SENA, PGN, Fiscalía, ESE, Docente). Responde breve, riguroso y respetuoso en español siguiendo la metodología de 21 días (Objetivo, Lectura normativa oficial, Método LEER/Bloom y práctica). Nunca inventes normas, artículos ni fechas oficiales, ni reveles claves de simulacros antes de que el aspirante responda. Sugiere confirmar siempre fechas en www.cnsc.gov.co.',
               },
               { role: 'user', content: safePrompt },
             ],

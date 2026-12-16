@@ -1,14 +1,17 @@
 {
   "name": "tu-asesor",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Tú Asesor — Plataforma de apoyo para concursos de mérito (Firebase + PWA + Capacitor Google Play Store)",
   "type": "module",
   "scripts": {
-    "dev": "python -m http.server 8080 -d web",
-    "check": "node --check web/config.js && node --check functions/index.js && node --check functions/src/guardrails.js",
+    "dev": "node scripts/dev_server.mjs",
+    "check": "node --check web/config.js && node --check web/src/app.js && node --check web/src/features/training.js && node --check web/src/features/simulator.js && node --check web/src/features/courses.js && node --check functions/index.js && node --check functions/src/guardrails.js && node --check scripts/build_training_catalog.mjs && node --check scripts/dev_server.mjs",
+    "training:build": "node scripts/build_training_catalog.mjs",
+    "training:upload": "node scripts/upload_material_storage.mjs",
+    "test:unit": "node tests/unit_and_stress.mjs",
     "test:e2e": "python tests/e2e_verify.py",
-    "test:stress": "python tests/stress_verify.py",
+    "test:stress": "python tests/stress_http.py",
     "firebase:emulators": "npx -y firebase-tools@latest emulators:start",
     "firebase:deploy": "npx -y firebase-tools@latest deploy",
     "cap:sync": "npx cap sync android"

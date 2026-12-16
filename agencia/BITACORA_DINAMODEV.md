@@ -7,12 +7,14 @@
 | 15-dic-2026 | Web primero, luego PWA | Un solo código | Evolucionado |
 | 15-dic-2026 | **Pivote v2.0 a Firebase Unificado + Capacitor Android (Play Store)** | Publicación directa en Google Play Store, widgets nativos Android (`AppWidgetProvider`), App Check, Crashlytics, FCM, Firestore Rules Zero-Trust y cumplimiento de eliminación de cuentas Play Console | 22-dic-2026 |
 | 15-dic-2026 | **Gobernanza `.md` viva y nodo `Neuro.md`** | Política DinamoDev + Antigravity `.agents/` y verificación Reality-Checker | Continuo |
+| 16-dic-2026 | **Ingesta Zero-Trust de `Material Concursos` (`195` archivos -> JSON + Storage)** | Separar `3.260` preguntas en cliente sin claves (`web/data/`) y claves exclusivas servidor (`functions/data/`), evitar bloat Git de `347 MB` y mantener CSP estricto sin `unsafe-inline` ni `innerHTML` | Continuo |
 
 ## Seguimiento (cada 3 días)
 | Fecha | Logrado | Bloqueos | Mejora acordada | Responsable |
 |---|---|---|---|---|
 | 15-dic | Demo y documentación inicial | Sin acceso al repo ni a nube | Pedir accesos al iniciar cada proyecto | D1N4 |
 | 15-dic | Acceso GitHub resuelto, auditoría forense P0/P1, refactor v2.0 completo (Firebase + Functions + Widgets Bento + Widget Kotlin Android + Chatbot Híbrido + Playwright/Estrés) | Falta vincular `projectId` Firebase Console y cuenta Google Play Console para `.aab` | Ejecutar `/pre-deploy-check` y pruebas de estrés en cada entrega | DinamoDev (`Dev-UI`, `Backend-DB-Architect`, `QA-Supervisor`, `AI-Safety-Guardian`) |
+| 16-dic | Centro de Entrenamiento v2.1 + **Modo Entrenador 21 Días** en chatbot (`64` simulacros / `3.260` ítems con 0 fugas, `6` cursos interactivos, `9` convocatorias, `125` docs con `storage.rules` endurecidas, CSP/COOP/CORP, Android `v2.1.0`), `9/9` unit + `500 req` estrés (`p95=53.89 ms`) + Playwright E2E `0` errores (`7` capturas verificadas) | Pendiente permiso IAM/CLI sobre `studio-5397446431-138d8` y Android SDK local | Ejecutar `npm run training:build` cada vez que se agreguen archivos a `Material Concursos` | DinamoDev (`Dev-UI`, `Backend-DB-Architect`, `QA-Supervisor`, `AI-Safety-Guardian`, `AX-Architect`) |
 
 ## Mejora continua
 - Lista de arranque: accesos Git/Firebase/Play Console, correos, contenido, política de privacidad Ley 1581, dominio.

@@ -519,9 +519,21 @@ export async function renderPruebasView() {
   const preguntas = await api.listQuestions();
   clear(box);
 
+  const banner = el('article', null, box, { className: 'card' });
+  const bHead = el('div', null, banner, { className: 'widget-head' });
+  el('b', 'Banco ampliado: 64 simulacros (3.260 preguntas TRI) y 6 cursos', bHead);
+  el('span', 'Material Concursos', bHead, { className: 'widget-badge' });
+  el(
+    'p',
+    'Además del examen rápido de diagnóstico abajo, puedes presentar simulacros completos por Ley, Nivel (Asistencial/Técnico/Profesional), Comportamental/PJS y Convocatoria (DIAN, SENA, Fiscalía, PGN, Docente, ESE) con retroalimentación normativa.',
+    banner,
+    { className: 'hint' }
+  );
+  el('a', 'Abrir Centro de Entrenamiento →', banner, { href: '#entrenamiento', className: 'btn btn-compact' });
+
   if (!preguntas.length) {
     const card = el('div', null, box, { className: 'card' });
-    el('p', 'Todavía no hay preguntas activas publicadas en el banco de simulacros.', card);
+    el('p', 'Todavía no hay preguntas activas publicadas en el examen rápido base.', card);
     return;
   }
 
@@ -678,7 +690,7 @@ export async function renderInformesView() {
 
     const thead = el('thead', null, table);
     const headRow = el('tr', null, thead);
-    for (const col of ['Aspirante', 'Puntaje', 'Porcentaje', 'Fecha']) {
+    for (const col of ['Aspirante', 'Simulacro', 'Puntaje', 'Porcentaje', 'Fecha']) {
       el('th', col, headRow, { scope: 'col' });
     }
 
@@ -688,6 +700,7 @@ export async function renderInformesView() {
       const pct = r.total ? `${Math.round((r.puntaje / r.total) * 100)} %` : '0 %';
       const cells = [
         ['Aspirante', r.usuarioNombre || r.usuarioId],
+        ['Simulacro', r.simulacroTitulo || 'Simulacro CNSC Base'],
         ['Puntaje', `${r.puntaje}/${r.total}`],
         ['Porcentaje', pct],
         ['Fecha', formatShortDateCO(r.creadoEn)],
@@ -705,11 +718,12 @@ export async function renderInformesView() {
     const csvBtn = el('button', 'Copiar CSV seguro', card, { type: 'button', id: 'csv-export-btn' });
     csvBtn.addEventListener('click', async () => {
       const lines = [
-        'usuario_id,aspirante,puntaje,total,fecha',
+        'usuario_id,aspirante,simulacro,puntaje,total,fecha',
         ...results.map((r) =>
           [
             escapeCsvCell(r.usuarioId),
             escapeCsvCell(r.usuarioNombre || ''),
+            escapeCsvCell(r.simulacroTitulo || 'Simulacro CNSC Base'),
             r.puntaje,
             r.total,
             escapeCsvCell(formatShortDateCO(r.creadoEn)),

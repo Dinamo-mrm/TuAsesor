@@ -9,6 +9,11 @@ import { $, clear, el, runViewTransition } from './core/dom.js';
 import { initChatbot } from './features/chatbot.js';
 import { initConsentBar } from './features/consent.js';
 import {
+  destroyTrainingSubmodules,
+  initLandingTrainingPreview,
+  renderEntrenamientoView,
+} from './features/training.js';
+import {
   initLandingStatic,
   renderAdminView,
   renderAgendaView,
@@ -23,9 +28,10 @@ import { api } from './services/api.js';
 
 const PROTECTED_VIEWS = {
   mio: 'Mi panel',
+  entrenamiento: 'Entrenamiento',
+  pruebas: 'Pruebas',
   perfil: 'Perfil',
   encaje: 'Encaje',
-  pruebas: 'Pruebas',
   agenda: 'Agenda',
   informes: 'Informes',
   noticias: 'Noticias',
@@ -124,6 +130,10 @@ async function renderRoute() {
     view = 'mio';
   }
 
+  if (view !== 'entrenamiento') {
+    destroyTrainingSubmodules();
+  }
+
   runViewTransition(() => {
     document.querySelectorAll('section[data-view]').forEach((sec) => {
       sec.classList.toggle('on', sec.id === view);
@@ -142,6 +152,7 @@ async function renderRoute() {
     });
   } else if (isLogged) {
     if (view === 'mio') await renderMiPanelView();
+    if (view === 'entrenamiento') await renderEntrenamientoView();
     if (view === 'perfil') renderPerfilView({ onAccountDeleted: () => navigateTo('inicio') });
     if (view === 'encaje') renderEncajeView();
     if (view === 'pruebas') await renderPruebasView();
@@ -162,6 +173,7 @@ function registerServiceWorker() {
 async function bootstrap() {
   initThemeToggle();
   initLandingStatic();
+  initLandingTrainingPreview();
   initConsentBar();
   initChatbot({ onNavigate: navigateTo });
 

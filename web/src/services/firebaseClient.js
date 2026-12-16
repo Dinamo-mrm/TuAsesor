@@ -41,23 +41,30 @@ export async function loadFirebaseRuntime() {
   const ver = CFG.firebaseSdkVersion || '11.6.1';
   const base = `https://www.gstatic.com/firebasejs/${ver}`;
   try {
-    const [appMod, authMod, fsMod] = await Promise.all([
+    const loaders = [
       import(`${base}/firebase-app.js`),
       import(`${base}/firebase-auth.js`),
       import(`${base}/firebase-firestore.js`),
-    ]);
+    ];
+    if (CFG.firebase.storageBucket) {
+      loaders.push(import(`${base}/firebase-storage.js`).catch(() => null));
+    }
+    const [appMod, authMod, fsMod, storageMod = null] = await Promise.all(loaders);
 
     const app = appMod.initializeApp(CFG.firebase);
     const auth = authMod.getAuth(app);
     const db = fsMod.getFirestore(app);
+    const storage = storageMod && CFG.firebase.storageBucket ? storageMod.getStorage(app) : null;
 
     cachedRuntime = {
       mode: 'firebase',
       app,
       auth,
       db,
+      storage,
       authMod,
       fsMod,
+      storageMod,
     };
     return cachedRuntime;
   } catch (err) {

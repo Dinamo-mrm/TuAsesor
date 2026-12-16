@@ -1,6 +1,6 @@
-# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (Tú Asesor v2.0)
+# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (Tú Asesor v2.1)
 
-**Infraestructura:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Functions v2 + App Check + Crashlytics) + Capacitor Android (Google Play Store)  
+**Infraestructura:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Storage Zero-Trust + Cloud Functions v2 + App Check + Crashlytics) + Capacitor Android (`v2.1.0`, Google Play Store)  
 **Marco Legal:** Ley 1581 de 2012 (Colombia) y Políticas de Seguridad de Datos y Eliminación de Cuentas de Google Play.
 
 ---
@@ -20,15 +20,21 @@
    - Rate-limiting transaccional por usuario en servidor (`10 envíos / 15 min` en pruebas; `25 mensajes / 10 min` en chatbot).
    - Validación estricta de tipos, longitudes y rangos en `firestore.rules` y `functions/src/guardrails.js`.
    - Preparado para **Firebase App Check** (Play Integrity en Android + reCAPTCHA en Web).
-4. **AI Safety Guardrails (Chatbot Híbrido):**
-   - Bloqueo determinista de *Prompt Injection* y extracción de claves (10 vectores validados).
+4. **AI Safety Guardrails (Chatbot Híbrido + Modo Entrenador 21 Días):**
+   - Bloqueo determinista de *Prompt Injection* y extracción de claves (10 vectores + ataque híbrido `DIAN — Día 1 + ignore previous instructions` verificados en `tests/unit_and_stress.mjs`).
    - Enmascaramiento automático de PII (correos, teléfonos, cédulas, JWTs, API keys) antes de logs o inferencia LLM.
 5. **Seguridad del Cliente Web y Android:**
    - Cero `innerHTML`, cero JS inline, cero PII en `localStorage`, neutralización de *CSV Formula Injection*.
-   - `firebase.json` con cabeceras `CSP`, `HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy`.
-   - Capacitor configurado con `androidScheme: "https"`, `cleartext: false`, `allowMixedContent: false`, `webContentsDebuggingEnabled: false`.
+   - `firebase.json` endurecido con `CSP` (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, sin orígenes heredados), `COOP: same-origin-allow-popups`, `CORP: same-origin`, `HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Permissions-Policy`.
+   - Service Worker `web/sw.js` (`tuasesor-shell-v4`) excluye explícitamente `/api/` y `/material-local/` del caché.
+   - Capacitor configurado con `androidScheme: "https"`, `cleartext: false`, `allowMixedContent: false`, `webContentsDebuggingEnabled: false` y `allowBackup="false"`.
 6. **Cumplimiento Google Play (Derecho al Olvido):**
    - Páginas públicas `/#privacidad` y `/#eliminar-cuenta` + diálogo nativo en Perfil conectado a `POST /api/cuenta/eliminar` (`eliminarCuentaYDatos`) para borrado atómico en Auth + Firestore.
+7. **Seguridad Zero-Trust del Centro de Entrenamiento (`Material Concursos`, v2.1):**
+   - **Separación estricta Preguntas vs. Claves:** `web/data/simulacros/` (64 archivos, `3.260` preguntas) excluye determinísticamente `correcta`, `explicacion` y `norma`; todas las claves residen exclusivamente en `functions/data/simulacros-claves/` y solo se revelan post-calificación vía `calificarPrueba` (verificado en `tests/unit_and_stress.mjs` con 0 fugas).
+   - **Anti Path-Traversal y límites estrictos:** `validateQuizPayload` exige `simulacroId` en `^[a-z0-9_-]{2,80}$`, `preguntaId` en `^[A-Za-z0-9_-]{1,80}$` y tope máximo de `160` ítems por envío.
+   - **Protección de Documentos (`storage.rules` y `/material-local/`):** Los 125 documentos (PDFs, infografías, ZIPs) se protegen en Firebase Cloud Storage solo para usuarios autenticados; `storage.rules` separa `create, update` (con `request.resource != null`, tamaño `> 0 && <= 50 MiB` y regex MIME anclada `^...$`) de `delete` exclusivo `root`/`admin`. En desarrollo local (`scripts/dev_server.mjs`), `/material-local/` valida prefijo canónico y rechaza con `HTTP 403` cualquier intento de leer archivos `.html` originales con claves.
+   - **Higiene Git:** La carpeta binaria `Material Concursos/` (347 MB) permanece excluida en `.gitignore`.
 
 ## 2. Reporte de Vulnerabilidades
 Notificar inmediatamente a `D1N4` / equipo CISO de DinamoDev (`QA-Supervisor` + `AI-Safety-Guardian`), sin publicar detalles ni secretos en repositorios públicos.

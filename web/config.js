@@ -4,7 +4,7 @@
  */
 export const CFG = {
   appName: 'Tú Asesor',
-  version: '2.0.0',
+  version: '2.1.0',
   apiBase: '/api',
   firebaseSdkVersion: '11.6.1',
   // Reemplazar con la configuración Web App desde Firebase Console > Project Settings
@@ -16,6 +16,13 @@ export const CFG = {
     messagingSenderId: '',
     appId: '',
     measurementId: '',
+  },
+  // Configuración del Centro de Entrenamiento (Material Concursos)
+  training: {
+    catalogUrl: 'data/training-catalog.json',
+    localMaterialPrefix: '/material-local',
+    // Opcional: URL base pública/CDN o carpeta compartida si no usas Firebase Storage
+    externalMediaBaseUrl: '',
   },
   // Google Analytics / Measurement ID (solo se carga si el usuario acepta la barra de consentimiento)
   analyticsId: '',

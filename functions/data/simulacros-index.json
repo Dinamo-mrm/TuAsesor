@@ -1,0 +1,450 @@
+{
+  "simulacro_u01_ley909_2004_empleo_publico_carrera_administrativa_": {
+    "id": "simulacro_u01_ley909_2004_empleo_publico_carrera_administrativa_",
+    "titulo": "Ley 909 de 2004 — Empleo Público, Carrera Administrativa y Gerencia Pública",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u02_ley1757_2015_participacion_democratica_y_control_s": {
+    "id": "simulacro_u02_ley1757_2015_participacion_democratica_y_control_s",
+    "titulo": "Ley 1757 de 2015 — Participación Democrática y Control Social",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u03_ley1755_2015_derecho_fundamental_de_peticion": {
+    "id": "simulacro_u03_ley1755_2015_derecho_fundamental_de_peticion",
+    "titulo": "Ley 1755 de 2015 — Derecho Fundamental de Petición",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u04_mipg_v6_mipg_v6_modelo_integrado_de_planeacion_y_g": {
+    "id": "simulacro_u04_mipg_v6_mipg_v6_modelo_integrado_de_planeacion_y_g",
+    "titulo": "MIPG V6 — Modelo Integrado de Planeación y Gestión",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u05_ley_1712_de_2014_transparencia_y_derecho_de_acceso": {
+    "id": "simulacro_u05_ley_1712_de_2014_transparencia_y_derecho_de_acceso",
+    "titulo": "Ley 1712 de 2014 — Transparencia y Derecho de Acceso a la Información Pública",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u06_ley2052_2020_racionalizacion_de_tramites": {
+    "id": "simulacro_u06_ley2052_2020_racionalizacion_de_tramites",
+    "titulo": "Ley 2052 de 2020 — Racionalización de Trámites",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u07_ley594_2000_ley_general_de_archivos": {
+    "id": "simulacro_u07_ley594_2000_ley_general_de_archivos",
+    "titulo": "Ley 594 de 2000 — Ley General de Archivos",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u08_ley1581_2012_proteccion_de_datos_personales": {
+    "id": "simulacro_u08_ley1581_2012_proteccion_de_datos_personales",
+    "titulo": "Ley Estatutaria 1581 de 2012 — Protección de Datos Personales",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u09_cpaca_ley1437_2011_cpaca": {
+    "id": "simulacro_u09_cpaca_ley1437_2011_cpaca",
+    "titulo": "Ley 1437 de 2011 — CPACA",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u11_ley1474_2011_estatuto_anticorrupcion": {
+    "id": "simulacro_u11_ley1474_2011_estatuto_anticorrupcion",
+    "titulo": "Ley 1474 de 2011 — Estatuto Anticorrupción",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u12_ley962_2005_ley_antitramites": {
+    "id": "simulacro_u12_ley962_2005_ley_antitramites",
+    "titulo": "Ley 962 de 2005 — Ley Antitrámites",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u13_ley1952_2019_codigo_general_disciplinario": {
+    "id": "simulacro_u13_ley1952_2019_codigo_general_disciplinario",
+    "titulo": "Ley 1952 de 2019 — Código General Disciplinario",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u14_ley80_1993_estatuto_general_de_contratacion": {
+    "id": "simulacro_u14_ley80_1993_estatuto_general_de_contratacion",
+    "titulo": "Ley 80 de 1993 — Estatuto General de Contratación",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u15_ley489_1998_organizacion_y_funcionamiento_de_la_ad": {
+    "id": "simulacro_u15_ley489_1998_organizacion_y_funcionamiento_de_la_ad",
+    "titulo": "Ley 489 de 1998 — Organización y Funcionamiento de la Administración Pública",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u16_ley1150_2007_modalidades_de_seleccion_y_eficiencia": {
+    "id": "simulacro_u16_ley1150_2007_modalidades_de_seleccion_y_eficiencia",
+    "titulo": "Ley 1150 de 2007 — Modalidades de Selección y Eficiencia en la Contratación",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u17_ley87_1993_control_interno_en_las_entidades_del_es": {
+    "id": "simulacro_u17_ley87_1993_control_interno_en_las_entidades_del_es",
+    "titulo": "Ley 87 de 1993 — Control Interno en las Entidades del Estado",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u18_ley190_1995_estatuto_anticorrupcion": {
+    "id": "simulacro_u18_ley190_1995_estatuto_anticorrupcion",
+    "titulo": "Ley 190 de 1995 — Estatuto Anticorrupción",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u19_decreto1083_2015_empleo_publico_y_funcion_publica": {
+    "id": "simulacro_u19_decreto1083_2015_empleo_publico_y_funcion_publica",
+    "titulo": "Decreto 1083 de 2015 — Empleo Público y Función Pública",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u20_ley1010_2006_acoso_laboral": {
+    "id": "simulacro_u20_ley1010_2006_acoso_laboral",
+    "titulo": "Ley 1010 de 2006 — Acoso Laboral",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in": {
+    "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in",
+    "titulo": "Ley 100 de 1993 — Sistema General de Seguridad Social Integral",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u22_ley1551_2012_organizacion_y_funcionamiento_de_los_": {
+    "id": "simulacro_u22_ley1551_2012_organizacion_y_funcionamiento_de_los_",
+    "titulo": "Ley 1551 de 2012 — Organización y Funcionamiento de los Municipios",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u23_ley617_2000_racionalizacion_del_gasto_publico_terr": {
+    "id": "simulacro_u23_ley617_2000_racionalizacion_del_gasto_publico_terr",
+    "titulo": "Ley 617 de 2000 — Racionalización del Gasto Público Territorial",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u24_ley134_1994_ley_134_de_1994_mecanismos_de_particip": {
+    "id": "simulacro_u24_ley134_1994_ley_134_de_1994_mecanismos_de_particip",
+    "titulo": "Ley 134 de 1994 — Mecanismos de Participación Ciudadana",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u25_ley1098_2006_codigo_de_la_infancia_y_la_adolescenc": {
+    "id": "simulacro_u25_ley1098_2006_codigo_de_la_infancia_y_la_adolescenc",
+    "titulo": "Ley 1098 de 2006 — Código de la Infancia y la Adolescencia",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u26_ley1341_2009_sociedad_de_la_informacion_y_tic": {
+    "id": "simulacro_u26_ley1341_2009_sociedad_de_la_informacion_y_tic",
+    "titulo": "Ley 1341 de 2009 — Sociedad de la Información y TIC",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u27_razonamiento_logico": {
+    "id": "simulacro_u27_razonamiento_logico",
+    "titulo": "Razonamiento Lógico — Secuencias, Proporciones y Lógica",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u28_lectura_critica_textos_administrativos_y_del_servi": {
+    "id": "simulacro_u28_lectura_critica_textos_administrativos_y_del_servi",
+    "titulo": "Lectura Crítica — Textos Administrativos y del Servicio Público",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u29_ley2094_2021_reforma_al_codigo_general_disciplinar": {
+    "id": "simulacro_u29_ley2094_2021_reforma_al_codigo_general_disciplinar",
+    "titulo": "Ley 2094 de 2021 — Reforma al Código General Disciplinario",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u30_ley1438_2011_reforma_al_sistema_general_de_segurid": {
+    "id": "simulacro_u30_ley1438_2011_reforma_al_sistema_general_de_segurid",
+    "titulo": "Ley 1438 de 2011 — Reforma al Sistema General de Seguridad Social en Salud",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u31_ley_estatutaria_1751_de_2015": {
+    "id": "simulacro_u31_ley_estatutaria_1751_de_2015",
+    "titulo": "Ley Estatutaria 1751 de 2015 — Derecho Fundamental a la Salud",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u32_razonamiento_logico": {
+    "id": "simulacro_u32_razonamiento_logico",
+    "titulo": "Simulacro Razonamiento Lógico CNSC — 120 ítems",
+    "categoria": "Simulacros Competencias Básicas",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_nivel_asistencial": {
+    "id": "simulacro_nivel_asistencial",
+    "titulo": "Simulacro Nivel Asistencial 120",
+    "categoria": "Simulacros Integrales por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_nivel_profesional": {
+    "id": "simulacro_nivel_profesional",
+    "titulo": "Simulacro Nivel Profesional 120",
+    "categoria": "Simulacros Integrales por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_nivel_tecnico": {
+    "id": "simulacro_nivel_tecnico",
+    "titulo": "Simulacro Nivel Técnico 120",
+    "categoria": "Simulacros Integrales por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_u10_decreto815_2018_competencias_laborales_para_empleo": {
+    "id": "simulacro_u10_decreto815_2018_competencias_laborales_para_empleo",
+    "titulo": "Decreto 815 de 2018 — Competencias Laborales para Empleos Públicos",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u32_competencias_comportamentales_1": {
+    "id": "simulacro_u32_competencias_comportamentales_1",
+    "titulo": "Competencias Comportamentales y Juicio Situacional — Sector Público Colombiano",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u33_competencias_comportamentales_2": {
+    "id": "simulacro_u33_competencias_comportamentales_2",
+    "titulo": "Competencias Situacionales Avanzadas — Anti-sesgo Certificado · Batch 2",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u34_competencias_comportamentales_3": {
+    "id": "simulacro_u34_competencias_comportamentales_3",
+    "titulo": "Competencias Situacionales Avanzadas — Anti-sesgo Certificado · Batch 3",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u35_competencias_comportamentales_4": {
+    "id": "simulacro_u35_competencias_comportamentales_4",
+    "titulo": "Competencias Situacionales Avanzadas — Anti-sesgo Certificado · Batch 4",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u36_competencias_comportamentales_5": {
+    "id": "simulacro_u36_competencias_comportamentales_5",
+    "titulo": "Competencias Situacionales — Anti-sesgo Certificado · Batch 5",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 30
+  },
+  "simulacro_u37_competencias_comportamentales_6": {
+    "id": "simulacro_u37_competencias_comportamentales_6",
+    "titulo": "Simulacro Comportamental — 60 ítems Juicio Situacional",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 60
+  },
+  "simulacro_u38_competencias_comportamentales_7": {
+    "id": "simulacro_u38_competencias_comportamentales_7",
+    "titulo": "Simulacro Comportamental 2 — 90 ítems",
+    "categoria": "Simulacros Comportamentales",
+    "convocatoriaId": null,
+    "totalPreguntas": 90
+  },
+  "simulacro_situacional_asistencial": {
+    "id": "simulacro_situacional_asistencial",
+    "titulo": "Simulacro Situacional Asistencial — 120 ítems",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_situacional_profesional": {
+    "id": "simulacro_situacional_profesional",
+    "titulo": "Simulacro Comportamental Profesional — 120 ítems",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_situacional_tecnico": {
+    "id": "simulacro_situacional_tecnico",
+    "titulo": "Simulacro Comportamental Técnico — 120 ítems",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 120
+  },
+  "simulacro_pjs_nivelasistencial": {
+    "id": "simulacro_pjs_nivelasistencial",
+    "titulo": "Simulacro PJS — Nivel Asistencial",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 20
+  },
+  "simulacro_pjs_nivelprofesional": {
+    "id": "simulacro_pjs_nivelprofesional",
+    "titulo": "Simulacro PJS — Nivel Profesional",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 20
+  },
+  "simulacro_pjs_niveltecnico": {
+    "id": "simulacro_pjs_niveltecnico",
+    "titulo": "Simulacro PJS — Nivel Técnico",
+    "categoria": "Comportamental y PJS por Nivel",
+    "convocatoriaId": null,
+    "totalPreguntas": 20
+  },
+  "docente_2026_simulacro_docente": {
+    "id": "docente_2026_simulacro_docente",
+    "titulo": "Simulacro Concurso Docente — 150 ítems",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "docente_2026",
+    "totalPreguntas": 150
+  },
+  "dian_simulacro_dian": {
+    "id": "dian_simulacro_dian",
+    "titulo": "Simulacro DIAN 120",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "dian",
+    "totalPreguntas": 120
+  },
+  "ese_evaluacion_sena_33110265_orientar_acceso_salud_2": {
+    "id": "ese_evaluacion_sena_33110265_orientar_acceso_salud_2",
+    "titulo": "Evaluación: Orientación para el Acceso al Sistema de Salud",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 10
+  },
+  "ese_evaluacion_sena_33110292_humanizacion_atencion_salud": {
+    "id": "ese_evaluacion_sena_33110292_humanizacion_atencion_salud",
+    "titulo": "Evaluación: Humanización de la Atención en Salud",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 10
+  },
+  "ese_m03_ley_empleo_publico": {
+    "id": "ese_m03_ley_empleo_publico",
+    "titulo": "Ley de Empleo Público, Carrera Administrativa y Gerencia Pública",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_m04_dur_funcion_publica": {
+    "id": "ese_m04_dur_funcion_publica",
+    "titulo": "Decreto Único Reglamentario de la Función Pública",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_m05_codigo_disciplinario": {
+    "id": "ese_m05_codigo_disciplinario",
+    "titulo": "Código Disciplinario",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_m06_convencion_colectiva": {
+    "id": "ese_m06_convencion_colectiva",
+    "titulo": "Convención Colectiva de Trabajo",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_m07_regimen_prestacional_salarial": {
+    "id": "ese_m07_regimen_prestacional_salarial",
+    "titulo": "Régimen Prestacional y Salarial Empleados Públicos Territoriales",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_m08_formacion_capacitacion": {
+    "id": "ese_m08_formacion_capacitacion",
+    "titulo": "Plan Nacional de Formación y Capacitación para el Desarrollo de Competencias",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 20
+  },
+  "ese_manual_integral_auxiliar_area_salud": {
+    "id": "ese_manual_integral_auxiliar_area_salud",
+    "titulo": "Manual Integral 407-19 · ESE Hospital Rubén Cruz Vélez",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 120
+  },
+  "ese_manual_integral_auxiliar_administrativo": {
+    "id": "ese_manual_integral_auxiliar_administrativo",
+    "titulo": "Manual Integral 407-19 · ESE Hospital Rubén Cruz Vélez",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "ese",
+    "totalPreguntas": 120
+  },
+  "fiscalia_simulacro_fiscalia": {
+    "id": "fiscalia_simulacro_fiscalia",
+    "titulo": "Simulacro Fiscalía FGN — 120 ítems",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "fiscalia",
+    "totalPreguntas": 120
+  },
+  "pgn_simulacro_pgn": {
+    "id": "pgn_simulacro_pgn",
+    "titulo": "Simulacro Procuraduría 2026 — 120 ítems TRI",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "pgn",
+    "totalPreguntas": 120
+  },
+  "pgn_simulacro_pgn_multinivel": {
+    "id": "pgn_simulacro_pgn_multinivel",
+    "titulo": "Simulacro PGN Multinivel — 120 ítems",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "pgn",
+    "totalPreguntas": 120
+  },
+  "sena_simulacro_sena": {
+    "id": "sena_simulacro_sena",
+    "titulo": "Simulacro SENA 4 — 120 ítems TRI",
+    "categoria": "Convocatorias Específicas (9 Entidades)",
+    "convocatoriaId": "sena",
+    "totalPreguntas": 120
+  }
+}

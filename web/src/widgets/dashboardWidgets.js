@@ -100,7 +100,9 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
     wQuiz,
     { className: 'hint' }
   );
-  el('a', 'Ir a pruebas', wQuiz, { href: '#pruebas', className: 'btn btn-compact' });
+  const quizActions = el('div', null, wQuiz, { className: 'cta-row', style: 'margin-top:10px' });
+  el('a', 'Entrenamiento (64)', quizActions, { href: '#entrenamiento', className: 'btn btn-compact' });
+  el('a', 'Prueba rápida', quizActions, { href: '#pruebas', className: 'btn btn-secondary btn-compact' });
 
   // Widget 4: Tareas Rápidas Interactivas
   const wTasks = el('article', null, grid, { className: 'widget-card widget-span-8' });

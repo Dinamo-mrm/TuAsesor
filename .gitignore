@@ -29,3 +29,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Biblioteca binaria pesada de entrenamiento (347 MB PDFs/ZIPs: se procesa hacia web/data + functions/data y se sube a Firebase Storage)
+Material Concursos/

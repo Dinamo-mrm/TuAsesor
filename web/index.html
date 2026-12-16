@@ -82,6 +82,14 @@
       </div>
 
       <article class="card">
+        <h3>Centro de Entrenamiento CNSC integrado</h3>
+        <p class="hint">Accede a todo nuestro banco de estudio organizado por competencias, niveles jerárquicos y convocatorias oficiales.</p>
+        <div id="landing-training-preview">
+          <p class="hint">Cargando catálogo de entrenamiento...</p>
+        </div>
+      </article>
+
+      <article class="card">
         <h3>Comparte y conéctate</h3>
         <p class="hint">Difunde Tú Asesor sin scripts de rastreo de terceros.</p>
         <div class="social-strip">
@@ -123,6 +131,12 @@
     <section id="noticias" data-view="noticias">
       <h2>Noticias de interés CNSC</h2>
       <div id="d-noticias"></div>
+    </section>
+
+    <!-- Centro de Entrenamiento CNSC (Material Concursos) -->
+    <section id="entrenamiento" data-view="entrenamiento">
+      <h2>Centro de entrenamiento y simulacros CNSC</h2>
+      <div id="d-entrenamiento"></div>
     </section>
 
     <!-- Portal de Pruebas -->
@@ -203,8 +217,8 @@
   <details id="bot" class="chatbot-shell">
     <summary>Asistente</summary>
     <div class="card chatbot-panel">
-      <div id="chat-log" class="chat-log" aria-live="polite"></div>
-      <div id="chat-chips" class="chat-chips" aria-label="Consultas frecuentes"></div>
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+      <div id="chat-chips" class="chat-chips" role="group" aria-label="Consultas frecuentes"></div>
       <form id="chat-form" class="chat-form">
         <label for="chat-input" class="visually-hidden">Escribe tu consulta</label>
         <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Escribe tu pregunta..." enterkeyhint="send">
@@ -214,7 +228,7 @@
   </details>
 
   <!-- Barra No Modal de Consentimiento Analítico -->
-  <aside id="consent-bar" class="consent-bar" role="region" aria-label="Preferencias de analítica" hidden>
+  <aside id="consent-bar" class="consent-bar" aria-label="Preferencias de analítica" hidden>
     <p>¿Permites analítica anónima para mejorar Tú Asesor? Puedes cambiar esta opción en cualquier momento.</p>
     <div class="consent-actions">
       <button id="consent-reject" type="button" class="btn-secondary btn-compact">Rechazar</button>

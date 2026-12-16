@@ -25,10 +25,10 @@ const LOCAL_FAQ = [
     action: 'agenda',
   },
   {
-    rx: /material|estudi|manual\s*de\s*funciones/,
+    rx: /entrenamiento|material|estudi|manual\s*de\s*funciones|gu[ií]a|normativ|bloom|lectura|emocional|dian|sena|fiscal[ií]a|procuradur|pgn|contralor|docente|registradur|ese\b|ley\s*\d+/,
     reply:
-      'El material de estudio se alinea al manual de funciones de tu convocatoria. Organiza tus metas diarias desde los widgets de Mi Panel.',
-    action: 'mio',
+      'Te llevo al Centro de Entrenamiento con 64 simulacros (3.260 preguntas TRI), 6 cursos interactivos y 125 documentos normativos por convocatoria.',
+    action: 'entrenamiento',
   },
   {
     rx: /vacante|encaje/,
@@ -67,6 +67,68 @@ export function isPromptInjectionAttempt(text) {
   return INJECTION_RX.some((rx) => rx.test(String(text ?? '')));
 }
 
+const COACH_21_DAYS = [
+  { dia: 1, semana: 1, tema: 'Constitución Política y Empleo Público', lectura: 'Constitución Art. 125, Ley 909/2004 y Decreto 1083/2015', simulacro: 'U01 Ley 909 y U19 Decreto 1083', metodo: 'Lectura activa + subrayado de principios del mérito' },
+  { dia: 2, semana: 1, tema: 'Derecho de Petición y Procedimiento Administrativo (CPACA)', lectura: 'Ley 1755/2015 y Ley 1437/2011 (términos y recursos)', simulacro: 'U03 Ley 1755 y U09 CPACA', metodo: 'Tabla comparativa de plazos (10, 15 y 30 días)' },
+  { dia: 3, semana: 1, tema: 'MIPG V6, Control Interno y Gestión Documental', lectura: 'MIPG V6 (7 dimensiones), Ley 87/1993 y Ley 594/2000', simulacro: 'U04 MIPG, U07 Archivos y U17 Control Interno', metodo: 'Mapa mental de dimensiones y ciclo vital documental' },
+  { dia: 4, semana: 1, tema: 'Transparencia, Protección de Datos y Racionalización de Trámites', lectura: 'Ley 1712/2014, Ley 1581/2012 y Ley 2052/2020', simulacro: 'U05 Transparencia, U06 Trámites y U08 Ley 1581', metodo: 'Casos prácticos de reserva, hábeas data y trámites' },
+  { dia: 5, semana: 1, tema: 'Ética Pública, Estatuto Anticorrupción y Código Disciplinario', lectura: 'Ley 1474/2011, Ley 1952/2019 y reforma Ley 2094/2021', simulacro: 'U11 Anticorrupción, U13 y U29 Disciplinario', metodo: 'Clasificación de faltas (gravísimas, graves, leves)' },
+  { dia: 6, semana: 1, tema: 'Contratación Estatal y Organización Administrativa', lectura: 'Ley 80/1993, Ley 1150/2007 y Ley 489/1998', simulacro: 'U14 Ley 80, U15 Ley 489 y U16 Ley 1150', metodo: 'Cuadro de modalidades de selección y principios' },
+  { dia: 7, semana: 1, tema: 'Evaluación Acumulativa Semana 1 + Comprensión Lectora y Lógica', lectura: 'Curso Comprensión Lectora (12 trampas) + repaso de errores', simulacro: 'U27/U32 Razonamiento Lógico y U28 Lectura Crítica', metodo: 'Evaluación semanal sin ver claves antes de enviar' },
+  { dia: 8, semana: 2, tema: 'Taxonomía de Bloom y Verbos Rectores CNSC', lectura: 'Curso Taxonomía de Bloom (87 verbos por nivel A/T/P)', simulacro: 'Tarjetas de repaso Bloom + filtro de tu nivel', metodo: 'Asociar verbo rector con alcance del cargo OPEC' },
+  { dia: 9, semana: 2, tema: 'Alto Rendimiento y Método LEER para Ítems TRI', lectura: 'Curso Metodologías de Resolución de Ítems (LEER + distractores)', simulacro: 'Bloque rápido (10 preguntas) aplicando descarte', metodo: 'Lectura del enunciado antes de las opciones' },
+  { dia: 10, semana: 2, tema: 'Simulacro Integral por Nivel Jerárquico (Bloque 1)', lectura: 'Revisión de competencias funcionales de tu nivel', simulacro: 'Simulacro Nivel Asistencial / Técnico / Profesional (30 ítems)', metodo: 'Ritmo controlado: 1.2 minutos por ítem' },
+  { dia: 11, semana: 2, tema: 'Ejes Específicos de tu Convocatoria (DIAN / Entidad Objetivo)', lectura: 'Guías Semanas 1–8 y normatividad sectorial en Biblioteca', simulacro: 'Curso Plan Entrenador DIAN / Guías de convocatoria', metodo: 'Priorizar ejes de mayor peso porcentual OPEC' },
+  { dia: 12, semana: 2, tema: 'Casuística Aplicada del Cargo y Manual de Funciones', lectura: 'Norma orgánica de tu entidad (DIAN, SENA, PGN, FGN, ESE, CGR)', simulacro: 'Simulacro específico de tu convocatoria (30 ítems)', metodo: 'Conectar cada caso situacional con el artículo exacto' },
+  { dia: 13, semana: 2, tema: 'Refuerzo Inteligente sobre Subtemas Débiles', lectura: 'Retroalimentación normativa de los ítems fallados (Días 8–12)', simulacro: 'Repetición focalizada de unidades con < 70 %', metodo: 'Convertir cada error en tarea activa en Mi Panel' },
+  { dia: 14, semana: 2, tema: 'Evaluación Acumulativa Semana 2 (Bloque Intermedio)', lectura: 'Repaso rápido de síntesis normativa', simulacro: 'Simulacro de 30–60 preguntas cronometrado en servidor', metodo: 'Diagnóstico por subtema y ajuste de tiempos' },
+  { dia: 15, semana: 3, tema: 'Competencias Comportamentales (Decreto 815 de 2018)', lectura: 'Decreto 815/2018 (competencias comunes y por nivel)', simulacro: 'U10 Decreto 815 y U32 Comportamentales 1', metodo: 'Identificar conductas observables del servidor público' },
+  { dia: 16, semana: 3, tema: 'Orientación a Resultados, Transparencia y Trabajo en Equipo', lectura: 'Guía de competencias comportamentales', simulacro: 'U33 a U36 Competencias Comportamentales', metodo: 'Elegir la respuesta más íntegra, proactiva y normativa' },
+  { dia: 17, semana: 3, tema: 'Pruebas de Juicio Situacional (PJS) por Nivel', lectura: 'Casuística situacional de toma de decisiones', simulacro: 'Simulacro Situacional y PJS de tu nivel jerárquico', metodo: 'Evaluar impacto institucional y respeto al debido proceso' },
+  { dia: 18, semana: 3, tema: 'Gestión Emocional, Concentración y Manejo del Tiempo', lectura: 'Curso Preparación Emocional (técnica 4-7-8 y foco)', simulacro: 'U37–U38 Comportamentales con cronómetro estricto', metodo: 'Protocolo anti-ansiedad y control de fatiga cognitiva' },
+  { dia: 19, semana: 3, tema: 'Refuerzo Intensivo de Fallos Recurrentes', lectura: 'Mapa consolidado de artículos y trampas frecuentes', simulacro: 'Repetición de bloques con menor porcentaje', metodo: 'Verificación activa sin releer pasivamente' },
+  { dia: 20, semana: 3, tema: 'Simulacro General Integral Cronometrado', lectura: 'Protocolo oficial de examen CNSC', simulacro: 'Simulacro completo (120–150 ítems) calificado en servidor', metodo: 'Simulación real de jornada completa sin pausas' },
+  { dia: 21, semana: 3, tema: 'Cierre Estratégico, Verificación SIMO y Descanso Cognitivo', lectura: 'Checklist de citación, documento de identidad y repaso ligero', simulacro: 'Sin sobrecarga: solo revisión de 10 tarjetas Bloom', metodo: 'Descanso, hidratación y confianza en tu preparación' },
+];
+
+function matchLocalCoach21Days(clean) {
+  const dayMatch = clean.match(/\bd[ií]a\s*#?\s*(\d{1,2})\b/i);
+  const mentionsCoach = /entrenador|plan\s*(?:de\s*)?21\s*d[ií]as|21\s*d[ií]as|cronograma\s*(?:de\s*)?21/i.test(clean);
+  if (!dayMatch && !mentionsCoach) return null;
+
+  let track = 'CNSC';
+  if (/\bdian\b/i.test(clean)) track = 'DIAN';
+  else if (/\bsena\b/i.test(clean)) track = 'SENA';
+  else if (/\bfiscal[ií]a|\bfgn\b/i.test(clean)) track = 'FISCALÍA';
+  else if (/\bpgn\b|procuradur/i.test(clean)) track = 'PGN';
+  else if (/\bdocente\b/i.test(clean)) track = 'DOCENTE';
+  else if (/\bese\b/i.test(clean)) track = 'ESE';
+
+  const safeDay = dayMatch ? Number.parseInt(dayMatch[1], 10) : 1;
+  if (!Number.isInteger(safeDay) || safeDay < 1 || safeDay > 21) {
+    return {
+      blocked: false,
+      reply:
+        'El Modo Entrenador cubre 21 días (3 semanas). Escribe "DIAN — Día 1" hasta "DIAN — Día 21" para recibir tu sesión diaria.',
+      action: 'entrenamiento',
+      tier: 'deterministic',
+      nextPrompt: 'DIAN — Día 1',
+    };
+  }
+  const item = COACH_21_DAYS[safeDay - 1];
+  const nextPrompt = safeDay < 21 ? `${track} — Día ${safeDay + 1}` : null;
+  const nextHint = nextPrompt
+    ? `Cuando completes la práctica, escribe "${nextPrompt}" para avanzar.`
+    : '¡Completaste el ciclo de 21 días! Confirma tu citación oficial en SIMO/CNSC.';
+  return {
+    blocked: false,
+    reply: `Entrenador 21 Días (${track}) · Semana ${item.semana}, Día ${item.dia}/21 — ${item.tema}. Lectura: ${item.lectura}. Método: ${item.metodo}. Práctica recomendada: ${item.simulacro} (sin ver claves antes de enviar). ${nextHint}`,
+    action: 'entrenamiento',
+    tier: 'deterministic',
+    nextPrompt,
+  };
+}
+
 export function answerLocalAssistant(rawMessage) {
   const clean = String(rawMessage ?? '').trim();
   if (!clean || clean.length > 500) {
@@ -85,6 +147,10 @@ export function answerLocalAssistant(rawMessage) {
       action: null,
       tier: 'guardrail',
     };
+  }
+  const coachRes = matchLocalCoach21Days(clean);
+  if (coachRes) {
+    return coachRes;
   }
   const lower = clean.toLowerCase();
   const match = LOCAL_FAQ.find((f) => f.rx.test(lower));

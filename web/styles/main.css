@@ -944,3 +944,475 @@ dialog.app-dialog::backdrop {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ==========================================================================
+   Centro de Entrenamiento CNSC, Pestañas Accesibles, Acordeones y Simulador
+   Cumple modern-web-guidance: tabs, accordion, search-hidden-content,
+   defer-rendering-heavy-content.
+   ========================================================================== */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.kpi-tile {
+  background: var(--card-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-tile strong {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: var(--acc);
+}
+
+.kpi-tile span {
+  font-size: 0.84rem;
+  color: var(--mu);
+}
+
+.conv-pill-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.conv-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card-elev);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.conv-pill:hover {
+  border-color: var(--acc);
+  background: var(--card);
+}
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.training-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.sim-card {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.sim-card > button {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Pestañas accesibles en una fila con scroll horizontal y edge-fade (guía tabs) */
+.ta-tabs {
+  margin-top: 8px;
+}
+
+.ta-tablist {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 2.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  --fade-size: 2.5rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+}
+
+.ta-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .ta-tablist {
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+.ta-tablist.more-start {
+  --fade-start: var(--fade-size);
+}
+
+.ta-tablist.more-end {
+  --fade-end: var(--fade-size);
+}
+
+.ta-tab-btn {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  background: transparent;
+  color: var(--mu);
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ta-tab-btn:hover {
+  background: var(--card-elev);
+  color: var(--tx);
+}
+
+.ta-tab-btn[aria-selected="true"] {
+  color: var(--tx);
+  background: transparent;
+}
+
+.ta-tab-btn[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--acc);
+}
+
+/* Guía search-hidden-content: nunca aplicar padding/borde/fondo directo al panel hidden="until-found" */
+.ta-tabpanel-inner {
+  padding-top: 16px;
+}
+
+/* Acordeones nativos <details> (guía accordion) */
+.ta-accordion {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ta-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--tx);
+  background: var(--card);
+}
+
+.ta-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ta-accordion > summary::before {
+  content: "▾";
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.2em;
+  block-size: 1.2em;
+  flex-shrink: 0;
+  color: var(--acc);
+  rotate: -90deg;
+}
+
+.ta-accordion[open] > summary::before {
+  rotate: 0deg;
+}
+
+.ta-accordion > summary.is-ok-sum {
+  border-inline-start: 4px solid var(--ok);
+}
+
+.ta-accordion > summary.is-err-sum {
+  border-inline-start: 4px solid var(--err);
+}
+
+.ta-accordion::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.ta-accordion:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ta-accordion > summary::before {
+    transition: rotate 0.2s ease;
+  }
+
+  .ta-accordion::details-content {
+    transition: block-size 0.28s ease-in-out, content-visibility 0.28s allow-discrete, display 0.28s allow-discrete;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.accordion-body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* Guía defer-rendering-heavy-content: solo tarjetas debajo del pliegue */
+.deferred-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 175px;
+}
+
+/* Motor de Simulacros Zero-Trust */
+.sim-hud {
+  position: sticky;
+  top: 72px;
+  z-index: 20;
+}
+
+.sim-hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sim-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
+}
+
+.sim-clock.is-danger {
+  border-color: var(--err);
+  color: var(--err);
+}
+
+.sim-caso {
+  background: var(--card-elev);
+  border-inline-start: 3px solid var(--acc);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+.sim-caso-label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--acc);
+  margin-bottom: 4px;
+}
+
+.sim-caso p {
+  margin: 0;
+}
+
+.sim-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.sim-stem {
+  font-weight: 700;
+  font-size: 1.04rem;
+  margin-bottom: 12px;
+  padding: 0;
+  line-height: 1.45;
+}
+
+.sim-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 52px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--card-elev);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.sim-option:hover {
+  border-color: var(--acc);
+}
+
+.sim-option.is-selected {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--gold) 16%, var(--card));
+}
+
+.sim-opt-key {
+  font-weight: 700;
+  color: var(--acc);
+  min-width: 1.4em;
+}
+
+.sim-opt-text {
+  flex: 1;
+}
+
+.sim-q-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sim-nav-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.sim-dot {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+  background: var(--card-elev);
+  color: var(--tx);
+  border: 1px solid var(--line);
+}
+
+.sim-dot.is-answered {
+  background: color-mix(in srgb, var(--gold) 25%, var(--card));
+  border-color: var(--acc);
+}
+
+.sim-dot.is-current {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border-color: var(--gold-strong);
+}
+
+.subtema-row {
+  margin-bottom: 12px;
+}
+
+/* Biblioteca Normativa y Documentos */
+.doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--card-elev);
+}
+
+.doc-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.clean-list {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.clean-list li {
+  margin-bottom: 6px;
+}
+
+.prompt-box {
+  background: var(--card-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 0.88rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  max-height: 360px;
+  overflow: auto;
+  margin: 12px 0;
+}

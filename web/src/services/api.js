@@ -265,8 +265,112 @@ class TuAsesorApi {
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
 
-  async submitQuiz(respuestas) {
-    return this._postProtected(`${CFG.apiBase}/calificar`, { respuestas });
+  async submitQuiz(respuestas, simulacroId = null) {
+    const payload = simulacroId ? { simulacroId, respuestas } : { respuestas };
+    return this._postProtected(`${CFG.apiBase}/calificar`, payload);
+  }
+
+  async loadTrainingCatalog() {
+    if (this._trainingCatalog) return this._trainingCatalog;
+    const url = CFG.training?.catalogUrl || 'data/training-catalog.json';
+    const resp = await fetch(url, { credentials: 'same-origin' });
+    if (!resp.ok) {
+      throw new Error('No se pudo cargar el catálogo del Centro de Entrenamiento.');
+    }
+    this._trainingCatalog = await resp.json();
+    return this._trainingCatalog;
+  }
+
+  async loadSimulacro(simulacroId) {
+    const id = String(simulacroId || '').trim();
+    if (!/^[a-z0-9_-]{2,80}$/.test(id)) {
+      throw new Error('Identificador de simulacro inválido.');
+    }
+    if (!this._simulacroCache) this._simulacroCache = new Map();
+    if (this._simulacroCache.has(id)) return this._simulacroCache.get(id);
+    const resp = await fetch(`data/simulacros/${id}.json`, { credentials: 'same-origin' });
+    if (!resp.ok) {
+      throw new Error('No se encontró el simulacro solicitado.');
+    }
+    const data = await resp.json();
+    this._simulacroCache.set(id, data);
+    return data;
+  }
+
+  async loadCourse(courseId) {
+    const id = String(courseId || '').trim();
+    if (!/^[a-z0-9_-]{2,64}$/.test(id)) {
+      throw new Error('Identificador de curso inválido.');
+    }
+    if (!this._courseCache) this._courseCache = new Map();
+    if (this._courseCache.has(id)) return this._courseCache.get(id);
+    const resp = await fetch(`data/cursos/${id}.json`, { credentials: 'same-origin' });
+    if (!resp.ok) {
+      throw new Error('No se encontró el curso interactivo solicitado.');
+    }
+    const data = await resp.json();
+    this._courseCache.set(id, data);
+    return data;
+  }
+
+  async isLocalMaterialAvailable() {
+    if (typeof this._localMaterialAvailable === 'boolean') return this._localMaterialAvailable;
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+    if (!isLocalHost) {
+      this._localMaterialAvailable = false;
+      return false;
+    }
+    try {
+      const prefix = CFG.training?.localMaterialPrefix || '/material-local';
+      const resp = await fetch(`${prefix}/__health`, { cache: 'no-store' });
+      if (!resp.ok) {
+        this._localMaterialAvailable = false;
+        return false;
+      }
+      const info = await resp.json();
+      this._localMaterialAvailable = Boolean(info?.available);
+      return this._localMaterialAvailable;
+    } catch {
+      this._localMaterialAvailable = false;
+      return false;
+    }
+  }
+
+  async resolveDocumentUrl(doc) {
+    const encodedPath = String(doc?.relPath || '')
+      .split('/')
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+
+    const extBase = String(CFG.training?.externalMediaBaseUrl || '').replace(/\/+$/, '');
+    if (extBase) {
+      return { available: true, url: `${extBase}/${encodedPath}`, source: 'cdn' };
+    }
+
+    if (this.runtime?.mode === 'firebase' && this.runtime.storage && this.runtime.storageMod && doc?.storagePath) {
+      try {
+        const ref = this.runtime.storageMod.ref(this.runtime.storage, doc.storagePath);
+        const url = await this.runtime.storageMod.getDownloadURL(ref);
+        return { available: true, url, source: 'firebase-storage' };
+      } catch {
+        // Continúa al chequeo local o aviso seguro
+      }
+    }
+
+    if (await this.isLocalMaterialAvailable()) {
+      const prefix = (CFG.training?.localMaterialPrefix || '/material-local').replace(/\/+$/, '');
+      return { available: true, url: `${prefix}/${encodedPath}`, source: 'local' };
+    }
+
+    return {
+      available: false,
+      url: null,
+      source: 'pending-cloud',
+      message:
+        'Este documento PDF/ZIP está indexado y listo para sincronizarse con Firebase Cloud Storage (npm run training:upload) o consultarse en servidor local (npm run dev).',
+    };
   }
 
   async listResults() {
