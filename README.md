@@ -1,71 +1,74 @@
-# Tú Asesor — Plataforma de Apoyo para Concursos de Mérito
+# Tú Asesor — Plataforma de Apoyo para Concursos de Mérito (v2.0)
 
 [![Agencia](https://img.shields.io/badge/Desarrolla-DinamoDev-blue)](../../DinamoDev/README.md)
-[![Stack](https://img.shields.io/badge/Stack-HTML%20%7C%20ES_Modules%20%7C%20Supabase-brightgreen)](./PLAN.md)
-[![Estado Visual](https://img.shields.io/badge/Prototipo_Demo-75%25-yellow)](./PLAN.md)
-[![Backend Real](https://img.shields.io/badge/Productivo_Backend-12%25-orange)](./PLAN.md)
-[![Seguridad](https://img.shields.io/badge/RLS-Supabase_Zero--Trust-critical)](./SECURITY.md)
+[![Backend](https://img.shields.io/badge/Backend-Firebase_Zero--Trust-FFCA28?logo=firebase&logoColor=black)](./firebase.json)
+[![Play Store](https://img.shields.io/badge/Android-Capacitor_%2B_Widgets-3DDC84?logo=android&logoColor=black)](./android-widget-template/INTEGRACION_PLAY_STORE.md)
+[![Calidad](https://img.shields.io/badge/Playwright_E2E_%2B_Estrés-Verificado-brightgreen)](./tests/e2e_verify.py)
+[![Seguridad](https://img.shields.io/badge/CISO-Zero--Trust_%7C_Ley_1581-critical)](./SECURITY.md)
 
-> **Plataforma web ligera para acompañar aspirantes a concursos de mérito (CNSC / SIMO)** desde la verificación de perfil y simulacros de prueba hasta el agendamiento de asesorías y seguimiento por informes.
+> **Plataforma web/PWA y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** con seguridad Zero-Trust en Firebase, calificación 100 % en servidor, widgets ejecutivos (Bento Web + Android Home Screen Widget) y asistente híbrido con guardrails IA.
 
-[Plan de Implementación (`PLAN.md`)](./PLAN.md) • [Reglas de Agentes (`AGENTS.md`)](./AGENTS.md) • [Sistema de Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
+[Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
 
 ---
 
 ## Tabla de Contenidos
 
 - [Características Principales](#características-principales)
-- [Arquitectura Objetivo](#arquitectura-objetivo)
-- [Requisitos y Puesta en Marcha](#requisitos-y-puesta-en-marcha)
-- [Roadmap de Madurez](#roadmap-de-madurez)
-- [Licencia y Gobernanza](#licencia-y-gobernanza)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [Ejecución Local y Verificación](#ejecución-local-y-verificación)
+- [Despliegue en Firebase y Google Play Store](#despliegue-en-firebase-y-google-play-store)
+- [Estado Real de Madurez](#estado-real-de-madurez)
 
 ---
 
 ## Características Principales
 
-- **Autenticación por Roles (Supabase Auth + RLS):** Perfiles diferenciados (`root`, `admin`, `usuario`) con control de acceso por fila.
-- **Portal de Pruebas CNSC:** Banco de preguntas desacoplado de claves de respuesta, diseñado para calificación server-side mediante Supabase Edge Function.
-- **Panel Personal, Perfil y Encaje:** Seguimiento de tareas, autoevaluación y simulador de encaje por nivel de estudios, experiencia y actitud.
-- **Agenda e Informes:** Programación de sesiones (asesoría, simulacro, revisión SIMO), integración con Google Calendar y exportación CSV protegida contra *formula injection*.
-- **Web Primero, luego PWA:** Código estático modular sin build pesado, optimizado para Vercel o Cloudflare Pages.
+- **Seguridad de Cuentas y Zero-Trust:** Firebase Auth sin registro público, cierre de sesión atómico verificado tras F5, roles por Custom Claims (`root`, `admin`, `usuario`), `firestore.rules` auditadas (528 líneas), borrado definitivo de cuenta exigido por Google Play y cumplimiento Ley 1581.
+- **Widgets de Progreso (Web + Android):** 5 widgets interactivos tipo Bento en Mi Panel + plantilla nativa Kotlin (`TuAsesorWidgetProvider.kt`) para pantalla de inicio Android.
+- **Simulacros Evaluados en Servidor:** Preguntas servidas desde Firestore `/preguntas` y calificación exclusiva en Cloud Function `calificarPrueba` (`/claves` inaccesible para estudiantes) con rate-limiting transaccional.
+- **Diseño Creativo, Serio e Innovador:** Identidad Azul Medianoche `#061126` + Dorado `#f0b94a`, arte editorial propio en `WebP` (`45 KB` con `fetchpriority="high"`), soporte claro/oscuro (`light-dark()`), animaciones compositor-only con `prefers-reduced-motion` y tablas responsivas `@container`.
+- **Asistente Híbrido con Guardrails IA:** Capa 1 instantánea offline + Capa 2 Cloud Function `chatbotAsesor` con bloqueo de *Prompt Injection*, enmascaramiento de PII y escalamiento humano por WhatsApp.
+- **Conexiones Sociales sin Rastreo:** Web Share API nativa + enlaces directos WhatsApp, Facebook, X y LinkedIn + Open Graph.
 
-> [!IMPORTANT]
-> **Estado Real Medido (2026-12-15):** El repositorio remoto (`Dinamo-mrm/TuAsesor`) está inicializado y pendiente de recibir la migración auditada desde `Downloads/TuAsesor`, la aplicación del SQL endurecido en Supabase (`biwzhbzbvittzuixkrzf.supabase.co`), el cierre del registro público (`disable_signup = true`) y las correcciones P0 del frontend.
-
-## Arquitectura Objetivo
+## Estructura del Proyecto
 
 ```text
 TuAsesor/
-├── README.md · AGENTS.md · PLAN.md · DESIGN.md · SECURITY.md
-├── web/                        # Sitio estático ES Modules + styles.css + manifest PWA
-├── supabase/
-│   ├── migrations/             # 001_inicial.sql + 002_hardening_y_modelo.sql
-│   └── functions/              # calificar-prueba/ (Edge Function calificación segura)
-├── docs/                       # Bitácora del proyecto y guía de puesta en marcha
-├── agencia/                    # Bitácora operativa de DinamoDev
-└── tests/                      # Suite Headless Playwright E2E
+├── firebase.json · firestore.rules · firestore.indexes.json · capacitor.config.json
+├── functions/                  # Cloud Functions v2 (calificarPrueba, chatbotAsesor, eliminarCuentaYDatos, gestionarUsuarioAdmin)
+│   └── src/guardrails.js       # Prompt Injection, PII scrubbing, RBAC, Rate-Limit, Scoring
+├── web/                        # PWA modular ES Modules (cero build pesado, cero inline JS)
+│   ├── index.html · config.js · manifest.webmanifest · sw.js
+│   ├── assets/                 # hero-editorial.webp, icon.svg, icon-192.png, icon-512.png
+│   ├── styles/main.css         # Sistema de diseño claro/oscuro, Bento Grid, @container tables
+│   └── src/                    # core/, services/, widgets/, features/, app.js
+├── android-widget-template/    # Widget nativo Kotlin + XML + guía .aab Google Play Store
+├── tests/                      # unit_and_stress.mjs · stress_http.py · e2e_verify.py
+├── docs/ · agencia/            # Bitácoras y guías de puesta en marcha
+└── README.md · AGENTS.md · PLAN.md · DESIGN.md · SECURITY.md
 ```
 
-## Requisitos y Puesta en Marcha
+## Ejecución Local y Verificación
 
-1. Ejecutar la migración SQL endurecida en **Supabase → SQL Editor** y activar **Disable signups** en **Authentication**.
-2. Crear las cuentas iniciales (`root`, `admin`, `usuario`) desde el Dashboard de Supabase.
-3. Servir `web/` localmente para desarrollo o publicar en Vercel / Cloudflare Pages:
-   ```powershell
-   python -m http.server 8080 -d web
-   ```
-4. Validar con pruebas Headless Playwright (`console.error == 0`, móvil y escritorio).
+```powershell
+# Levantar sitio local
+npm run dev
 
-## Roadmap de Madurez
+# Verificar sintaxis JS + suite unitaria, guardrails IA, RBAC y 5,000 req rate-limit
+npm run check
+node tests/unit_and_stress.mjs
 
-- [x] Clonado del repositorio oficial `Dinamo-mrm/TuAsesor` y auditoría forense completa.
-- [x] Gobernanza `.md` raíz (`README`, `AGENTS`, `PLAN`, `DESIGN`, `SECURITY`).
-- [ ] Fase 1: Commit base de los 8 archivos desde `Downloads/TuAsesor` + `.gitignore`.
-- [ ] Fase 2: Migración SQL endurecida (`002_hardening_y_modelo.sql`) + Edge Function `calificar-prueba`.
-- [ ] Fase 3: Refactor modular ES Modules, fix P0 logout, eliminación de modo demo/PII y persistencia real en Supabase.
-- [ ] Fase 4: Suite Playwright E2E verde + evaluación de `Cal.diy`, `Chatwoot`, `OpenWA` y `PostHog` (`Neuro.md`).
+# Estrés HTTP concurrente (500 req / 20 hilos) y E2E Playwright (desktop + móvil)
+python tests/stress_http.py
+python tests/e2e_verify.py
+```
 
-## Licencia y Gobernanza
+## Despliegue en Firebase y Google Play Store
 
-Propiedad del proyecto **Tú Asesor** · Desarrollado bajo estándares **DinamoDev** (ver [AGENTS.md](./AGENTS.md) y [Neuro.md](../../Neuro.md)).
+Ver paso a paso en [docs/PUESTA_EN_MARCHA.md](./docs/PUESTA_EN_MARCHA.md) y [android-widget-template/INTEGRACION_PLAY_STORE.md](./android-widget-template/INTEGRACION_PLAY_STORE.md).
+
+## Estado Real de Madurez
+
+- **Visual / Frontend / Widgets / Reglas / Pruebas Locales:** **95 %** (verificado con 0 errores de consola, 0 errores HTTP, 0 PII).
+- **Activación en Nube / Play Console:** **55 %** (pendiente vincular `projectId` real en `.firebaserc` y `web/config.js`, correr `firebase deploy` y generar `.aab` firmado para Closed Testing de 14 días).

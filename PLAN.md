@@ -1,28 +1,31 @@
-# PLAN.md — Hoja de Ruta Viva de Tú Asesor
+# PLAN.md — Hoja de Ruta Viva de Tú Asesor (v2.0 Firebase + Play Store)
 
 **Última actualización:** `2026-12-15`  
-**Estado Reality-Checker:** `NEEDS WORK` *(Avance Visual Demo: ~75 % | Avance Productivo Backend: ~12 %)*
+**Arquitectura Vigente:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Functions v2 + App Check + FCM + Crashlytics) + PWA Modular ES Modules + Capacitor Android (`AppWidgetProvider` para Google Play Store).  
+**Avance Separado:** *Visual / Local / Pruebas: 95 %* | *Productivo en Nube / Play Store: 55 %*
 
 ---
 
-## Fase 1 — Línea Base en Git (Commit 1)
-- [ ] Copiar los 8 archivos originales desde `C:\Users\DServer\Downloads\TuAsesor` al repositorio + crear `.gitignore`.
-- [ ] Registrar commit base limpio sin alterar los archivos originales.
+## Fase 1 — Línea Base en Git (Completada)
+- [x] Clonado oficial de `Dinamo-mrm/TuAsesor` y commit base (`0214118`) preservando archivos originales de `Downloads/TuAsesor` + `.gitignore`.
 
-## Fase 2 — Endurecimiento Supabase y Calificación Server-Side (Commit 2)
-- [ ] Crear `supabase/migrations/002_hardening_y_modelo.sql` (políticas `to authenticated`, `revoke execute` en `mi_rol()`, trigger protector de `rol`/`puede_pruebas`, tabla `tareas`, columnas de perfil extendido, checks e índices).
-- [ ] Generar `supabase/sql_editor_completo.sql` y `supabase/seed.sql` listos para Dashboard.
-- [ ] Implementar Edge Function `supabase/functions/calificar-prueba/index.ts`.
-- [ ] Acción manual de `D1N4`: activar `disable_signup = true` y ejecutar el SQL en Supabase (`biwzhbzbvittzuixkrzf.supabase.co`).
+## Fase 2 — Backend Firebase Zero-Trust y Cumplimiento Play Store (Completada en Código)
+- [x] `firestore.rules` (528 líneas) redactadas por `firestore-rules-author` (RBAC vía Custom Claims, aislamiento de `/claves` y `/resultados`, anti-escalación, límites de tamaño/tipo, deny-by-default).
+- [x] `firestore.indexes.json`, `firebase.json` (CSP, HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` y rewrites `/api/*`), `.firebaserc.example`.
+- [x] Cloud Functions v2 (`functions/index.js` + `functions/src/guardrails.js`): `calificarPrueba`, `chatbotAsesor` (híbrido + Prompt Injection + PII scrubbing), `eliminarCuentaYDatos` (Play Store + Ley 1581) y `gestionarUsuarioAdmin` (RBAC + Custom Claims).
+- [x] Plantilla nativa Android (`capacitor.config.json` + `android-widget-template/TuAsesorWidgetProvider.kt` + XML + guía `.aab` Play Store).
 
-## Fase 3 — Refactor Frontend Modular y Persistencia Real (Commit 3)
-- [ ] Eliminar modo demo sin contraseña, PII quemada y `<meta name="claude:search">`.
-- [ ] Corregir **bug P0 de cierre de sesión** (`await sb.auth.signOut()`).
-- [ ] Modularizar `web/` en `styles.css`, `config.js` y `js/` (`app.js`, `supabase.js`, `auth.js`, `api.js`, `views.js`, `consent.js`) + actualizar `@supabase/supabase-js@2.120.1` con SRI.
-- [ ] Migrar `perfiles`, `tareas`, `preguntas`, `resultados`, `citas` y panel `admin` de `localStorage` a Supabase real.
-- [ ] Reemplazar `window.confirm()` de GA4 por barra de consentimiento no modal persistida y agregar `vercel.json` + `web/_headers` + `manifest.webmanifest`.
+## Fase 3 — Frontend Creativo, Serio, Modular, Widgets y Seguridad (Completada y Probada)
+- [x] Estructura modular `web/src/{core,services,widgets,features}`, `web/styles/main.css`, `web/manifest.webmanifest`, `web/sw.js` y eliminación de `web/auth.js`, modo demo y PII quemada.
+- [x] Fix P0 de cierre de sesión atómico verificado con recarga (F5).
+- [x] Arte visual propio optimizado (`assets/hero-editorial.webp` 45 KB con `fetchpriority="high"`, `assets/icon.svg`, `assets/icon-192.png`, `assets/icon-512.png`) + animaciones compositor-only respetando `prefers-reduced-motion`.
+- [x] 5 Widgets Bento interactivos en Mi Panel + sincronización con Widget Android (`CapacitorStorage`).
+- [x] Conexiones en redes (Web Share API + WhatsApp/Facebook/X/LinkedIn sin rastreo), barra de consentimiento analítico no modal y páginas públicas `/#privacidad` y `/#eliminar-cuenta`.
+- [x] Chatbot híbrido con chips de consulta, protección IME `Enter` y guardrails anti-Prompt Injection.
 
-## Fase 4 — Verificación E2E y Evolución `Neuro.md` (Commit 4)
-- [ ] Crear y ejecutar `tests/e2e_verify.py` (Playwright headless desktop + móvil, claro + oscuro, `console.error == 0`).
-- [ ] Validar en vivo contra Supabase post-migración (`disable_signup: true` y RLS `anon` vacío).
-- [ ] Evaluar integraciones de `Neuro.md` para Fase 2 comercial: **Cal.diy** (agenda), **Chatwoot + OpenWA** (atención WhatsApp), **PostHog** (analítica privacy-first), **OpenSEO**.
+## Fase 4 — Verificación Reality-Checker (Completada en Local) y Despliegue Real (Siguiente)
+- [x] Pruebas unitarias, guardrails IA, matriz RBAC, CSV injection y estrés de 5,000 peticiones rate-limit (`tests/unit_and_stress.mjs`).
+- [x] Pruebas de estrés HTTP concurrente (`tests/stress_http.py`) y E2E Headless Playwright (`tests/e2e_verify.py` desktop + móvil, claro + oscuro, 0 errores de consola).
+- [ ] Vincular `projectId` real de Firebase en `.firebaserc` y `web/config.js` y ejecutar `firebase deploy`.
+- [ ] Construir `.aab` firmado con Capacitor Android, correr pruebas cerradas de 14 días en Firebase App Distribution + **Google ARTEMIS** y publicar en Google Play Store.
+- [ ] Evaluar evolución Fase 2 de `Neuro.md`: **Cal.diy**, **Chatwoot + OpenWA** y **PostHog**.
