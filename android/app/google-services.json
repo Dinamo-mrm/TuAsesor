@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "816545528787",
+    "project_id": "studio-5397446431-138d8",
+    "storage_bucket": "studio-5397446431-138d8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:816545528787:android:1dcab8993b5715a9b58d26",
+        "android_client_info": {
+          "package_name": "co.dinamodev.tuasesor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCACawJHVtfaw_zDG2P1ejxYWgARnMwTEw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

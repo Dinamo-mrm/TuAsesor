@@ -257,6 +257,7 @@ function streamFile(req, res, filePath, extraHeaders = {}) {
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Content-Length': stat.size,
+    'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     ...extraHeaders,
   });

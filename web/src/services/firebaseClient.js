@@ -2,6 +2,8 @@
  * Cargador resiliente de Firebase Web Modular SDK v11 (Auth + Firestore).
  * Regla CISO: Si Firebase no está configurado o falla el CDN, muestra estado seguro;
  * JAMÁS cae a modo demo sin contraseña.
+ * En pruebas locales (127.0.0.1 / localhost con scripts/dev_server.mjs y .local-dev/users.json),
+ * utiliza el adaptador local Zero-Trust con verificación scrypt salvo que se indique ?cloud=1.
  */
 import { CFG } from '../../config.js';
 
@@ -21,33 +23,38 @@ export function isFirebaseConfigured() {
 export async function loadFirebaseRuntime() {
   if (cachedRuntime) return cachedRuntime;
 
-  // Permite inyectar un cliente de pruebas controlado SOLO en entornos locales localhost/127.0.0.1
   const isLocalHost =
     typeof window !== 'undefined' &&
     (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+
+  // 1. Backend de pruebas automatizadas inyectado (solo localhost)
   if (isLocalHost && window.__TUASESOR_TEST_BACKEND__) {
     cachedRuntime = { mode: 'injected', backend: window.__TUASESOR_TEST_BACKEND__ };
     return cachedRuntime;
   }
 
-  if (!isFirebaseConfigured()) {
-    // En localhost/127.0.0.1, detectar si scripts/dev_server.mjs tiene autenticación local activa (sin generar 404)
-    if (isLocalHost) {
-      try {
-        const prefix = CFG.training?.localMaterialPrefix || '/material-local';
-        const probe = await fetch(`${prefix}/__health`, { cache: 'no-store' });
-        if (probe.ok) {
-          const info = await probe.json().catch(() => ({}));
-          if (info?.localAuth === true) {
-            const { createLocalDevBackend } = await import('./localDevAdapter.js');
-            cachedRuntime = { mode: 'injected', backend: createLocalDevBackend() };
-            return cachedRuntime;
-          }
+  // 2. Servidor de pruebas local con usuarios scrypt (.local-dev/users.json), salvo ?cloud=1
+  const forceCloud =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cloud') === '1';
+  if (isLocalHost && !forceCloud) {
+    try {
+      const prefix = CFG.training?.localMaterialPrefix || '/material-local';
+      const probe = await fetch(`${prefix}/__health`, { cache: 'no-store' });
+      if (probe.ok) {
+        const info = await probe.json().catch(() => ({}));
+        if (info?.localAuth === true) {
+          const { createLocalDevBackend } = await import('./localDevAdapter.js');
+          cachedRuntime = { mode: 'injected', backend: createLocalDevBackend() };
+          return cachedRuntime;
         }
-      } catch {
-        // Continúa al estado unconfigured seguro
       }
+    } catch {
+      // Continúa hacia Firebase Cloud o estado seguro
     }
+  }
+
+  // 3. Firebase Cloud real (producción o localhost con ?cloud=1)
+  if (!isFirebaseConfigured()) {
     return {
       mode: 'unconfigured',
       error:

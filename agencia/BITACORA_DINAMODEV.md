@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 15-dic | Demo y documentación inicial | Sin acceso al repo ni a nube | Pedir accesos al iniciar cada proyecto | D1N4 |
 | 15-dic | Acceso GitHub resuelto, auditoría forense P0/P1, refactor v2.0 completo (Firebase + Functions + Widgets Bento + Widget Kotlin Android + Chatbot Híbrido + Playwright/Estrés) | Falta vincular `projectId` Firebase Console y cuenta Google Play Console para `.aab` | Ejecutar `/pre-deploy-check` y pruebas de estrés en cada entrega | DinamoDev (`Dev-UI`, `Backend-DB-Architect`, `QA-Supervisor`, `AI-Safety-Guardian`) |
-| 16-dic | Centro de Entrenamiento v2.1 + **Modo Entrenador 21 Días** en chatbot (`64` simulacros / `3.260` ítems con 0 fugas, `6` cursos interactivos, `9` convocatorias, `125` docs con `storage.rules` endurecidas, CSP/COOP/CORP, Android `v2.1.0`), `9/9` unit + `500 req` estrés (`p95=53.89 ms`) + Playwright E2E `0` errores (`7` capturas verificadas) | Pendiente permiso IAM/CLI sobre `studio-5397446431-138d8` y Android SDK local | Ejecutar `npm run training:build` cada vez que se agreguen archivos a `Material Concursos` | DinamoDev (`Dev-UI`, `Backend-DB-Architect`, `QA-Supervisor`, `AI-Safety-Guardian`, `AX-Architect`) |
+| 16-dic | **Despliegue EN VIVO en `studio-5397446431-138d8`:** Hosting (`https://studio-5397446431-138d8.web.app`, 100 archivos, 8/8 cabeceras CSP/HSTS/COOP/CORP), Firestore `(default)` (`us-central1`) + `firestore.rules` + índices (5/5 colecciones `403` sin auth), App Android (`1:816545528787:android:1dcab8993b5715a9b58d26`) + `google-services.json`, fix CSP CSSOM en `dom.js` + `index.html`, Playwright en producción `0` errores (`10_prod_live_hosting.png`) | Falta activar Auth Email/Password + plan Blaze para Cloud Functions v2 y Storage (`125` docs) + Android SDK local | Validar siempre contra la URL de Hosting real con CSP estricta (`style-src 'self'`) | DinamoDev (`DevOps-SRE-Engineer`, `Dev-UI`, `QA-Supervisor`, `Backend-DB-Architect`) |
 
 ## Mejora continua
 - Lista de arranque: accesos Git/Firebase/Play Console, correos, contenido, política de privacidad Ley 1581, dominio.
@@ -26,9 +26,9 @@
 | Herramienta | Uso | Estado |
 |---|---|---|
 | GitHub (`Dinamo-mrm/TuAsesor`) | Repositorio oficial | **Activo** (GCM autenticado) |
-| Firebase (Hosting, Auth, Firestore, Functions, App Check, FCM, Crashlytics) | Backend unificado y entrega Play Store | **Arquitectura, reglas y Functions listos; falta `projectId` real** |
-| Capacitor + Android Widget (`AppWidgetProvider`) | Empaquetado `.aab` Google Play Store + Widgets nativos | **Configuración y plantilla Kotlin/XML listas** |
-| Google Analytics 4 / PostHog | Medición opcional con consentimiento | Barra no modal lista; falta ID |
+| Firebase (Hosting, Auth, Firestore, Functions, App Check, FCM, Crashlytics) | Backend unificado y entrega Play Store | **EN VIVO en `studio-5397446431-138d8` (Hosting + Firestore + Android Config); falta Blaze para Functions/Storage** |
+| Capacitor + Android Widget (`AppWidgetProvider`) | Empaquetado `.aab` Google Play Store + Widgets nativos | **Proyecto `android/` v2.2.0 + `google-services.json` sincronizados; falta Android SDK** |
+| Google Analytics 4 / PostHog | Medición opcional con consentimiento | **Activo (`G-EZBLSYYNF9`) bajo consentimiento Ley 1581** |
 | Google Calendar / Cal.diy | Agendamiento | Enlace Calendar activo; Cal.diy candidato Fase 2 (`Neuro.md`) |
 | WhatsApp / OpenWA / Chatwoot | Atención y recordatorios | WhatsApp + Web Share activos; OpenWA/Chatwoot candidatos Fase 2 (`Neuro.md`) |
 | Google ARTEMIS / Playwright | Pruebas automatizadas Web y Android | Playwright E2E + Estrés activos; ARTEMIS listo para emulador Android |

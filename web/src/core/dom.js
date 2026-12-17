@@ -18,6 +18,23 @@ export function el(tag, text = null, parent = null, attrs = {}) {
     if (val === undefined || val === null) continue;
     if (key === 'dataset' && typeof val === 'object') {
       Object.assign(node.dataset, val);
+    } else if (key === 'style') {
+      // Aplicar declaraciones vía CSSOM setProperty para cumplir CSP estricta (style-src 'self' sin 'unsafe-inline')
+      if (typeof val === 'string') {
+        for (const decl of val.split(';')) {
+          const colon = decl.indexOf(':');
+          if (colon === -1) continue;
+          const prop = decl.slice(0, colon).trim();
+          const propVal = decl.slice(colon + 1).trim();
+          if (prop && propVal) node.style.setProperty(prop, propVal);
+        }
+      } else if (typeof val === 'object') {
+        for (const [prop, propVal] of Object.entries(val)) {
+          if (propVal !== undefined && propVal !== null) {
+            node.style.setProperty(prop, String(propVal));
+          }
+        }
+      }
     } else if (key.startsWith('aria-') || key === 'role' || key === 'for' || key === 'scope' || key === 'autocomplete' || key === 'autocorrect' || key === 'autocapitalize' || key === 'enterkeyhint' || key === 'inputmode') {
       node.setAttribute(key, String(val));
     } else {
