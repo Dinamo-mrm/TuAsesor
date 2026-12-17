@@ -8,6 +8,7 @@
  * - Registro seguro de Service Worker PWA.
  */
 import { $, clear, el, runViewTransition } from './core/dom.js';
+import { enhanceDeclarativeTabs } from './core/tabs.js';
 import { initChatbot } from './features/chatbot.js';
 import { initConsentBar } from './features/consent.js';
 import { destroyPromoSimulator, initPromoSimulator } from './features/promoSimulator.js';
@@ -43,7 +44,50 @@ const PROTECTED_VIEWS = {
 };
 
 const PUBLIC_VIEWS = new Set(['inicio', 'login', 'privacidad', 'eliminar-cuenta']);
+const LANDING_ANCHORS = new Set([
+  'servicios',
+  'simulacro-promocional',
+  'contacto',
+]);
+const VIEW_SEO = {
+  inicio: {
+    title: 'TuAsesorCM | Portafolio de Servicios y Simuladores 7 Minutos — Concursos de Mérito',
+    description:
+      'Transforma tu futuro: gana tu concurso de mérito en Colombia con estrategia, no con suerte. Diagnóstico estratégico de perfil, preparación enfocada al manual de funciones, acompañamiento personalizado y 11 simuladores de prueba de 7 minutos.',
+  },
+  login: {
+    title: 'Iniciar sesión | Tú Asesor CNSC',
+    description: 'Accede de forma segura a tu panel de seguimiento, simulacros CNSC, bienestar y agenda personalizada.',
+  },
+  entrenamiento: {
+    title: 'Centro de Entrenamiento CNSC (64 Simulacros) | Tú Asesor',
+    description: 'Entrena con 64 simulacros (3.260 preguntas TRI), 6 cursos interactivos y 125 documentos normativos.',
+  },
+  pruebas: {
+    title: 'Portal de Pruebas Evaluadas en Servidor | Tú Asesor',
+    description: 'Presenta pruebas cronometradas CNSC con calificación segura en servidor y reporte inmediato.',
+  },
+  mio: {
+    title: 'Mi Panel y Bienestar Integral | Tú Asesor',
+    description: 'Gestiona tu racha de estudio, tareas OPEC, apoyo emocional/motriz y análisis personalizado.',
+  },
+  privacidad: {
+    title: 'Política de Privacidad (Ley 1581 de 2012) | Tú Asesor',
+    description: 'Tratamiento transparente de datos personales, derechos ARCO y seguridad Zero-Trust en Tú Asesor.',
+  },
+  'eliminar-cuenta': {
+    title: 'Eliminación de Cuenta y Datos Personales | Tú Asesor',
+    description: 'Solicita el borrado inmediato y atómico de tu cuenta y registros conforme a Ley 1581 y Google Play.',
+  },
+};
 const THEME_KEY = 'ta-theme';
+
+function updateSeoMeta(view) {
+  const meta = VIEW_SEO[view] || VIEW_SEO.inicio;
+  document.title = meta.title;
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl) descEl.setAttribute('content', meta.description);
+}
 
 let destino = 'mio';
 
@@ -196,6 +240,9 @@ function updateNavAndHeader(activeView) {
     }
   }
 
+  const siteHeader = document.querySelector('.site-header');
+  siteHeader?.classList.toggle('is-authenticated', isLogged);
+
   if (accesoBtn) {
     accesoBtn.textContent = isLogged ? 'Cerrar sesión' : 'Iniciar sesión';
     accesoBtn.dataset.mode = isLogged ? 'logout' : 'login';
@@ -206,8 +253,9 @@ async function renderRoute() {
   const raw = location.hash.replace(/^#/, '') || 'inicio';
   const isLogged = Boolean(api.user && api.profile);
   const isAdmin = isLogged && (api.profile.rol === 'root' || api.profile.rol === 'admin');
+  const landingAnchor = LANDING_ANCHORS.has(raw) ? raw : null;
 
-  let view = raw;
+  let view = landingAnchor ? 'inicio' : raw;
   if (PROTECTED_VIEWS[view] && !isLogged) {
     destino = view;
     view = 'login';
@@ -239,7 +287,18 @@ async function renderRoute() {
     });
     updateNavAndHeader(view);
   });
-  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  updateSeoMeta(view);
+
+  if (landingAnchor && view === 'inicio') {
+    if (landingAnchor === 'encaje-rapido') $('lab-tab-opec')?.click();
+    if (landingAnchor === 'simulacro-promocional') $('lab-tab-promo')?.click();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => {
+      $(landingAnchor)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    });
+  } else {
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
 
   if (view === 'login') {
     renderLoginView({
@@ -271,6 +330,7 @@ function registerServiceWorker() {
 
 async function bootstrap() {
   initThemeToggle();
+  enhanceDeclarativeTabs();
   initLandingStatic();
   initPromoSimulator();
   initLandingTrainingPreview();

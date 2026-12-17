@@ -1,0 +1,1178 @@
+{
+  "meta": {
+    "fuente": "https://tuasesorcm.blogspot.com/",
+    "autor": "César Augusto Montes Camino — TuAsesorCM",
+    "duracionPromocionalSegundos": 420,
+    "totalSimuladores": 11,
+    "totalPreguntasPrueba": 66,
+    "generadoEn": "2026-12-17"
+  },
+  "simuladores": [
+    {
+      "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr",
+      "titulo": "Plan Nacional de Formación y Capacitación para el Desarrollo de Competencias",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/plan-nacional-de-formacion-y.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q1",
+          "eje": "Marco normativo capacitación",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El área de talento humano de la ESE debe formular el Plan Institucional de Capacitación (PIC) para la siguiente vigencia. El coordinador pregunta cuál es el instrumento rector de la capacitación en el Estado.",
+          "enunciado": "¿Cuál es el instrumento rector de la capacitación de los servidores públicos en Colombia?",
+          "opciones": [
+            "El Plan Nacional de Desarrollo, que incluye metas de capacitación para cada entidad",
+            "El Plan Nacional de Formación y Capacitación para el Desarrollo de Competencias, elaborado por el DAFP y las Escuelas de Gobierno, que orienta la capacitación del sector público",
+            "El Ministerio de Educación Nacional es el rector de toda la capacitación del Estado",
+            "Cada entidad diseña libremente su plan de capacitación sin rector nacional"
+          ],
+          "correcta": 1,
+          "norma": "Decreto 1083/2015 · Plan Nacional de Formación y Capacitación DAFP",
+          "explicacion": "El Plan Nacional de Formación y Capacitación para el Desarrollo de Competencias del DAFP es el instrumento rector que orienta la política de capacitación del sector público colombiano. Establece los lineamientos, ejes temáticos y estrategias que deben seguir las entidades para formular sus Planes Institucionales de Capacitación (PIC). Su implementación busca el desarrollo de competencias laborales y la mejora del servicio público."
+        },
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q2",
+          "eje": "Plan Institucional de Capacitación",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "La ESE Hospital Departamental debe formular su PIC para la vigencia siguiente. El jefe de talento humano pregunta cuáles son los pasos para su elaboración según el DAFP.",
+          "enunciado": "¿Cuáles son los pasos para formular el Plan Institucional de Capacitación (PIC) según los lineamientos del DAFP?",
+          "opciones": [
+            "Elaborar el presupuesto de capacitación y luego seleccionar los cursos disponibles en el mercado",
+            "Identificar capacitaciones obligatorias por ley y aplicarlas sin diagnóstico previo",
+            "Diagnóstico de necesidades de capacitación (DNC), definición de objetivos y estrategias, formulación del plan con actividades y presupuesto, ejecución y evaluación de impacto",
+            "Solicitar al DAFP el plan estandarizado y aplicarlo sin modificaciones"
+          ],
+          "correcta": 2,
+          "norma": "Decreto 1083/2015 · Circular DAFP",
+          "explicacion": "El proceso de formulación del PIC sigue cuatro fases: 1) Diagnóstico de Necesidades de Capacitación (DNC): identificar brechas de competencias mediante evaluación de desempeño, encuestas y análisis del plan estratégico; 2) Formulación del plan: definir objetivos, estrategias, actividades, responsables, cronograma y presupuesto; 3) Ejecución: implementar las acciones planificadas; 4) Evaluación e impacto: medir la efectividad en el desempeño laboral. El DNC es el punto de partida fundamental."
+        },
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q3",
+          "eje": "Principios de capacitación",
+          "cargo": "Técnico Administrativo",
+          "caso": "El coordinador de capacitación de la ESE explica a los jefes de área los principios que deben orientar el PIC según el Decreto 1083/2015.",
+          "enunciado": "¿Cuáles son los principios que rigen la capacitación de los empleados públicos según el Decreto 1083/2015?",
+          "opciones": [
+            "Complementariedad, integralidad, continuidad, coherencia, participación, prevalencia, solidaridad y eficiencia",
+            "Obligatoriedad, presencialidad, evaluación y certificación como únicos criterios válidos",
+            "Solo eficiencia y rentabilidad como principios aplicables al sector público",
+            "Discrecionalidad del nominador para decidir quiénes reciben capacitación y en qué temas"
+          ],
+          "correcta": 0,
+          "norma": "Arts. 2.2.11.3.1 ss., Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece 8 principios de la capacitación: 1) Complementariedad (con otras estrategias de desarrollo), 2) Integralidad (persona integral), 3) Continuidad (proceso permanente, no evento puntual), 4) Coherencia (con planes institucionales y de desarrollo), 5) Participación (empleados participan en el diseño), 6) Prevalencia (interés institucional sobre el individual), 7) Solidaridad (beneficio compartido), 8) Eficiencia (uso óptimo de recursos). Todos son igualmente importantes."
+        },
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q4",
+          "eje": "Tipos de capacitación",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "El auxiliar administrativo de la ESE quiere participar en un diplomado en gestión documental que ofrece una universidad. Consulta si puede ser financiado por la ESE como capacitación institucional.",
+          "enunciado": "¿Cuáles son los tipos de capacitación que puede financiar la ESE para sus empleados según el Decreto 1083/2015?",
+          "opciones": [
+            "Solo cursos de actualización en el cargo específico del empleado",
+            "Solo programas de educación formal (pregrado y posgrado)",
+            "Exclusivamente capacitación en línea a través de la plataforma del DAFP",
+            "Formación y actualización (cursos, talleres, seminarios relacionados con las funciones), entrenamiento en el puesto de trabajo, programas de inducción y reinducción, y formación avanzada (posgrados), siempre articulados al PIC y al desarrollo de competencias institucionales"
+          ],
+          "correcta": 3,
+          "norma": "Art. 2.2.11.3.7, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 clasifica las acciones de capacitación en: 1) Formación y actualización (cursos, talleres, seminarios, diplomados relacionados con funciones), 2) Entrenamiento en el puesto de trabajo, 3) Programas de inducción y reinducción obligatorios, 4) Formación avanzada (especializaciones, maestrías relacionadas con el cargo). El diplomado en gestión documental, si está relacionado con las funciones del auxiliar, puede financiarse con el PIC siempre que esté incluido en el plan y haya presupuesto."
+        },
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q5",
+          "eje": "Inducción y reinducción",
+          "cargo": "Prof. Universitario – Salud",
+          "caso": "La ESE contrata a 5 nuevos profesionales de salud. El jefe de talento humano consulta la obligatoriedad del programa de inducción.",
+          "enunciado": "¿Es obligatorio el programa de inducción para los nuevos servidores públicos y qué debe incluir según el Decreto 1083/2015?",
+          "opciones": [
+            "La inducción es voluntaria; cada empleado decide si la toma",
+            "La inducción es obligatoria para todos los servidores que ingresen al servicio; debe incluir: aspectos institucionales (misión, visión, plan estratégico), normatividad general, funciones del cargo, derechos y deberes, sistema de evaluación del desempeño y política de integridad",
+            "La inducción solo aplica para el nivel directivo; los técnicos y auxiliares no la requieren",
+            "La inducción dura máximo 1 hora y se limita a entregar el manual de funciones"
+          ],
+          "correcta": 1,
+          "norma": "Art. 2.2.11.3.4, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece la inducción como obligatoria para todo servidor que ingrese al servicio (o que se reintegre tras ausencia prolongada). Debe cubrir: conocimiento institucional (misión, visión, objetivos, plan estratégico), normatividad (derechos y deberes, código de integridad, evaluación del desempeño), funciones específicas del cargo y cultura organizacional. La reinducción debe realizarse periódicamente (cada 2 años o cuando haya cambios organizacionales significativos)."
+        },
+        {
+          "id": "plan_nacional_de_formacion_y_capacitacion_para_el_desarr_q6",
+          "eje": "Escuelas de Gobierno",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE quiere fortalecer las capacidades gerenciales de su equipo directivo. Consulta sobre las instituciones del Estado que ofrecen formación gerencial pública.",
+          "enunciado": "¿Cuáles son las principales instituciones del Estado colombiano que ofrecen programas de formación y capacitación para servidores públicos?",
+          "opciones": [
+            "Solo el SENA es la entidad autorizada para capacitar servidores públicos del Estado",
+            "El Ministerio de Educación Nacional y las universidades públicas exclusivamente",
+            "La Escuela Superior de Administración Pública (ESAP), el SENA, las escuelas de gobierno de las entidades y las universidades acreditadas que desarrollen programas articulados con el Plan Nacional de Capacitación",
+            "Solo empresas certificadas por el ICONTEC pueden ofrecer capacitación a servidores públicos"
+          ],
+          "correcta": 2,
+          "norma": "Ley 19/1958 · Decreto 1083/2015 · Plan Nacional de Formación",
+          "explicacion": "El ecosistema de formación para servidores públicos incluye: 1) ESAP (principal institución de educación superior del Estado para administración pública, con programas especializados para gerencia pública), 2) SENA (formación técnica y tecnológica), 3) Escuelas de gobierno de las entidades (programas internos), 4) Universidades acreditadas con programas en administración pública, salud y gestión. La ESE puede articular con todas estas instituciones para el PIC."
+        }
+      ]
+    },
+    {
+      "id": "regimen_prestacional_y_salarial_empleados_publicos_terri",
+      "titulo": "Régimen Prestacional y Salarial Empleados Públicos Territoriales",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/regimen-prestacional-y-salarial.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q1",
+          "eje": "Marco normativo salarial",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El área de talento humano de la ESE debe liquidar las prestaciones sociales de un empleado que se retira. El jefe consulta qué norma rige el régimen salarial y prestacional de los empleados del orden territorial.",
+          "enunciado": "¿Cuál es el marco normativo que regula el régimen salarial y prestacional de los empleados públicos del orden territorial en Colombia?",
+          "opciones": [
+            "El Código Sustantivo del Trabajo en su totalidad como si fueran trabajadores privados",
+            "La Ley 4 de 1992 (que fija el marco salarial), los decretos anuales del Gobierno Nacional y las normas del orden territorial dentro de los límites nacionales",
+            "El MinSalud fija directamente los salarios de todos los empleados de las ESE",
+            "Los empleados de las ESE fijan sus propios salarios mediante convención colectiva sin límites legales"
+          ],
+          "correcta": 1,
+          "norma": "Ley 4/1992 · Decreto 1083/2015",
+          "explicacion": "La Ley 4 de 1992 establece el marco general salarial y lo desarrolla mediante decretos anuales del Gobierno Nacional que fijan las escalas. Las asambleas y concejos pueden fijar salarios para sus empleados pero dentro de los límites (mínimos y máximos) fijados por el Gobierno. Las ESE del orden territorial siguen este esquema: el Gobierno fija el techo y el piso, y la entidad territorial determina dentro de ese rango."
+        },
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q2",
+          "eje": "Prima de servicios",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Un empleado público de la ESE lleva 8 meses trabajando y pregunta si tiene derecho a prima de servicios y cuándo se paga.",
+          "enunciado": "¿Tienen derecho los empleados públicos a prima de servicios y cuándo se paga según la normatividad vigente?",
+          "opciones": [
+            "Los empleados públicos no tienen prima de servicios; es un beneficio exclusivo de trabajadores privados",
+            "La prima se paga solo a fin de año en una sola cuota en diciembre",
+            "Los empleados públicos tienen derecho a prima de servicios equivalente a un mes de salario por año, pagadera en dos cuotas iguales: la mitad en junio y la otra mitad en diciembre",
+            "La prima de servicios se paga solo a los empleados con más de 5 años de antigüedad"
+          ],
+          "correcta": 2,
+          "norma": "Decreto 1042/1978 · Decreto 1083/2015",
+          "explicacion": "Los empleados públicos tienen derecho a prima de servicios (Decreto 1042/1978) equivalente a un mes de salario, pagadera en dos cuotas iguales: la primera a más tardar el 30 de junio y la segunda a más tardar el 20 de diciembre. El empleado con 8 meses tiene derecho proporcional: si trabajó todo el primer semestre, recibe el 50%; si lleva más, recibe la proporción correspondiente al tiempo trabajado en cada semestre."
+        },
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q3",
+          "eje": "Cesantías",
+          "cargo": "Técnico Administrativo",
+          "caso": "Un técnico de la ESE lleva 4 años vinculado y quiere retirar las cesantías para comprar vivienda. El jefe de talento humano le explica el régimen de cesantías de los empleados públicos.",
+          "enunciado": "¿Cómo funciona el régimen de cesantías de los empleados públicos del orden territorial según el Decreto 1016 de 2000?",
+          "opciones": [
+            "Las cesantías se liquidan anualmente con base en el último salario y se consignan al Fondo Nacional de Prestaciones Sociales del Magisterio o al fondo privado que escoja el empleado; pueden retirarse parcialmente para vivienda o educación",
+            "Las cesantías se calculan con base en el salario promedio de los últimos 3 meses de servicio",
+            "Las cesantías de empleados públicos no existen; el Estado paga solo pensión de vejez",
+            "Las cesantías solo se pueden retirar al momento del retiro definitivo, sin retiros parciales"
+          ],
+          "correcta": 0,
+          "norma": "Ley 344/1996 · Decreto 1016/2000",
+          "explicacion": "Los empleados públicos del orden territorial tienen régimen de cesantías retroactivo administrado por el Fondo Nacional de Prestaciones Sociales o fondos territoriales. Las cesantías se liquidan con base en el último salario al momento del retiro o de la liquidación parcial. Se permite el retiro parcial para adquisición, mejora o liberación de vivienda, y para estudios de educación superior. El técnico puede solicitar retiro parcial justificando la compra de vivienda."
+        },
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q4",
+          "eje": "Vacaciones y descanso",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Un auxiliar de la ESE quiere saber si puede recibir el pago en dinero de las vacaciones en lugar de disfrutarlas.",
+          "enunciado": "¿Pueden los empleados públicos recibir compensación económica por vacaciones no disfrutadas según el régimen público?",
+          "opciones": [
+            "Sí, pueden pedir compensación en dinero en cualquier momento sin necesidad de justificación",
+            "Sí, pero solo hasta por 2 períodos anuales acumulados",
+            "Sí, siempre que el jefe inmediato lo autorice sin restricción alguna",
+            "No, la compensación en dinero de vacaciones no disfrutadas por empleados públicos solo procede al retiro del servicio cuando no fue posible disfrutarlas por necesidades del servicio; durante la vigencia del empleo deben disfrutarse en tiempo"
+          ],
+          "correcta": 3,
+          "norma": "Decreto 1083/2015 · Art. 25, Ley 909/2004",
+          "explicacion": "El régimen de empleados públicos no permite la compensación económica de vacaciones durante la vigencia del empleo: deben disfrutarse en tiempo. Solo al retiro del servicio, si el empleado no pudo disfrutarlas por necesidades del servicio debidamente comprobadas, procede la compensación proporcional. Esta regla protege el derecho al descanso como componente del trabajo digno. La acumulación máxima permitida es de 2 períodos (30 días hábiles)."
+        },
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q5",
+          "eje": "Subsidio de transporte",
+          "cargo": "Prof. Universitario – Salud",
+          "caso": "Un profesional de la ESE con salario de 2.5 SMMLV pregunta si tiene derecho al subsidio de transporte.",
+          "enunciado": "¿Tienen derecho los empleados públicos al subsidio de transporte y cuál es el criterio para su reconocimiento?",
+          "opciones": [
+            "Todos los empleados públicos tienen derecho al subsidio sin importar su salario",
+            "Solo los empleados cuyo salario no supere 2 SMMLV tienen derecho al subsidio de transporte, pues así lo establece el Decreto anual que fija su valor",
+            "El subsidio de transporte aplica solo para empleados de carrera con más de 1 año de servicio",
+            "El subsidio de transporte es voluntario: cada entidad decide si lo paga o no"
+          ],
+          "correcta": 1,
+          "norma": "Ley 15/1959 · Decretos anuales",
+          "explicacion": "La Ley 15/1959 y los decretos anuales del Gobierno Nacional establecen que el subsidio de transporte aplica para los trabajadores (públicos o privados) cuya remuneración no supere 2 SMMLV. El profesional con 2.5 SMMLV NO tiene derecho al subsidio. El valor del subsidio se fija anualmente mediante decreto. Aunque la norma surge del derecho laboral privado, se ha extendido al sector público por los decretos anuales de la función pública."
+        },
+        {
+          "id": "regimen_prestacional_y_salarial_empleados_publicos_terri_q6",
+          "eje": "Pensión de vejez",
+          "cargo": "Gerente ESE (090)",
+          "caso": "Un empleado de la ESE cumplió los requisitos de semanas cotizadas y edad para pensión de vejez. El gerente consulta el trámite de retiro con reconocimiento de pensión.",
+          "enunciado": "¿Cuál es el procedimiento para retirar del servicio a un empleado que cumplió los requisitos de pensión de vejez según la Ley 909/2004 y la Ley 100/1993?",
+          "opciones": [
+            "El empleado debe renunciar voluntariamente; la ESE no puede retirarlo por haber cumplido requisitos pensionales",
+            "La ESE puede retirar inmediatamente al empleado sin ningún trámite previo cuando cumpla los requisitos de pensión",
+            "La ESE debe notificar al empleado con 3 meses de anticipación sobre el reconocimiento de la pensión; una vez reconocida la mesada, expide la declaratoria de insubsistencia por retiro con pensión; el empleado no puede ser retirado hasta que la pensión sea reconocida y la mesada garantizada",
+            "El empleado puede ser retirado sin esperar el reconocimiento de la pensión por la UGPP o Colpensiones"
+          ],
+          "correcta": 2,
+          "norma": "Art. 41, Ley 909/2004 · Art. 33, Ley 100/1993",
+          "explicacion": "El Art. 41 de la Ley 909/2004 y la jurisprudencia del Consejo de Estado establecen que la declaratoria de insubsistencia por retiro con pensión solo procede después de que la entidad de seguridad social (Colpensiones o fondo privado) reconozca la pensión y garantice el pago de la mesada. El empleado no puede quedar desprotegido: la pensión debe estar reconocida antes del retiro. La notificación con 3 meses de anticipación es una práctica recomendada para iniciar el trámite."
+        }
+      ]
+    },
+    {
+      "id": "convencion_colectiva_de_trabajo",
+      "titulo": "Convención Colectiva de Trabajo",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/convencion-colectiva-de-trabajo.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "convencion_colectiva_de_trabajo_q1",
+          "eje": "Naturaleza jurídica",
+          "cargo": "Gerente ESE (090)",
+          "caso": "Los trabajadores oficiales de la ESE Hospital Departamental presentan un pliego de peticiones para negociar una convención colectiva. El gerente consulta si es obligatorio negociar.",
+          "enunciado": "¿Qué es la convención colectiva de trabajo y a qué trabajadores de la ESE aplica según el Código Sustantivo del Trabajo?",
+          "opciones": [
+            "Es un acuerdo entre el sindicato y la entidad que aplica a todos los empleados públicos de la ESE por igual",
+            "Es el acuerdo celebrado entre uno o varios sindicatos y uno o varios empleadores para regular las condiciones de trabajo; en las ESE aplica exclusivamente a los trabajadores oficiales (no a los empleados públicos)",
+            "Es un reglamento interno que la ESE puede o no adoptar discrecionalmente",
+            "Es un instrumento que solo aplica en empresas privadas; las ESE no pueden suscribir convenciones"
+          ],
+          "correcta": 1,
+          "norma": "Art. 467, CST · Ley 100/1993",
+          "explicacion": "El Art. 467 del CST define la convención colectiva como el acuerdo entre empleador y sindicato para regular las condiciones de trabajo. En las ESE coexisten dos regímenes laborales: empleados públicos (vinculados por acto administrativo, sin derecho a convención colectiva pero sí a sindicato) y trabajadores oficiales (vinculados por contrato de trabajo, sí pueden negociar convención colectiva). El gerente está obligado a negociar si los trabajadores oficiales sindicalizados presentan pliego de peticiones."
+        },
+        {
+          "id": "convencion_colectiva_de_trabajo_q2",
+          "eje": "Empleados públicos vs trabajadores oficiales",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "La ESE Hospital Local tiene 80 empleados. El jefe de talento humano debe identificar cuáles son trabajadores oficiales para efectos de la negociación colectiva.",
+          "enunciado": "¿Cómo se distingue un trabajador oficial de un empleado público en las ESE según la normatividad laboral colombiana?",
+          "opciones": [
+            "Los trabajadores oficiales son los que tienen más de 10 años de antigüedad en la entidad",
+            "Los trabajadores oficiales son los directivos; los demás son empleados públicos",
+            "Los trabajadores oficiales son los vinculados mediante contrato de trabajo para actividades de construcción y mantenimiento de obras; los empleados públicos son los de nivel administrativo y asistencial vinculados por acto administrativo",
+            "No existe diferencia; todos los empleados de las ESE son trabajadores oficiales"
+          ],
+          "correcta": 2,
+          "norma": "Art. 5, Decreto 3135/1968 · Ley 100/1993",
+          "explicacion": "El Decreto 3135/1968 (Art. 5) establece que son trabajadores oficiales los vinculados mediante contrato de trabajo para la construcción y sostenimiento de obras públicas. En las ESE, la jurisprudencia ha reconocido como trabajadores oficiales a quienes ejercen actividades de mantenimiento de planta física, cocina, lavandería y actividades manuales. Los empleados administrativos, asistenciales y directivos son empleados públicos vinculados por acto administrativo."
+        },
+        {
+          "id": "convencion_colectiva_de_trabajo_q3",
+          "eje": "Pliego de peticiones",
+          "cargo": "Técnico Administrativo",
+          "caso": "El sindicato de trabajadores oficiales de la ESE presenta un pliego de peticiones. El jefe de relaciones laborales pregunta en cuántos días debe responderse.",
+          "enunciado": "¿Cuál es el procedimiento y los términos para la negociación de un pliego de peticiones de convención colectiva según el CST?",
+          "opciones": [
+            "El empleador debe iniciar la negociación dentro de los 10 días siguientes a la presentación del pliego; la etapa de arreglo directo dura máximo 20 días hábiles prorrogables de común acuerdo",
+            "El empleador tiene 30 días para estudiar el pliego antes de iniciar cualquier negociación",
+            "La negociación debe iniciarse en 5 días pero puede suspenderse indefinidamente si la entidad alega dificultades presupuestales",
+            "El pliego debe presentarse ante el Ministerio del Trabajo, que lo tramita directamente sin negociación entre las partes"
+          ],
+          "correcta": 0,
+          "norma": "Arts. 432 y 434, CST",
+          "explicacion": "El Art. 432 CST establece que dentro de los 10 días siguientes a la presentación del pliego de peticiones, el empleador debe iniciarse la negociación directa (etapa de arreglo directo). El Art. 434 fija 20 días hábiles para el arreglo directo, prorrogables de común acuerdo. Si no hay acuerdo, las partes pueden ir a tribunales de arbitramento o continuar con el conflicto colectivo. En las ESE, la huelga no procede (servicio público esencial)."
+        },
+        {
+          "id": "convencion_colectiva_de_trabajo_q4",
+          "eje": "Extensión de la convención",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "La ESE firma una convención colectiva con el sindicato que agrupa al 30% de los trabajadores oficiales. Un trabajador oficial no sindicalizado pregunta si la convención le aplica.",
+          "enunciado": "¿A quiénes aplica la convención colectiva firmada por el sindicato según el CST?",
+          "opciones": [
+            "Solo a los miembros del sindicato firmante durante los 2 primeros años de vigencia",
+            "Solo a los trabajadores que firmaron individualmente la convención",
+            "Solo a los miembros del sindicato que votaron a favor de la convención",
+            "A los miembros del sindicato firmante; a los demás trabajadores aplica si el sindicato representa a más de la tercera parte de los trabajadores de la empresa, caso en que la convención se extiende a todos"
+          ],
+          "correcta": 3,
+          "norma": "Art. 471, CST",
+          "explicacion": "El Art. 471 del CST establece: si el sindicato agrupa más de la tercera parte de los trabajadores de la empresa, la convención se extiende a todos los trabajadores. Si no supera ese umbral, aplica solo a los miembros del sindicato. En el caso (30% = menos de un tercio), la convención aplica solo a los sindicalizados. Los no sindicalizados pueden beneficiarse si se adhieren voluntariamente o si el sindicato crece hasta superar el tercio."
+        },
+        {
+          "id": "convencion_colectiva_de_trabajo_q5",
+          "eje": "Vigencia y denuncia",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "La convención colectiva de la ESE tiene 3 años de vigencia y está próxima a vencer. El sindicato quiere iniciar una nueva negociación. Consulta el procedimiento de denuncia.",
+          "enunciado": "¿Cuál es el procedimiento para denunciar la convención colectiva y cuándo puede hacerse según el CST?",
+          "opciones": [
+            "La denuncia procede en cualquier momento durante la vigencia de la convención sin formalidades",
+            "La denuncia puede hacerse 60 días antes del vencimiento de la convención; si no se denuncia, se entiende prorrogada por igual término; la convención sigue rigiendo hasta que se suscriba una nueva",
+            "La convención vence automáticamente sin necesidad de denuncia y requiere nueva negociación total",
+            "Solo el empleador puede denunciar la convención; el sindicato no tiene esta facultad"
+          ],
+          "correcta": 1,
+          "norma": "Art. 478, CST",
+          "explicacion": "El Art. 478 del CST establece que la convención colectiva puede denunciarse dentro de los 60 días anteriores a su vencimiento, por cualquiera de las partes. Si no se denuncia, se entiende prorrogada por igual término. Si se denuncia, la convención sigue rigiendo íntegramente hasta que se suscriba una nueva. Esto protege a los trabajadores: los beneficios no se pierden durante la negociación de la nueva convención."
+        },
+        {
+          "id": "convencion_colectiva_de_trabajo_q6",
+          "eje": "Fuero circunstancial",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE quiere retirar a un trabajador oficial durante la etapa de arreglo directo del conflicto colectivo. El asesor jurídico le advierte sobre el fuero circunstancial.",
+          "enunciado": "¿Qué es el fuero circunstancial y qué protección ofrece a los trabajadores oficiales durante la negociación colectiva?",
+          "opciones": [
+            "Es una protección que solo aplica a los miembros de la junta directiva del sindicato",
+            "Es la protección que tienen todos los trabajadores de la ESE frente al retiro discrecional en todo momento",
+            "Es la protección que impide al empleador despedir a los trabajadores sindicalizados desde que se presenta el pliego de peticiones hasta que se firme la convención o se declare el arreglo; el despido en este período es ineficaz sin autorización del Ministerio del Trabajo",
+            "Es el fuero que protege solo al gerente del sindicato durante su período de representación"
+          ],
+          "correcta": 2,
+          "norma": "Art. 25, Decreto 2351/1965 · CST",
+          "explicacion": "El fuero circunstancial es la protección que impide al empleador despedir a los trabajadores afiliados al sindicato desde la presentación del pliego de peticiones hasta la firma de la convención o laudo arbitral. El retiro sin autorización del Inspector de Trabajo es ineficaz. En una ESE, el gerente que despida trabajadores oficiales sindicalizados durante la negociación incurre en una conducta ilegal que puede revertirse judicialmente con reintegro y pago de salarios."
+        }
+      ]
+    },
+    {
+      "id": "codigo_disciplinario",
+      "titulo": "Código Disciplinario",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/codigo-disciplinario.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "codigo_disciplinario_q1",
+          "eje": "Ámbito y sujetos",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE Hospital Local es consultado sobre si los contratistas que prestan servicios a la ESE están sujetos al Código General Disciplinario.",
+          "enunciado": "¿Quiénes son los sujetos disciplinables según la Ley 1952 de 2019 (Código General Disciplinario)?",
+          "opciones": [
+            "Solo los empleados de carrera administrativa; los de libre nombramiento están excluidos",
+            "Los servidores públicos (empleados y trabajadores del Estado) y los particulares que ejerzan funciones públicas, manejen recursos públicos o presten servicios públicos; los contratistas que ejerzan función pública son disciplinables",
+            "Solo el personal directivo de las entidades públicas incluyendo gerentes y jefes de dependencia",
+            "Únicamente los funcionarios del nivel nacional; los del orden territorial se rigen por normas departamentales"
+          ],
+          "correcta": 1,
+          "norma": "Arts. 20 y 25, Ley 1952/2019",
+          "explicacion": "La Ley 1952/2019 (Arts. 20 y 25) establece que son sujetos disciplinables: todos los servidores públicos (empleados públicos, trabajadores oficiales, miembros de corporaciones) y los particulares que ejerzan funciones públicas, administren recursos del Estado o presten servicios públicos. Un contratista que ejerce función pública delegada (como manejar expedientes o tomar decisiones administrativas) es disciplinable. Un simple proveedor de bienes, no."
+        },
+        {
+          "id": "codigo_disciplinario_q2",
+          "eje": "Faltas gravísimas",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Un jefe de talento humano de la ESE nombró en un cargo de carrera a un familiar sin concurso de méritos. El Ministerio Público inicia investigación disciplinaria.",
+          "enunciado": "¿Cómo se clasifica la falta de nombrar a alguien en un cargo de carrera sin concurso de méritos según la Ley 1952/2019?",
+          "opciones": [
+            "Falta leve, pues no causa daño patrimonial a la ESE",
+            "Falta grave, que genera suspensión temporal en el cargo",
+            "Falta gravísima, que da lugar a destitución e inhabilidad general para ejercer cargos públicos",
+            "No es una falta disciplinaria; es solo una irregularidad administrativa subsanable"
+          ],
+          "correcta": 2,
+          "norma": "Art. 55 numeral 3, Ley 1952/2019",
+          "explicacion": "La Ley 1952/2019 (Art. 55, numeral 3) tipifica como falta gravísima nombrar, designar, elegir, postular o intervenir en la postulación de una persona para acceder o permanecer en cargo público, sin que cumpla los requisitos constitucionales, legales o reglamentarios. La sanción para faltas gravísimas dolosas es destitución e inhabilidad general de 10 a 20 años."
+        },
+        {
+          "id": "codigo_disciplinario_q3",
+          "eje": "Sanciones",
+          "cargo": "Técnico Administrativo",
+          "caso": "Un técnico de la ESE cometió una falta grave culposa por primera vez. El investigador disciplinario le informa las posibles sanciones.",
+          "enunciado": "¿Cuáles son las sanciones disciplinarias que puede imponer la Procuraduría o el operador disciplinario según la Ley 1952/2019?",
+          "opciones": [
+            "Destitución e inhabilidad, suspensión e inhabilidad, multa y amonestación escrita; la gravedad de la falta y la culpabilidad determinan la sanción aplicable",
+            "Solo destitución o archivo sin sanciones intermedias",
+            "Arresto domiciliario y multa proporcional al salario del funcionario",
+            "Rebaja salarial y traslado forzoso como sanciones principales"
+          ],
+          "correcta": 0,
+          "norma": "Art. 45, Ley 1952/2019",
+          "explicacion": "El Art. 45 de la Ley 1952/2019 establece las sanciones disciplinarias: 1) Destitución e inhabilidad general (para faltas gravísimas dolosas o gravísimas culposas reiteradas), 2) Suspensión e inhabilidad especial (para faltas graves dolosas o gravísimas culposas), 3) Suspensión (para faltas graves culposas), 4) Multa (para faltas leves dolosas), 5) Amonestación escrita (para faltas leves culposas). Para el caso: falta grave culposa por primera vez → suspensión."
+        },
+        {
+          "id": "codigo_disciplinario_q4",
+          "eje": "Debido proceso disciplinario",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Un auxiliar de la ESE es citado a una diligencia de versión libre dentro de un proceso disciplinario. No tiene abogado y no sabe cuáles son sus derechos.",
+          "enunciado": "¿Cuáles son las garantías del debido proceso que debe respetar la entidad durante un proceso disciplinario según la Ley 1952/2019?",
+          "opciones": [
+            "Solo el derecho a ser escuchado una vez antes de la sanción definitiva",
+            "Derecho a conocer la falta que se le imputa después de la decisión definitiva",
+            "Solo derecho a apelar la sanción ante el superior jerárquico",
+            "Derecho a conocer los cargos, a ser escuchado, a aportar y solicitar pruebas, a la defensa técnica (abogado), a la doble instancia, a la presunción de inocencia y a la non bis in idem"
+          ],
+          "correcta": 3,
+          "norma": "Art. 29 C.P. · Arts. 6 y 7, Ley 1952/2019",
+          "explicacion": "El Art. 29 C.P. y los Arts. 6 y 7 de la Ley 1952/2019 garantizan: presunción de inocencia, comunicación previa de la falta imputada, derecho a la defensa técnica y material, derecho a aportar y controvertir pruebas, doble instancia (recursos de reposición y apelación), non bis in idem (no ser juzgado dos veces por la misma falta), y legalidad (solo puede sancionarse por conductas tipificadas en la ley)."
+        },
+        {
+          "id": "codigo_disciplinario_q5",
+          "eje": "Términos de prescripción",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Se descubre que un exgerente de la ESE cometió una falta disciplinaria hace 6 años antes de retirarse. El Ministerio Público consulta si ya prescribió la acción disciplinaria.",
+          "enunciado": "¿Cuál es el término de prescripción de la acción disciplinaria según la Ley 1952/2019?",
+          "opciones": [
+            "3 años contados desde la comisión de la falta para todos los casos",
+            "5 años contados desde la comisión de la falta o desde cuando debió conocerse; para faltas permanentes o continuadas, desde el último acto; para faltas de servidores que se retiran, el término se interrumpe si ya inició la investigación",
+            "2 años solo para faltas leves; 10 años para faltas gravísimas",
+            "10 años sin excepción para todos los tipos de faltas disciplinarias"
+          ],
+          "correcta": 1,
+          "norma": "Art. 34, Ley 1952/2019",
+          "explicacion": "El Art. 34 de la Ley 1952/2019 establece que la acción disciplinaria prescribe en 5 años contados desde la comisión de la falta. Para faltas permanentes o continuadas, desde el último acto. Si el servidor se ha retirado del servicio, el término se cuenta igualmente desde la comisión. En el caso planteado (6 años): la acción ya prescribió. Sin embargo, si hay indagación preliminar iniciada, debe verificarse si se interrumpió el término."
+        },
+        {
+          "id": "codigo_disciplinario_q6",
+          "eje": "Faltas graves",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE autoriza el pago de horas extra a un empleado que en realidad no las trabajó. El auditor de la Contraloría detecta el hecho y lo reporta a la Procuraduría.",
+          "enunciado": "¿Cómo se tipifica la conducta del gerente que autoriza el pago de horas extra no laboradas, según la Ley 1952/2019?",
+          "opciones": [
+            "Solo es una irregularidad contable sin consecuencias disciplinarias directas",
+            "Falta leve, pues no hay dolo comprobado si el gerente confiaba en el reporte del empleado",
+            "Falta gravísima por autorizar erogación presupuestal sin justificación real, con posible responsabilidad fiscal simultánea",
+            "Falta disciplinaria no tipificada; solo genera responsabilidad civil"
+          ],
+          "correcta": 2,
+          "norma": "Art. 55, Ley 1952/2019 · Art. 6, Ley 610/2000",
+          "explicacion": "La autorización de pago por servicios no prestados configura falta gravísima (Art. 55, Ley 1952/2019: incorrecta administración de recursos públicos), responsabilidad fiscal (daño patrimonial al Estado, Art. 6 Ley 610/2000) y posiblemente peculado culposo por omisión de deberes de custodia (Art. 397 Código Penal). Son tres tipos de responsabilidad independientes y compatibles. El gerente debe responder ante la Procuraduría, la Contraloría y eventualmente la Fiscalía."
+        }
+      ]
+    },
+    {
+      "id": "decreto_unico_reglamentario_de_la_funcion_publica",
+      "titulo": "Decreto Único Reglamentario de la Función Pública",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/decreto-unico-reglamentario-de-la.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q1",
+          "eje": "Estructura DUR",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El jefe de talento humano recibe una consulta sobre en qué norma se compilan todas las disposiciones reglamentarias del sector de función pública.",
+          "enunciado": "¿Qué es el Decreto Único Reglamentario del Sector de Función Pública (Decreto 1083 de 2015) y cuál es su propósito?",
+          "opciones": [
+            "Es una ley ordinaria del Congreso que regula el empleo público",
+            "Es el decreto que compila en un solo cuerpo normativo todas las disposiciones reglamentarias del sector administrativo de la función pública, facilitando su acceso y aplicación",
+            "Es el reglamento interno del DAFP para su gestión administrativa",
+            "Es el manual de funciones de los cargos del nivel directivo del Estado"
+          ],
+          "correcta": 1,
+          "norma": "Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 es el Decreto Único Reglamentario del Sector de Función Pública, expedido en el marco de la política de racionalización normativa del Gobierno Nacional. Compila en un solo cuerpo todas las disposiciones reglamentarias vigentes del sector, eliminando la dispersión normativa. Regula empleo público, carrera, situaciones administrativas, evaluación del desempeño, capacitación y bienestar, entre otros."
+        },
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q2",
+          "eje": "Situaciones administrativas",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Una profesional de la ESE solicita una licencia no remunerada por 6 meses para atender asuntos personales. El jefe de talento humano debe verificar si la norma lo permite.",
+          "enunciado": "¿Cuáles son las licencias que puede otorgar la ESE a sus empleados de carrera según el Decreto 1083/2015?",
+          "opciones": [
+            "Solo licencias de maternidad y paternidad; las demás no están autorizadas para empleados de carrera",
+            "Solo licencias por enfermedad con certificado médico como única causal",
+            "Licencia ordinaria (por razones personales, hasta 3 meses, no remunerada), licencia por enfermedad, licencia de maternidad y paternidad, y licencia por luto",
+            "Las licencias solo proceden para empleados de libre nombramiento; los de carrera deben presentar renuncia"
+          ],
+          "correcta": 2,
+          "norma": "Arts. 2.2.4.1.1 al 2.2.4.1.6, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 regula las licencias: ordinaria (hasta 3 meses no remunerada, por razones personales sin exigir causal específica), por enfermedad o lesión (con certificado médico, con remuneración), maternidad y paternidad (según Ley 1822/2017: 18 semanas para la madre, 2 semanas para el padre), y por luto (5 días hábiles por fallecimiento de familiar hasta segundo grado). La solicitud de la profesional (6 meses) supera el máximo de 3 meses de la ordinaria; podría tramitarse en dos períodos."
+        },
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q3",
+          "eje": "Permisos",
+          "cargo": "Técnico Administrativo",
+          "caso": "Un técnico de la ESE necesita ausentarse 4 horas para una cita médica. El jefe inmediato no sabe si puede autorizar el permiso sin descuento de salario.",
+          "enunciado": "¿Qué son los permisos remunerados y cuál es su duración máxima según el Decreto 1083/2015?",
+          "opciones": [
+            "Son autorizaciones de hasta 3 días hábiles por razones de fuerza mayor debidamente justificadas, otorgadas por el jefe inmediato sin descuento salarial",
+            "Son permisos de hasta 8 horas anuales exclusivamente para citas médicas",
+            "Son equivalentes a las licencias ordinarias y tienen la misma duración",
+            "Solo aplican para empleados de libre nombramiento y remoción"
+          ],
+          "correcta": 0,
+          "norma": "Art. 2.2.4.2.1, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece que los permisos remunerados pueden otorgarse hasta por 3 días hábiles por calamidad doméstica o razones de fuerza mayor debidamente justificadas. El jefe inmediato tiene competencia para autorizarlos sin descuento salarial. Para la cita médica del técnico (4 horas), el jefe puede autorizar el permiso parcial con compensación del tiempo, según las políticas internas de la entidad."
+        },
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q4",
+          "eje": "Vacaciones",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Un auxiliar de la ESE lleva 2 años trabajando y nunca ha disfrutado vacaciones. Consulta cuántos días le corresponden y si pueden acumularse.",
+          "enunciado": "¿Cuántos días de vacaciones tiene derecho a disfrutar anualmente un empleado público y cuáles son las reglas de acumulación según el Decreto 1083/2015?",
+          "opciones": [
+            "30 días calendario por año; no pueden acumularse bajo ninguna circunstancia",
+            "15 días hábiles por año; pueden acumularse hasta por 4 años por necesidades del servicio",
+            "20 días hábiles por año; pueden acumularse hasta por 2 años",
+            "15 días hábiles por año laborado; pueden acumularse hasta por 2 períodos (30 días) cuando las necesidades del servicio lo exijan, con autorización del jefe inmediato"
+          ],
+          "correcta": 3,
+          "norma": "Art. 2.2.4.3.1 al 2.2.4.3.6, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece 15 días hábiles de vacaciones por año de servicio. Pueden acumularse hasta 2 períodos (30 días hábiles) cuando las necesidades del servicio así lo exijan. No es posible la compensación en dinero de vacaciones no disfrutadas, salvo en casos de retiro del servicio sin haber podido disfrutarlas. El empleado con 2 años tiene derecho a 30 días hábiles acumulados."
+        },
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q5",
+          "eje": "Bienestar social",
+          "cargo": "Prof. Universitario – Salud",
+          "caso": "La ESE debe formular el programa de bienestar social para sus empleados. El área de talento humano consulta qué áreas debe cubrir el programa según la normatividad.",
+          "enunciado": "¿Cuáles son las áreas que debe cubrir el programa de bienestar social de los empleados públicos según el Decreto 1083/2015?",
+          "opciones": [
+            "Solo actividades deportivas y culturales en tiempo libre de los empleados",
+            "Protección y servicios sociales (vivienda, educación, recreación, deporte, cultura) y calidad de vida laboral (relaciones interpersonales, clima organizacional, cargas de trabajo); ambas áreas son obligatorias",
+            "Solo programas de salud ocupacional y seguridad en el trabajo",
+            "Exclusivamente capacitación técnica y actualización normativa"
+          ],
+          "correcta": 1,
+          "norma": "Arts. 2.2.11.1 al 2.2.11.7, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece que el programa de bienestar social debe cubrir dos áreas: 1) Protección y servicios sociales (subsidios de vivienda y educación, recreación, deporte, cultura, turismo social, capacitación informal) y 2) Calidad de vida laboral (clima organizacional, manejo de cargas laborales, relaciones interpersonales, estilos de vida saludable). Ambas son obligatorias y deben estar basadas en diagnóstico de necesidades del personal."
+        },
+        {
+          "id": "decreto_unico_reglamentario_de_la_funcion_publica_q6",
+          "eje": "Manual de funciones",
+          "cargo": "Gerente ESE (090)",
+          "caso": "La ESE Hospital Local nunca ha actualizado su manual específico de funciones y competencias laborales. El nuevo gerente consulta la obligatoriedad y el contenido del manual.",
+          "enunciado": "¿Qué debe contener el manual específico de funciones y competencias laborales de una ESE según el Decreto 1083/2015?",
+          "opciones": [
+            "Solo las funciones del nivel directivo y asesor; los demás niveles no requieren manual",
+            "El manual debe contener solo el perfil académico de cada cargo sin especificar funciones",
+            "La denominación, el propósito principal, las funciones esenciales, los conocimientos básicos, los requisitos de estudio y experiencia, y las competencias funcionales y comportamentales de cada empleo",
+            "El manual debe ser elaborado por la CNSC y no puede ser modificado por la entidad"
+          ],
+          "correcta": 2,
+          "norma": "Arts. 2.2.1.1.1 al 2.2.1.2.1, Decreto 1083/2015",
+          "explicacion": "El Decreto 1083/2015 establece que el manual específico de funciones y competencias laborales debe contener para cada cargo: denominación, código, grado salarial, propósito principal del cargo, descripción de funciones esenciales, conocimientos básicos y habilidades, requisitos de estudio y experiencia, y competencias funcionales y comportamentales. Es el instrumento base para la selección, evaluación y capacitación del personal."
+        }
+      ]
+    },
+    {
+      "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia_",
+      "titulo": "Ley de Empleo Público, Carrera Administrativa y Gerencia Pública",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/ley-de-empleo-publico-carrera.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q1",
+          "eje": "Principios Ley 909",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE recibe una instrucción del alcalde para vincular a un familiar como asesor de planta. El jefe jurídico debe explicar los principios que rigen el empleo público.",
+          "enunciado": "¿Cuáles son los principios que rigen el sistema de empleo público según la Ley 909 de 2004?",
+          "opciones": [
+            "Discrecionalidad, jerarquía y subordinación al nominador",
+            "Mérito, igualdad de oportunidades, capacidad e imparcialidad como fundamentos del sistema",
+            "Eficiencia económica, libre nombramiento y lealtad institucional",
+            "Antigüedad, confianza y estabilidad como criterios de vinculación"
+          ],
+          "correcta": 1,
+          "norma": "Art. 1 y 2, Ley 909/2004",
+          "explicacion": "La Ley 909/2004 funda el sistema de empleo público en el mérito como principio rector, junto con la igualdad de oportunidades, la imparcialidad y la eficiencia. Estos principios proscriben el nepotismo y la discrecionalidad arbitraria en la provisión de cargos. La instrucción del alcalde viola frontalmente estos principios y el Art. 125 C.P."
+        },
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q2",
+          "eje": "Clasificación de empleos",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "La ESE tiene vacantes en tres cargos: un coordinador de urgencias, el gerente y una secretaria de gerencia. El área de talento humano debe clasificar correctamente cada cargo.",
+          "enunciado": "Según la Ley 909/2004 y el Decreto 785/2005, ¿cómo se clasifican los empleos en las ESE?",
+          "opciones": [
+            "Todos los empleos de ESE son de libre nombramiento y remoción por ser entidades descentralizadas",
+            "Solo el gerente es de carrera; todos los demás son de libre nombramiento",
+            "Empleos de carrera (regla general), de libre nombramiento y remoción (excepcionalmente), de período (gerente ESE) y trabajadores oficiales (vinculados por contrato)",
+            "Todos los empleos de ESE son de período fijo de 3 años como el gerente"
+          ],
+          "correcta": 2,
+          "norma": "Art. 5 y 19, Ley 909/2004 · Decreto 785/2005",
+          "explicacion": "La Ley 909/2004 (Art. 5) clasifica los empleos en: de carrera (regla general para la mayoría de empleados), de libre nombramiento y remoción (dirección, confianza y manejo), de período (como el gerente de ESE — 3 años por concurso de méritos) y trabajadores oficiales (vinculados por contrato de trabajo). La secretaria de gerencia puede ser de libre nombramiento si está así clasificada en la planta."
+        },
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q3",
+          "eje": "Concurso de méritos",
+          "cargo": "Técnico Administrativo",
+          "caso": "La CNSC convoca concurso para proveer cargos de técnico administrativo en las ESE. Un aspirante pregunta cuáles son las etapas del proceso de selección.",
+          "enunciado": "Según la Ley 909/2004, ¿cuáles son las etapas del proceso de selección por concurso de méritos para cargos de carrera?",
+          "opciones": [
+            "Convocatoria, reclutamiento, pruebas (habilitantes y clasificatorias), entrevista (cuando haya lugar), lista de elegibles y período de prueba",
+            "Inscripción, entrevista personal, examen médico y período de prueba de 6 meses",
+            "Inscripción, prueba escrita, concurso de antecedentes y elección directa por la junta directiva",
+            "Convocatoria, inscripción, elección por la comunidad y nombramiento en propiedad"
+          ],
+          "correcta": 0,
+          "norma": "Art. 31, Ley 909/2004",
+          "explicacion": "El Art. 31 de la Ley 909/2004 establece las etapas del proceso de selección: 1) Convocatoria (publicación de bases), 2) Reclutamiento (inscripción), 3) Aplicación de pruebas (habilitantes con puntaje mínimo de 60 y clasificatorias que ordenan la lista), 4) Entrevista (opcional, máximo 15% del puntaje total), 5) Conformación de lista de elegibles, 6) Período de prueba (2 a 4 meses)."
+        },
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q4",
+          "eje": "Lista de elegibles",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Un aspirante quedó en la lista de elegibles del concurso CNSC para auxiliar administrativo en las ESE. Quiere saber cuánto tiempo tiene vigencia esa lista.",
+          "enunciado": "¿Cuál es la vigencia de las listas de elegibles conformadas por la CNSC en los concursos de méritos según la Ley 909/2004?",
+          "opciones": [
+            "6 meses prorrogables por una sola vez hasta por 6 meses más",
+            "1 año improrrogable",
+            "3 años prorrogables por decisión de la CNSC",
+            "2 años, prorrogables por la CNSC por una sola vez hasta por 2 años más"
+          ],
+          "correcta": 3,
+          "norma": "Art. 35, Ley 909/2004",
+          "explicacion": "El Art. 35 de la Ley 909/2004 establece que las listas de elegibles tienen una vigencia de 2 años, prorrogables por la CNSC por un período igual cuando las necesidades del servicio así lo requieran. Durante su vigencia, la entidad debe proveer las vacantes en estricto orden descendente de puntaje."
+        },
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q5",
+          "eje": "Período de prueba",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Una profesional universitaria ganó el concurso y fue nombrada en período de prueba en la ESE Hospital Regional. A los 45 días el gerente quiere retirarla argumentando bajo rendimiento.",
+          "enunciado": "¿Cuál es la duración del período de prueba y bajo qué condiciones puede retirarse a un empleado durante este período?",
+          "opciones": [
+            "El período de prueba es de 6 meses; puede retirarse al empleado sin calificación previa",
+            "El período es de 2 a 4 meses; el retiro requiere evaluación de desempeño insatisfactoria (inferior a 60 puntos); no es discrecional",
+            "El período es de 3 meses prorrogables; el retiro es libre durante todo el período sin ningún requisito",
+            "El período es de 12 meses; solo puede retirarse por falta disciplinaria comprobada"
+          ],
+          "correcta": 1,
+          "norma": "Art. 27 y 36, Ley 909/2004",
+          "explicacion": "El Art. 27 establece período de prueba de 2 a 4 meses. El Art. 36 exige que para retirar al empleado durante el período de prueba se requiere calificación insatisfactoria (inferior a 60 puntos sobre 100). A los 45 días (en pleno período de prueba) el gerente debe realizar la evaluación formal; no puede retirarlo por mera discrecionalidad. Si la calificación es satisfactoria, el empleado adquiere derechos de carrera."
+        },
+        {
+          "id": "ley_de_empleo_publico_carrera_administrativa_y_gerencia__q6",
+          "eje": "Gerencia pública",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE Hospital Departamental fue seleccionado mediante concurso de méritos. La Junta Directiva quiere saber cuáles son las competencias gerenciales exigidas para el cargo.",
+          "enunciado": "¿Cuáles son las competencias gerenciales que establece el Decreto 2539 de 2005 para los empleos de naturaleza gerencial en las entidades del Estado?",
+          "opciones": [
+            "Liderazgo político, lealtad institucional, manejo de relaciones públicas y oratoria",
+            "Orientación a resultados, orientación al usuario y al ciudadano, transparencia y compromiso con la organización como competencias comunes, más las específicas del nivel directivo",
+            "Experiencia técnica en el área de salud, manejo de sistemas informáticos y habilidades de negociación exclusivamente",
+            "Conocimiento normativo, manejo presupuestal y relaciones con el Congreso"
+          ],
+          "correcta": 2,
+          "norma": "Decreto 2539/2005",
+          "explicacion": "El Decreto 2539/2005 establece competencias comunes a todos los servidores (orientación a resultados, al usuario, transparencia, compromiso) y competencias de nivel directivo-gerencial: liderazgo, planeación, toma de decisiones, dirección y desarrollo del personal, y conocimiento del entorno. El gerente de ESE debe acreditar estas competencias durante el concurso y en su evaluación de desempeño."
+        }
+      ]
+    },
+    {
+      "id": "sistema_general_de_seguridad_social_en_salud",
+      "titulo": "Sistema General de Seguridad Social en Salud",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/sistema-general-de-seguridad-social-en.html",
+      "origen": "TuAsesorCM · Ley 100 / SGSSS",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 30,
+      "preguntas": [
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q001",
+          "eje": "Objeto y creación del SSSI — Arts. 1 y 5",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "En una jornada de inducción de nuevos servidores, el coordinador de bienestar explica qué es el Sistema de Seguridad Social Integral creado por la Ley 100/1993.",
+          "enunciado": "¿Cuál es el objeto del Sistema de Seguridad Social Integral?",
+          "opciones": [
+            "Garantizar los derechos irrenunciables de la persona y la comunidad para obtener calidad de vida acorde con la dignidad humana, mediante la protección de las contingencias que la afecten; comprende las obligaciones del Estado y la sociedad, las instituciones y los recursos para garantizar la cobertura de prestaciones económicas, de salud y servicios complementarios",
+            "Garantizar el acceso a la pensión de vejez a todos los colombianos al cumplir 60 años de edad",
+            "Asegurar la prestación de los servicios de salud por parte de las EPS en todo el territorio nacional",
+            "Regular el régimen de seguridad social solo para los trabajadores dependientes del sector privado"
+          ],
+          "correcta": 0,
+          "norma": "Art. 1, Ley 100/1993",
+          "explicacion": "El artículo 1 de la Ley 100/1993 define el objeto: garantizar los DERECHOS IRRENUNCIABLES de la persona y la comunidad para obtener CALIDAD DE VIDA ACORDE CON LA DIGNIDAD HUMANA, mediante la protección de las CONTINGENCIAS que la afecten. El sistema comprende las obligaciones del Estado y la sociedad, las instituciones y los recursos para garantizar la cobertura de: 1) Prestaciones ECONÓMICAS; 2) Prestaciones de SALUD; 3) SERVICIOS COMPLEMENTARIOS. El artículo 5 indica que se crea en desarrollo del Art. 48 de la Constitución, bajo dirección, coordinación y control del Estado."
+        },
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q002",
+          "eje": "Principio de solidaridad — Art. 2",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "El jefe de nómina pregunta qué significa el principio de solidaridad en el sistema de seguridad social y cómo se manifiesta en la práctica.",
+          "enunciado": "¿Cómo define la Ley 100 el principio de solidaridad?",
+          "opciones": [
+            "Es la obligación del Estado de garantizar la seguridad social a todos los ciudadanos sin excepción",
+            "Es el derecho de cada trabajador a recibir exactamente lo que cotizó al sistema a lo largo de su vida laboral",
+            "Es la práctica de la mutua ayuda entre personas, generaciones, sectores económicos, regiones y comunidades, bajo el principio del más fuerte hacia el más débil; el Estado garantiza la solidaridad mediante su participación, control y dirección del sistema",
+            "Es la obligación de los empleadores de pagar el 100% de los aportes a la seguridad social de sus trabajadores"
+          ],
+          "correcta": 2,
+          "norma": "Art. 2 lit. c, Ley 100/1993",
+          "explicacion": "El artículo 2 literal c de la Ley 100/1993 define la SOLIDARIDAD como la práctica de la MUTUA AYUDA entre las personas, las generaciones, los sectores económicos, las regiones y las comunidades, bajo el principio del MÁS FUERTE HACIA EL MÁS DÉBIL. Es deber del Estado GARANTIZAR LA SOLIDARIDAD en el régimen de Seguridad Social mediante su participación, control y dirección del mismo. La solidaridad se manifiesta en el Fondo de Solidaridad Pensional, en los subsidios para quien no puede cotizar, y en la garantía de pensión mínima que protege a los más vulnerables."
+        },
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q003",
+          "eje": "Principio de universalidad — Art. 2",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "Un ciudadano alega que la seguridad social no lo cubre porque trabaja de manera independiente y tiene bajos ingresos. Pregunta si la ley le reconoce algún derecho.",
+          "enunciado": "¿Qué establece la Ley 100 sobre el principio de universalidad?",
+          "opciones": [
+            "La universalidad aplica solo a trabajadores dependientes con contrato formal de trabajo",
+            "La universalidad es la garantía de protección para TODAS LAS PERSONAS, sin ninguna discriminación, en TODAS LAS ETAPAS DE LA VIDA; el sistema debe ampliarse progresivamente hasta cubrir a toda la población",
+            "La universalidad significa que el mismo sistema cubre salud, pensión y riesgos laborales sin costo para el afiliado",
+            "La universalidad implica que el Estado financia el 100% de la seguridad social con recursos del presupuesto nacional"
+          ],
+          "correcta": 1,
+          "norma": "Art. 2 lit. b, Ley 100/1993",
+          "explicacion": "El artículo 2 literal b define la UNIVERSALIDAD como la garantía de la protección para TODAS LAS PERSONAS, sin ninguna DISCRIMINACIÓN, en todas las etapas de la vida. El Parágrafo del Art. 2 complementa: la seguridad social se desarrollará en forma PROGRESIVA, con el objeto de amparar a la población y mejorar la calidad de vida. El ciudadano independiente con bajos ingresos tiene derechos sobre el sistema: puede afiliarse al régimen subsidiado (salud) y acceder a subsidios del Fondo de Solidaridad Pensional. La universalidad es una meta progresiva, no absoluta e inmediata."
+        },
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q004",
+          "eje": "Conformación del SSSI — cuatro componentes — Art. 8",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "El director de talento humano de un ministerio debe explicar a su equipo de qué está compuesto el Sistema de Seguridad Social Integral según la Ley 100/1993.",
+          "enunciado": "¿Cuáles son los componentes del Sistema de Seguridad Social Integral?",
+          "opciones": [
+            "Salud, pensiones y cesantías",
+            "Pensiones, salud y accidentes de trabajo solamente",
+            "Pensiones, salud, riesgos laborales y servicios sociales complementarios, pero sin incluir el Fondo de Solidaridad",
+            "El sistema es el conjunto armónico de entidades públicas y privadas, normas y procedimientos; está conformado por los regímenes generales de PENSIONES, SALUD, RIESGOS LABORALES (antes llamados riesgos profesionales) y los SERVICIOS SOCIALES COMPLEMENTARIOS definidos en la ley"
+          ],
+          "correcta": 3,
+          "norma": "Art. 8, Ley 100/1993",
+          "explicacion": "El artículo 8 de la Ley 100/1993 define que el Sistema de Seguridad Social Integral es el CONJUNTO ARMÓNICO de entidades públicas y privadas, normas y procedimientos; está conformado por: 1) PENSIONES (Título II y III); 2) SALUD (Título III de la Ley 100); 3) RIESGOS LABORALES (antes 'riesgos profesionales', hoy regulados principalmente por la Ley 1562/2012); 4) SERVICIOS SOCIALES COMPLEMENTARIOS. Los cuatro componentes son inseparables y buscan la cobertura integral de las contingencias que afectan a la persona."
+        },
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q005",
+          "eje": "Destinación de recursos — Art. 9",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "El tesorero de una EPS quiere usar temporalmente los recursos de las cotizaciones de salud para cubrir un déficit de liquidez en otro negocio de la empresa. El asesor jurídico le advierte de una prohibición expresa.",
+          "enunciado": "Según el artículo 9, ¿pueden usarse los recursos de la seguridad social para otros fines?",
+          "opciones": [
+            "No; los recursos de las instituciones de la seguridad social NO PODRÁN DESTINARSE NI UTILIZARSE para fines diferentes a ella; esta prohibición es absoluta y su violación constituye delito penal",
+            "Solo si el órgano de vigilancia lo autoriza previamente mediante acto administrativo motivado",
+            "Sí; pueden usarse transitoriamente siempre que se reintegren dentro del mismo año fiscal",
+            "Solo los recursos de salud están protegidos; los de pensiones pueden usarse para cubrir déficit del sistema"
+          ],
+          "correcta": 0,
+          "norma": "Art. 9, Ley 100/1993",
+          "explicacion": "El artículo 9 de la Ley 100/1993 establece una prohibición ABSOLUTA: no se podrán DESTINAR NI UTILIZAR los recursos de las instituciones de la seguridad social para FINES DIFERENTES A ELLA. Esta norma protege la integridad de los recursos del sistema. Su violación puede constituir: peculado (Art. 397 C.P.) si es por servidor público o quien ejerce funciones públicas; y hay tipos penales específicos para el desvío de recursos de la seguridad social (Arts. 247A y ss. del C.P.). El tesorero de la EPS no puede usar esos recursos bajo ninguna circunstancia."
+        },
+        {
+          "id": "simulacro_u21_ley100_1993_sistema_general_de_seguridad_social_in_q006",
+          "eje": "Objeto del SGP — vejez, invalidez, muerte — Art. 10",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "Un servidor público de 55 años pregunta para qué sirve exactamente el Sistema General de Pensiones y qué contingencias cubre.",
+          "enunciado": "¿Cuál es el objeto del Sistema General de Pensiones?",
+          "opciones": [
+            "Garantizar el pago de cesantías y primas de servicios a todos los trabajadores colombianos",
+            "Asegurar el acceso a servicios de salud en la vejez mediante la afiliación a EPS especiales",
+            "Garantizar a la población el amparo contra las contingencias de VEJEZ, INVALIDEZ Y MUERTE, mediante el reconocimiento de pensiones y prestaciones; también propende por la ampliación progresiva de cobertura a segmentos no cubiertos",
+            "Garantizar únicamente la pensión de vejez a los trabajadores que coticen durante 25 años continuos"
+          ],
+          "correcta": 2,
+          "norma": "Art. 10, Ley 100/1993",
+          "explicacion": "El artículo 10 de la Ley 100/1993 define el objeto del SGP: garantizar a la población el AMPARO CONTRA LAS CONTINGENCIAS derivadas de: 1) VEJEZ; 2) INVALIDEZ; 3) MUERTE. Esto se hace mediante el reconocimiento de PENSIONES Y PRESTACIONES. También propende por la AMPLIACIÓN PROGRESIVA DE COBERTURA a los segmentos de población no cubiertos con un sistema de pensiones. Las tres contingencias (vejez, invalidez, muerte) son el núcleo del sistema pensional."
+        }
+      ]
+    },
+    {
+      "id": "constitucion_politica_nacional",
+      "titulo": "Constitución Política Nacional",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/constitucion-politica-nacional.html",
+      "origen": "TuAsesorCM · Banco Constitucional CNSC",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "cp_01",
+          "eje": "Principios del Mérito",
+          "cargo": "Carrera Administrativa · CNSC",
+          "caso": "Una entidad territorial pretende vincular de manera definitiva a un aspirante en un cargo de carrera administrativa argumentando su experiencia previa como contratista sin realizar concurso.",
+          "enunciado": "Según el artículo 125 de la Constitución Política de Colombia, ¿cuál es la regla general para el ingreso y ascenso en los empleos de carrera?",
+          "opciones": [
+            "Designación discrecional del nominador con aval del concejo o asamblea",
+            "Concurso público que determine méritos y calidades de los aspirantes",
+            "Nombramiento provisional convertido automáticamente en propiedad tras dos años",
+            "Evaluación interna exclusiva para contratistas vinculados a la entidad"
+          ],
+          "correcta": 1,
+          "norma": "Art. 125, Constitución Política de Colombia",
+          "explicacion": "El artículo 125 constitucional establece que el ingreso a los cargos de carrera y el ascenso en los mismos se harán previo cumplimiento de los requisitos y condiciones que fije la ley para determinar los méritos y calidades de los aspirantes, por concurso público."
+        },
+        {
+          "id": "cp_02",
+          "eje": "Función Administrativa",
+          "cargo": "Servidor Público · Nivel General",
+          "caso": "Un servidor público retrasa injustificadamente un trámite ciudadano y prioriza solicitudes de conocidos personales sobre el orden de radicación establecido.",
+          "enunciado": "De conformidad con el artículo 209 de la Constitución Política, la función administrativa está al servicio de los intereses generales y se desarrolla con fundamento en los principios de:",
+          "opciones": [
+            "Igualdad, moralidad, eficacia, economía, celeridad, imparcialidad y publicidad",
+            "Discrecionalidad, reserva absoluta, jerarquía privada y rentabilidad financiera",
+            "Antigüedad, conveniencia política, eficiencia presupuestal y confidencialidad",
+            "Autonomía individual, oportunidad comercial, preferencia institucional y celeridad"
+          ],
+          "correcta": 0,
+          "norma": "Art. 209, Constitución Política de Colombia",
+          "explicacion": "El artículo 209 consagra expresamente los siete principios rectores de la función administrativa: igualdad, moralidad, eficacia, economía, celeridad, imparcialidad y publicidad."
+        },
+        {
+          "id": "cp_03",
+          "eje": "Derechos Fundamentales",
+          "cargo": "Atención al Ciudadano",
+          "caso": "Una ciudadana solicita copia de un acto administrativo público mediante escrito respetuoso, pero la oficina se niega a recibirlo exigiendo que venga firmado por abogado.",
+          "enunciado": "¿Qué dispone el artículo 23 de la Constitución Política respecto al derecho de petición?",
+          "opciones": [
+            "Requiere obligatoriamente representación de abogado para solicitudes ante entidades territoriales",
+            "Toda persona tiene derecho a presentar peticiones respetuosas por motivos de interés general o particular y a obtener pronta resolución",
+            "Solo procede cuando existe un litigio judicial previo en curso",
+            "Aplica únicamente para peticiones de interés general radicadas por veedurías"
+          ],
+          "correcta": 1,
+          "norma": "Art. 23, Constitución Política de Colombia",
+          "explicacion": "El artículo 23 garantiza a toda persona el derecho fundamental a presentar peticiones respetuosas ante las autoridades por motivos de interés general o particular y a obtener pronta resolución sin requerir abogado."
+        },
+        {
+          "id": "cp_04",
+          "eje": "Mecanismos de Protección",
+          "cargo": "Gestión Jurídica / General",
+          "caso": "A un ciudadano se le vulnera de forma inminente su derecho fundamental a la salud por la negativa injustificada de una entidad, sin contar con otro medio judicial eficaz e inmediato.",
+          "enunciado": "¿Cuál es el mecanismo constitucional preferente y sumario para la protección inmediata de los derechos fundamentales según el artículo 86?",
+          "opciones": [
+            "Acción popular ante el tribunal administrativo",
+            "Acción de cumplimiento contra decretos reglamentarios",
+            "Acción de tutela ante cualquier juez en todo momento y lugar",
+            "Recurso extraordinario de revisión ante el Consejo de Estado"
+          ],
+          "correcta": 2,
+          "norma": "Art. 86, Constitución Política de Colombia",
+          "explicacion": "El artículo 86 establece la acción de tutela para reclamar ante los jueces, en todo momento y lugar, mediante procedimiento preferente y sumario, la protección inmediata de los derechos constitucionales fundamentales."
+        },
+        {
+          "id": "cp_05",
+          "eje": "Responsabilidad del Servidor",
+          "cargo": "Ética y Función Pública",
+          "caso": "Un funcionario argumenta que puede realizar una actuación administrativa no prevista en la ley porque ninguna norma se la prohíbe expresamente.",
+          "enunciado": "A la luz del artículo 6 de la Constitución Política, ¿por qué responden los servidores públicos a diferencia de los particulares?",
+          "opciones": [
+            "Solo responden por infringir la Constitución y las leyes, exactamente igual que los particulares",
+            "Responden por infringir la Constitución y las leyes, y además por omisión o extralimitación en el ejercicio de sus funciones",
+            "Responden únicamente cuando causan detrimento patrimonial superior a cien salarios mínimos",
+            "Solo tienen responsabilidad disciplinaria y nunca responsabilidad fiscal o penal"
+          ],
+          "correcta": 1,
+          "norma": "Art. 6, Constitución Política de Colombia",
+          "explicacion": "Mientras los particulares solo responden por infringir la Constitución y las leyes, los servidores públicos lo hacen por la misma causa y además por omisión o extralimitación en el ejercicio de sus funciones."
+        },
+        {
+          "id": "cp_06",
+          "eje": "Fines Esenciales del Estado",
+          "cargo": "Conocimientos Básicos CNSC",
+          "caso": "En una jornada de inducción institucional, el equipo directivo revisa el marco constitucional que orienta la misión de toda entidad pública en Colombia.",
+          "enunciado": "De acuerdo con el artículo 1 de la Constitución Política, Colombia está organizada en forma de:",
+          "opciones": [
+            "República federal, presidencialista y descentralizada con estados soberanos",
+            "Estado social de derecho, organizado en forma de República unitaria, descentralizada, con autonomía de sus entidades territoriales, democrática, participativa y pluralista",
+            "Estado confesional unitario con centralización política y administrativa absoluta",
+            "Confederación de departamentos autónomos regida por estatutos locales independientes"
+          ],
+          "correcta": 1,
+          "norma": "Art. 1, Constitución Política de Colombia",
+          "explicacion": "El artículo 1 define a Colombia como un Estado social de derecho, organizado en forma de República unitaria, descentralizada, con autonomía de sus entidades territoriales, democrática, participativa y pluralista."
+        }
+      ]
+    },
+    {
+      "id": "gestion_documental",
+      "titulo": "Gestión Documental",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/otro.html",
+      "origen": "TuAsesorCM · Ley 594 / Gestión Documental",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 30,
+      "preguntas": [
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q001",
+          "eje": "Objeto y ámbito de aplicación",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "En la inducción de una alcaldía, el capacitador pregunta qué establece la Ley 594 de 2000 y a quiénes aplica.",
+          "enunciado": "Según la Ley 594/2000, ¿cuál es su objeto y quiénes están en su ámbito de aplicación?",
+          "opciones": [
+            "Regular únicamente los archivos históricos de las entidades del orden nacional y sus procesos de digitalización",
+            "Establecer normas de contratación para la custodia de documentos públicos con terceros privados",
+            "Establecer las reglas y principios generales que regulan la función archivística del Estado; comprende a la administración pública en sus diferentes niveles, las entidades privadas que cumplen funciones públicas y los demás organismos regulados por la ley",
+            "Crear el Sistema Nacional de Archivos y definir las funciones exclusivas del Archivo General de la Nación como ente rector"
+          ],
+          "correcta": 2,
+          "norma": "Arts. 1 y 2, Ley 594/2000",
+          "explicacion": "El artículo 1 de la Ley 594/2000 establece como objeto regular la función archivística del Estado mediante reglas y principios generales. El artículo 2 define el ámbito: comprende a la administración pública en sus diferentes niveles (nacional, departamental, municipal, distrital), las entidades privadas que cumplen funciones públicas, y los demás organismos regulados por la ley. La ley fue expedida el 14 de julio de 2000 y rige desde esa fecha."
+        },
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q002",
+          "eje": "Definición de Archivo",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "Un nuevo servidor del área de gestión documental debe explicar a un ciudadano la diferencia entre un archivo y un simple depósito de documentos.",
+          "enunciado": "Según el artículo 3 de la Ley 594/2000, ¿cuál es la definición de Archivo?",
+          "opciones": [
+            "Conjunto de documentos, sea cual fuere su fecha, forma y soporte material, acumulados en un proceso natural por una persona o entidad pública o privada, en el transcurso de su gestión, conservados respetando aquel orden para servir como testimonio e información; también se entiende como la institución al servicio de la gestión administrativa, la información, la investigación y la cultura",
+            "Bodega o depósito donde se almacenan de forma temporal los documentos producidos por una entidad hasta su eliminación o microfilmación",
+            "Sistema informático que digitaliza y organiza los documentos electrónicos producidos por una entidad pública para su consulta en línea",
+            "Conjunto de normas y procedimientos para la organización de documentos contables y administrativos de las entidades del Estado"
+          ],
+          "correcta": 0,
+          "norma": "Art. 3, Ley 594/2000",
+          "explicacion": "El artículo 3 de la Ley 594/2000 define el Archivo como el conjunto de documentos, sea cual fuere su fecha, forma y soporte material, acumulados en un proceso natural por una persona o entidad pública o privada, en el transcurso de su gestión, conservados respetando aquel orden para servir como testimonio e información a la persona o institución que los produce y a los ciudadanos, o como fuentes de la historia. También se entiende como la institución al servicio de la gestión administrativa, la información, la investigación y la cultura."
+        },
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q003",
+          "eje": "Tabla de retención documental — definición",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "La coordinadora de archivo de una gobernación debe explicar al equipo directivo qué es una Tabla de Retención Documental según la ley.",
+          "enunciado": "Según el artículo 3 de la Ley 594/2000, ¿qué es la Tabla de Retención Documental (TRD)?",
+          "opciones": [
+            "Formato en el que se registra el inventario físico de todos los documentos almacenados en los depósitos de la entidad",
+            "Acto administrativo mediante el cual la entidad aprueba la eliminación de documentos que han cumplido su vida útil",
+            "Instrumento de valoración que determina los documentos históricos que deben transferirse al Archivo General de la Nación",
+            "Listado de series con sus correspondientes tipos documentales, a las cuales se asigna el tiempo de permanencia en cada etapa del ciclo vital de los documentos"
+          ],
+          "correcta": 3,
+          "norma": "Art. 3, Ley 594/2000",
+          "explicacion": "El artículo 3 de la Ley 594/2000 define la Tabla de Retención Documental como el listado de series con sus correspondientes tipos documentales, a las cuales se asigna el tiempo de permanencia en cada etapa del ciclo vital de los documentos. Es el instrumento archivístico fundamental que determina cuánto tiempo deben permanecer los documentos en el archivo de gestión, cuándo pasan al archivo central y cuándo al histórico, y cuáles se eliminan o conservan permanentemente."
+        },
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q004",
+          "eje": "Principios generales — fines de los archivos",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "El jefe de control interno pregunta a los servidores cuál es la función que cumplen los archivos en un Estado de Derecho según la Ley 594/2000.",
+          "enunciado": "Según el artículo 4 de la Ley 594/2000, ¿cuál es la función de los archivos en un Estado de Derecho?",
+          "opciones": [
+            "Los archivos cumplen una función meramente administrativa de almacenamiento temporal para liberar espacio en las oficinas",
+            "Los archivos en un Estado de Derecho cumplen una función probatoria, garantizadora y perpetuadora",
+            "Los archivos cumplen una función exclusivamente cultural de preservación del patrimonio documental histórico de la Nación",
+            "Los archivos cumplen una función de control fiscal y rendición de cuentas ante los organismos de control del Estado"
+          ],
+          "correcta": 1,
+          "norma": "Art. 4, Ley 594/2000",
+          "explicacion": "El artículo 4 de la Ley 594/2000 establece que los archivos en un Estado de Derecho cumplen una función PROBATORIA (sirven como evidencia y prueba de actos administrativos), GARANTIZADORA (garantizan los derechos de los ciudadanos y del Estado) y PERPETUADORA (preservan la memoria histórica y cultural). Esta triple función justifica el régimen de obligatoriedad y protección que la ley establece para los archivos públicos y privados de interés público."
+        },
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q005",
+          "eje": "Archivo General de la Nación — rol",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "Un técnico de una secretaría municipal pregunta cuál es la entidad que orienta y coordina la actividad archivística en Colombia.",
+          "enunciado": "Según el artículo 5 de la Ley 594/2000, ¿qué entidad orienta y coordina el Sistema Nacional de Archivos?",
+          "opciones": [
+            "El Departamento Administrativo de la Función Pública como rector de la gestión documental en el marco de MIPG",
+            "El Ministerio de Cultura como ente responsable del patrimonio cultural y documental de la Nación",
+            "El Archivo General de la Nación orienta y coordina el Sistema Nacional de Archivos",
+            "El Archivo General de la Nación junto con el DANE y el DNP en un comité interinstitucional permanente"
+          ],
+          "correcta": 2,
+          "norma": "Art. 5, Ley 594/2000",
+          "explicacion": "El artículo 5 de la Ley 594/2000 establece que el Archivo General de la Nación orientará y coordinará el Sistema Nacional de Archivos. El AGN es el ente rector de la política archivística en Colombia, con funciones de orientación, coordinación, control, inspección y vigilancia sobre los archivos de las entidades del Estado. El AGN tiene la facultad de imponer sanciones a las entidades que incumplan la Ley 594 y sus normas reglamentarias."
+        },
+        {
+          "id": "simulacro_u07_ley594_2000_ley_general_de_archivos_q006",
+          "eje": "Archivos según ciclo vital — tres etapas",
+          "cargo": "Prueba promocional 7 min",
+          "caso": "El director de planeación de un ministerio necesita entender la clasificación de los archivos según el ciclo vital de los documentos para implementar correctamente las transferencias documentales.",
+          "enunciado": "Según el artículo 23 de la Ley 594/2000, ¿cuáles son los tres tipos de archivo según el ciclo vital de los documentos?",
+          "opciones": [
+            "Archivo activo, archivo semiactivo y archivo inactivo, según la frecuencia de consulta de los documentos",
+            "Archivo institucional, archivo sectorial y archivo nacional, según el nivel de la entidad productora",
+            "Archivo documental, archivo digital y archivo híbrido, según el soporte de los documentos conservados",
+            "Archivo de gestión (documentos en trámite o uso frecuente), archivo central (documentos con baja consulta pero valor administrativo) y archivo histórico (documentos con valor permanente o científico-cultural)"
+          ],
+          "correcta": 3,
+          "norma": "Art. 23, Ley 594/2000",
+          "explicacion": "El artículo 23 de la Ley 594/2000 establece que teniendo en cuenta el ciclo vital de los documentos, los archivos se clasifican en: a) Archivo de gestión: documentos en trámite y de consulta frecuente en las oficinas productoras; b) Archivo central: documentos con consulta esporádica pero con valor administrativo o que deben conservarse por razones legales; c) Archivo histórico: documentos que por su valor histórico, científico o cultural se conservan permanentemente. Esta clasificación es la base de las transferencias documentales."
+        }
+      ]
+    },
+    {
+      "id": "empresas_sociales_del_estado",
+      "titulo": "Empresas Sociales del Estado",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/simulacro-ese.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "empresas_sociales_del_estado_q1",
+          "eje": "Régimen jurídico ESE",
+          "cargo": "Gerente ESE (090)",
+          "caso": "La ESE Hospital San Rafael de Tunja fue objeto de una visita de control por parte de la Superintendencia Nacional de Salud. Los auditores identificaron que su junta directiva tiene una composición que no corresponde a la establecida en la normatividad vigente.",
+          "enunciado": "De acuerdo con el Decreto 1876 de 1994, ¿cuántos miembros conforman la Junta Directiva de una ESE de primer nivel de atención del orden municipal?",
+          "opciones": [
+            "Cuatro (4) miembros con sus respectivos suplentes",
+            "Cinco (5) miembros con sus respectivos suplentes",
+            "Seis (6) miembros con sus respectivos suplentes",
+            "Tres (3) miembros con sus respectivos suplentes"
+          ],
+          "correcta": 1,
+          "norma": "Art. 7, Decreto 1876/1994",
+          "explicacion": "La Junta Directiva de las ESE del orden municipal de primer nivel se compone de 5 miembros con sus suplentes: el alcalde o su delegado, el director departamental de salud o su delegado, 2 representantes de la comunidad y 1 representante de los trabajadores."
+        },
+        {
+          "id": "empresas_sociales_del_estado_q2",
+          "eje": "Función pública / Concurso",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Un aspirante al concurso ESE publicado por la CNSC presenta recurso porque considera que fue excluido de la lista de elegibles sin motivación suficiente. La entidad argumenta que su calificación en la prueba de conocimientos quedó por debajo del puntaje mínimo establecido.",
+          "enunciado": "Según la Ley 909 de 2004, ¿cuál es el puntaje mínimo habilitante que debe obtener un aspirante en las pruebas de conocimientos para continuar en el proceso de selección de carrera administrativa?",
+          "opciones": [
+            "50 puntos sobre 100",
+            "60 puntos sobre 100",
+            "70 puntos sobre 100",
+            "80 puntos sobre 100"
+          ],
+          "correcta": 1,
+          "norma": "Art. 35, Ley 909/2004",
+          "explicacion": "El Art. 35 de la Ley 909/2004 establece que el puntaje mínimo habilitante en las pruebas de conocimientos es de 60 puntos sobre 100. Quien no alcance este umbral queda excluido del proceso de selección, independientemente de su desempeño en otras etapas."
+        },
+        {
+          "id": "empresas_sociales_del_estado_q3",
+          "eje": "Régimen jurídico ESE",
+          "cargo": "Técnico Administrativo",
+          "caso": "La ESE Hospital Local de Aguachica requiere contratar servicios de vigilancia. El gerente consulta al área jurídica sobre el régimen de contratación aplicable.",
+          "enunciado": "¿Bajo qué régimen de contratación se rigen las Empresas Sociales del Estado en Colombia?",
+          "opciones": [
+            "Derecho privado (Estatuto General de Contratación no aplica en su totalidad)",
+            "Exclusivamente la Ley 80 de 1993 como cualquier entidad pública",
+            "El Código Civil y Comercial sin ninguna excepción",
+            "El Estatuto Orgánico del Presupuesto de manera exclusiva"
+          ],
+          "correcta": 0,
+          "norma": "Art. 195, Ley 100/1993",
+          "explicacion": "Las ESE se rigen por el derecho privado en materia contractual (Art. 195 Ley 100/1993), aunque sometidas a los principios de la función administrativa. No están obligadas a aplicar la Ley 80/1993 en todos sus contratos, lo que las diferencia de otras entidades públicas."
+        },
+        {
+          "id": "empresas_sociales_del_estado_q4",
+          "eje": "Gestión clínica / Salud pública",
+          "cargo": "Gerente ESE (090)",
+          "caso": "El gerente de la ESE Hospital Departamental de Villavicencio recibe un informe del SIVIGILA que alerta sobre un brote de hepatitis A en la zona de influencia. El gerente debe decidir el tiempo máximo para notificar el evento.",
+          "enunciado": "Según el Decreto 3518 de 2006 y la normatividad del SIVIGILA, ¿en cuántas horas debe notificarse un evento de interés en salud pública de notificación inmediata?",
+          "opciones": [
+            "48 horas a la autoridad sanitaria departamental",
+            "72 horas al Instituto Nacional de Salud",
+            "24 horas al SIVIGILA municipal o distrital",
+            "2 horas a la Secretaría de Salud"
+          ],
+          "correcta": 3,
+          "norma": "Decreto 3518/2006 – SIVIGILA",
+          "explicacion": "El Decreto 3518/2006 clasifica los eventos en notificación inmediata (dentro de las 2 horas), semanal y mensual. Los brotes de hepatitis A con sospecha de transmisión hídrica son de notificación inmediata. La notificación correcta es dentro de las 2 horas a la unidad primaria generadora de datos."
+        },
+        {
+          "id": "empresas_sociales_del_estado_q5",
+          "eje": "Función pública / Concurso",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Margarita lleva vinculada a una ESE como empleada en período de prueba. Su jefe inmediato le informa que debe presentar una evaluación de desempeño.",
+          "enunciado": "¿Qué período cubre el período de prueba para los empleados de carrera administrativa según la Ley 909 de 2004?",
+          "opciones": [
+            "Seis (6) meses improrrogables",
+            "Dos (2) a cuatro (4) meses según la entidad",
+            "Tres (3) meses prorrogables por igual término",
+            "Un (1) año desde el nombramiento"
+          ],
+          "correcta": 1,
+          "norma": "Art. 27, Ley 909/2004",
+          "explicacion": "El Art. 27 de la Ley 909/2004 establece que el período de prueba tiene una duración entre 2 y 4 meses. Al superarlo satisfactoriamente, el empleado adquiere los derechos de carrera."
+        },
+        {
+          "id": "empresas_sociales_del_estado_q6",
+          "eje": "Gestión clínica / Calidad",
+          "cargo": "Prof. Universitario – Salud",
+          "caso": "En la ESE Hospital Universitario Erasmo Meoz se aplica una estrategia para garantizar la atención con calidad. El equipo de calidad discute sobre los estándares del Sistema Obligatorio de Garantía de Calidad.",
+          "enunciado": "¿Cuáles son los componentes del Sistema Obligatorio de Garantía de Calidad en Salud (SOGCS) según el Decreto 1011 de 2006?",
+          "opciones": [
+            "Habilitación, Auditoría, Acreditación y Sistema de Información",
+            "Habilitación, Certificación, Acreditación y Vigilancia",
+            "Habilitación, Auditoría para el Mejoramiento de la Calidad, Acreditación y Sistema de Información para la Calidad",
+            "Licenciamiento, Auditoría, Certificación y Reporte de Indicadores"
+          ],
+          "correcta": 2,
+          "norma": "Art. 2, Decreto 1011/2006",
+          "explicacion": "El Art. 2 del Decreto 1011/2006 define los 4 componentes del SOGCS: 1) Sistema Único de Habilitación, 2) Auditoría para el Mejoramiento de la Calidad (PAMEC), 3) Sistema Único de Acreditación, y 4) Sistema de Información para la Calidad."
+        }
+      ]
+    },
+    {
+      "id": "derecho_de_peticion",
+      "titulo": "Derecho de Petición",
+      "sourceUrl": "https://tuasesorcm.blogspot.com/p/simulacro-derecho-de-peticion.html",
+      "origen": "tuasesorcm.blogspot.com",
+      "duracionSegundos": 420,
+      "totalBancoOriginal": 20,
+      "preguntas": [
+        {
+          "id": "derecho_de_peticion_q1",
+          "eje": "Titularidad y sujetos",
+          "cargo": "Gerente ESE (090)",
+          "caso": "Un ciudadano venezolano residente en Colombia, sin documentos de identidad vigentes, presenta ante la ESE Hospital Local de Riohacha una petición para obtener atención médica urgente y acceso a su historia clínica.",
+          "enunciado": "Según el Art. 23 de la Constitución y la Ley 1755 de 2015, ¿quiénes son titulares del derecho de petición ante entidades públicas como las ESE?",
+          "opciones": [
+            "Solo los ciudadanos colombianos mayores de edad con cédula vigente",
+            "Los ciudadanos colombianos y los extranjeros con visa de residente",
+            "Toda persona, nacional o extranjera, incluyendo personas jurídicas, sin importar su situación migratoria",
+            "Solo personas naturales que acrediten interés legítimo en la solicitud"
+          ],
+          "correcta": 2,
+          "norma": "Art. 23 C.P. · Art. 13, Ley 1755/2015",
+          "explicacion": "El derecho de petición es universal: toda persona —natural o jurídica, nacional o extranjera— puede ejercerlo ante autoridades públicas. La Ley 1755/2015 (Art. 13) y la Corte Constitucional (T-265/2014) han reiterado que la situación migratoria no es condición para su ejercicio. La ESE debe recibirla y tramitarla."
+        },
+        {
+          "id": "derecho_de_peticion_q2",
+          "eje": "Términos de respuesta",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Un usuario radica ante la ESE Hospital San Andrés una petición de información sobre los contratos suscritos por la entidad durante el último año. El jefe de la oficina jurídica pregunta cuántos días hábiles tiene para responder.",
+          "enunciado": "Según la Ley 1755 de 2015, ¿cuál es el término general para responder una petición de información ante una entidad pública?",
+          "opciones": [
+            "10 días hábiles",
+            "15 días hábiles",
+            "30 días hábiles",
+            "5 días hábiles"
+          ],
+          "correcta": 0,
+          "norma": "Art. 14, Ley 1755/2015",
+          "explicacion": "El Art. 14 de la Ley 1755/2015 establece que las peticiones de información deben responderse en un término máximo de 10 días hábiles. Si no puede responderse en ese plazo, la entidad debe informarlo dentro de los mismos 10 días, señalando el término en que lo hará (que no puede exceder de 30 días adicionales para consultas a otras entidades)."
+        },
+        {
+          "id": "derecho_de_peticion_q3",
+          "eje": "Términos de respuesta",
+          "cargo": "Técnico Administrativo",
+          "caso": "Un funcionario de la ESE recibe una petición general de interés particular de un ex funcionario que solicita certificación laboral. La ventanilla de atención pregunta cuánto tiempo tienen para responder.",
+          "enunciado": "De acuerdo con la Ley 1755 de 2015, ¿cuál es el término máximo para dar respuesta a una petición general (interés particular o general) ante una entidad pública?",
+          "opciones": [
+            "10 días hábiles",
+            "15 días hábiles",
+            "30 días hábiles",
+            "5 días hábiles"
+          ],
+          "correcta": 1,
+          "norma": "Art. 14, Ley 1755/2015",
+          "explicacion": "El Art. 14 de la Ley 1755/2015 establece que las peticiones de interés general o particular deben responderse en máximo 15 días hábiles. Este término es diferente al de las peticiones de información (10 días) y al de las quejas, reclamos y manifestaciones (15 días). Es uno de los ítems más evaluados en el concurso."
+        },
+        {
+          "id": "derecho_de_peticion_q4",
+          "eje": "Tipos de petición",
+          "cargo": "Auxiliar Administrativo",
+          "caso": "Una usuaria presenta ante la ESE Hospital Regional un escrito en el que manifiesta su inconformidad por la demora en la entrega de sus medicamentos y exige que le sean suministrados de manera inmediata.",
+          "enunciado": "¿Cómo se clasifica este tipo de petición según la Ley 1755 de 2015?",
+          "opciones": [
+            "Petición de información",
+            "Petición de consulta",
+            "Petición de interés general",
+            "Queja o reclamo"
+          ],
+          "correcta": 3,
+          "norma": "Art. 16, Ley 1755/2015",
+          "explicacion": "El Art. 16 de la Ley 1755/2015 define la queja como la manifestación de inconformidad con la conducta o el servicio de un servidor público o entidad, y el reclamo como la solicitud de revisión de una actuación u omisión. En este caso, al expresar inconformidad por un servicio deficiente y exigir su corrección, corresponde a una queja o reclamo. Término de respuesta: 15 días hábiles."
+        },
+        {
+          "id": "derecho_de_peticion_q5",
+          "eje": "Petición de consulta",
+          "cargo": "Prof. Universitario – Jurídico",
+          "caso": "Un médico de la ESE Hospital Universitario eleva ante el Ministerio de Salud una consulta escrita sobre la interpretación jurídica de una norma de habilitación de servicios. El ministerio no responde dentro de los 10 días hábiles.",
+          "enunciado": "Según la Ley 1755 de 2015, ¿cuál es el término especial para responder peticiones de consulta y qué efectos tienen las respuestas a estas peticiones?",
+          "opciones": [
+            "10 días hábiles; las respuestas son vinculantes para el consultante",
+            "15 días hábiles; las respuestas son vinculantes para todas las entidades",
+            "30 días hábiles; las respuestas no comprometen la responsabilidad de la entidad ni son de obligatorio cumplimiento",
+            "20 días hábiles; las respuestas generan precedente administrativo vinculante"
+          ],
+          "correcta": 2,
+          "norma": "Art. 14 y 28, Ley 1755/2015",
+          "explicacion": "El Art. 14 establece 30 días hábiles para responder peticiones de consulta. El Art. 28 es crucial: las respuestas a consultas no comprometen la responsabilidad de las entidades, ni son de obligatorio cumplimiento o ejecución. Son conceptos de orientación. Este es un distractor frecuente en el concurso que confunde consulta con petición de información."
+        },
+        {
+          "id": "derecho_de_peticion_q6",
+          "eje": "Silencio administrativo positivo",
+          "cargo": "Gerente ESE (090)",
+          "caso": "Un empleado de la ESE Hospital Local de Mompox radicó una petición ante la Junta Directiva solicitando el reconocimiento de una bonificación. Han transcurrido 20 días hábiles sin respuesta de ningún tipo. El empleado consulta al asesor jurídico sobre las consecuencias.",
+          "enunciado": "Cuando una entidad no responde una petición de interés particular dentro del término legal, ¿qué figura jurídica opera y cuál es su efecto según la Ley 1755 de 2015?",
+          "opciones": [
+            "Opera el silencio administrativo positivo: se entiende que la petición fue resuelta favorablemente a partir del vencimiento del término",
+            "Opera el silencio administrativo negativo: se entiende negada la petición, habilitando recursos",
+            "La entidad incurre solo en falta disciplinaria sin efectos sobre la petición",
+            "El peticionario debe presentar nueva solicitud ante el superior jerárquico"
+          ],
+          "correcta": 0,
+          "norma": "Art. 83, CPACA · Art. 17, Ley 1755/2015",
+          "explicacion": "El Art. 83 del CPACA (modificado por la Ley 1755/2015) y el Art. 17 establecen que el incumplimiento del término para resolver peticiones genera silencio administrativo positivo para peticiones de interés particular: se entiende que la solicitud fue resuelta favorablemente. Adicionalmente, el funcionario responsable incurre en falta disciplinaria grave. Esta figura tiene serias implicaciones para la ESE."
+        }
+      ]
+    }
+  ]
+}

@@ -433,36 +433,69 @@ def run_suite():
             }"""
             )
             assert hero_info["ok"] and hero_info["fp"] == "high", f"Hero LCP check falló: {hero_info}"
-            # Verificar escaparate del Centro de Entrenamiento en Landing + Podcast Spotify + Cero "0 sim / 0 docs"
-            page1.wait_for_selector("#landing-open-training")
-            preview_txt = page1.locator("#landing-training-preview").inner_text()
-            assert "64" in preview_txt and "125" in preview_txt, f"KPIs de entrenamiento faltantes en Landing: {preview_txt}"
-            assert "0 sim / 0 docs" not in preview_txt, "No debe mostrarse 0 sim / 0 docs en Landing"
-            assert page1.locator("#landing-training-preview .conv-pill").count() == 9, "Se esperaban 9 convocatorias en Landing"
-            assert page1.locator('a[href*="open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK"]').count() >= 3, "Falta enlace oficial Podcast Spotify"
-            assert page1.locator('a[href="https://forms.gle/BqNCcMcSwnZzPkLMA"]').count() >= 1, "Falta formulario +10 pts HV"
-            assert page1.locator('a[href*="drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss"]').count() >= 2, "Falta enlace Drive Material de Estudio"
-            aprendizaje_txt = page1.locator("#aprendizaje").inner_text()
-            assert "@gmail.com" in aprendizaje_txt.lower() and "10 puntos en hv" in aprendizaje_txt.lower(), f"Faltan textos clave en #aprendizaje: {aprendizaje_txt}"
-            page1.locator("#aprendizaje").scroll_into_view_if_needed()
+
+            # Verificar SEO Técnico (canonical, robots, OG/Twitter y JSON-LD Schema.org válido)
+            seo_info = page1.evaluate(
+                """() => {
+                const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+                const robots = document.querySelector('meta[name="robots"]')?.getAttribute('content') || '';
+                const ogImg = document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '';
+                const twCard = document.querySelector('meta[name="twitter:card"]')?.getAttribute('content') || '';
+                const ldRaw = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+                const ld = ldRaw ? JSON.parse(ldRaw) : null;
+                const types = (ld?.['@graph'] || []).map(x => x['@type']);
+                const overflowX = document.documentElement.scrollWidth > window.innerWidth + 1;
+                return { canonical, robots, ogImg, twCard, types, overflowX, scrollHeight: document.documentElement.scrollHeight };
+            }"""
+            )
+            assert seo_info["canonical"].startswith("https://"), f"Canonical inválido: {seo_info}"
+            assert "index" in seo_info["robots"] and "follow" in seo_info["robots"], f"Meta robots inválido: {seo_info}"
+            assert "hero-editorial.webp" in seo_info["ogImg"] and seo_info["twCard"] == "summary_large_image", f"OG/Twitter incompleto: {seo_info}"
+            for req_type in ["EducationalOrganization", "WebSite", "ItemList"]:
+                assert req_type in seo_info["types"], f"Falta Schema JSON-LD {req_type}: {seo_info['types']}"
+            assert not seo_info["overflowX"], f"Overflow horizontal detectado en desktop: {seo_info}"
+            print(f"    -> SEO JSON-LD OK {seo_info['types']} | Landing TuAsesorCM scrollHeight={seo_info['scrollHeight']}px")
+
+            # Verificar contenido fiel a TuAsesorCM (https://tuasesorcm.blogspot.com/) y sus 11 simuladores de 7 min
+            inicio_txt = page1.locator("#inicio").inner_text()
+            for expected_copy in [
+                "Transforma tu futuro",
+                "Diagnóstico estratégico de tu perfil",
+                "Preparación enfocada",
+                "Acompañamiento personalizado hasta el final",
+                "César Augusto Montes Camino",
+                "tuasesorcm@gmail.com",
+            ]:
+                assert expected_copy in inicio_txt, f"Falta texto oficial de TuAsesorCM en portada: {expected_copy}"
+
+            page1.wait_for_selector("#promo-sim-start")
+            promo_cards = page1.locator("#promo-simulator-box .promo-sim-item")
+            assert promo_cards.count() == 11, f"Se esperaban 11 simuladores de TuAsesorCM en portada, hay {promo_cards.count()}"
+            page1.locator("#simulacro-promocional").scroll_into_view_if_needed()
             page1.wait_for_timeout(150)
-            page1.screenshot(path=str(ARTIFACTS_DIR / "11_centro_aprendizaje.png"), full_page=False)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "11_simuladores_7min_tuasesorcm.png"), full_page=False)
             page1.evaluate("() => window.scrollTo(0, 0)")
             page1.screenshot(path=str(ARTIFACTS_DIR / "01_landing_desktop_light.png"), full_page=True)
 
-            # Probar Simulacro Promocional de 7 Minutos en portada (sin login)
+            # Probar uno de los 11 Simuladores Oficiales de TuAsesorCM en modalidad 7 Minutos (6 casos reales)
             page1.click("#promo-sim-start")
             page1.wait_for_selector("#promo-sim-clock")
             assert "07:00" in page1.locator("#promo-sim-clock").inner_text() or "06:5" in page1.locator("#promo-sim-clock").inner_text()
-            for q_i in range(5):
+            for q_i in range(6):
                 page1.locator("#promo-sim-stage input[type='radio']").first.check()
-                if q_i < 4:
+                if q_i < 5:
                     page1.click("#promo-sim-next")
             page1.click("#promo-sim-finish")
             page1.wait_for_selector("#promo-sim-results progress.progress-ring")
             page1.locator("#promo-simulator-box").scroll_into_view_if_needed()
             page1.wait_for_timeout(150)
             page1.screenshot(path=str(ARTIFACTS_DIR / "09_promo_simulacro_7min.png"), full_page=False)
+            # Regresar al catálogo de 11 simuladores y abrir Derecho de Petición
+            page1.locator("#promo-simulator-box button", has_text="Elegir otro simulador").click()
+            page1.wait_for_selector('button[data-promo-sim-id="derecho_de_peticion"]')
+            page1.click('button[data-promo-sim-id="derecho_de_peticion"]')
+            page1.wait_for_selector("#promo-sim-clock")
+            assert "derecho de petición" in page1.locator("#promo-simulator-box").inner_text().lower()
 
             # Cambiar a modo oscuro y capturar Hero
             page1.evaluate("() => window.scrollTo(0, 0)")
@@ -485,6 +518,8 @@ def run_suite():
             page_mob = ctx_mob.new_page()
             attach_guards(page_mob)
             page_mob.goto(f"{base_url}/#inicio", wait_until="networkidle")
+            mob_overflow = page_mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
+            assert not mob_overflow, "Overflow horizontal detectado en móvil 390x844"
             page_mob.screenshot(path=str(ARTIFACTS_DIR / "03_landing_mobile_dark.png"), full_page=False)
             ctx_mob.close()
 

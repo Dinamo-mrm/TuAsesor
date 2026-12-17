@@ -126,8 +126,8 @@ export function initLandingStatic() {
           best = t;
         }
         const row = el('div', null, results, { className: 'opec-preview-row' });
-        const head = el('div', null, row, { className: 'widget-head', style: 'margin-bottom:4px' });
-        el('strong', t.nombre, head, { style: 'font-size:0.9rem' });
+        const head = el('div', null, row, { className: 'widget-head opec-row-head' });
+        el('strong', t.nombre, head, { className: 'opec-row-title' });
         el('span', `${pct} %`, head, { className: 'widget-badge' });
         el('progress', `${pct}%`, row, { max: 100, value: pct, 'aria-label': `Afinidad ${t.nombre}` });
       }
@@ -190,7 +190,7 @@ export function initLandingStatic() {
         href: n.url,
         target: '_blank',
         rel: 'noopener noreferrer',
-        style: 'font-weight:700;color:var(--tx)',
+        className: 'news-title-link',
       });
       el('div', `Fuente: ${n.fuente}`, card, { className: 'hint' });
     }

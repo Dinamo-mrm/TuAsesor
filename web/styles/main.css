@@ -2252,4 +2252,1014 @@ progress.progress-ring[data-tone="err"] {
 .u-mt-0 { margin-top: 0; }
 .u-mt-8 { margin-top: 8px; }
 .u-mt-12 { margin-top: 12px; }
+.u-mt-16 { margin-top: 16px; }
+
+/* ==========================================================================
+   EVOLUCIÓN DE DISEÑO EJECUTIVO, DESATURACIÓN Y RITMO VISUAL (v2.3)
+   ========================================================================== */
+
+/* Navegación rápida en portada (una sola fila en header, oculta al iniciar sesión) */
+.header-jump-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-jump-nav a {
+  position: relative;
+  color: var(--mu);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.header-jump-nav a::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.header-jump-nav a:hover {
+  color: var(--tx);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}
+
+.header-jump-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.site-header.is-authenticated .header-jump-nav {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .header-jump-nav {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   SISTEMA EDITORIAL PREMIUM v3.0 (Inspiración Prosperum / FinAcc / WealthBridge / Strategix / Antix-R)
+   Usa color-scheme: only dark en superficies oscuras dedicadas con re-declaración explícita de tokens
+   ========================================================================== */
+
+.hero-stage {
+  color-scheme: only dark;
+  --tx: #f4f7fc;
+  --mu: #c2d1e8;
+  --acc: #f0b94a;
+  --line: rgba(240, 185, 74, 0.26);
+  --card-elev: rgba(255, 255, 255, 0.06);
+  color: #f4f7fc;
+  accent-color: #f0b94a;
+  background:
+    radial-gradient(circle at 84% 16%, rgba(240, 185, 74, 0.2), transparent 44%),
+    radial-gradient(circle at 8% 88%, rgba(62, 224, 143, 0.11), transparent 42%),
+    linear-gradient(135deg, #061229 0%, #0b1e3f 56%, #07142b 100%);
+  border: 1px solid rgba(240, 185, 74, 0.3);
+  border-radius: var(--radius-lg);
+  padding: clamp(22px, 3vw, 38px) clamp(20px, 3vw, 34px) clamp(48px, 5vw, 62px);
+  box-shadow: 0 24px 54px -24px rgba(6, 17, 38, 0.72);
+}
+
+.hero-stage .hero-grid {
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.9fr);
+  margin-bottom: 0;
+  gap: clamp(20px, 2.8vw, 32px);
+}
+
+@media (max-width: 820px) {
+  .hero-stage .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-stage h1 {
+  color: #ffffff;
+  font-size: clamp(1.95rem, 3.85vw, 2.95rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.headline-accent {
+  font-style: normal;
+  color: #f0b94a;
+}
+
+.headline-accent.is-inline {
+  color: var(--acc);
+}
+
+.hero-stage .lead {
+  color: #c8d6ec;
+}
+
+.hero-stage .lead strong {
+  color: #ffffff;
+}
+
+.hero-stage .badge-pill {
+  color: #f5ca6b;
+  background: rgba(240, 185, 74, 0.12);
+  border-color: rgba(240, 185, 74, 0.34);
+}
+
+.hero-stage .cta-row .btn {
+  padding: 11px 18px;
+  font-size: 0.94rem;
+}
+
+.btn-hero-glass {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f7fc;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+}
+
+.btn-hero-glass:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #f0b94a;
+  color: #ffffff;
+}
+
+.hero-stage .catalog-link {
+  color: #f0b94a;
+}
+
+.hero-stage .catalog-link.is-muted {
+  color: #c2d1e8;
+}
+
+.hero-stage .catalog-link.is-muted:hover {
+  color: #ffffff;
+}
+
+.hero-trust-strip {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b7c8e3;
+}
+
+/* Puente Flotante de 4 KPIs sobre el borde del Hero (Prosperum / Rent H&U / ISK) */
+.kpi-bridge {
+  position: relative;
+  z-index: 3;
+  margin: -34px auto 0;
+  padding: 14px;
+  max-width: calc(100% - 28px);
+  border-top: 0;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, var(--line));
+  box-shadow: 0 20px 42px -18px rgba(6, 17, 38, 0.32);
+  gap: 10px;
+}
+
+.kpi-bridge .metric-item {
+  background: color-mix(in srgb, var(--card-elev) 75%, var(--card));
+  border: 1px solid var(--line);
+  border-top: 2.5px solid var(--gold);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+}
+
+@media (max-width: 600px) {
+  .kpi-bridge {
+    margin-top: -22px;
+    max-width: calc(100% - 14px);
+    padding: 10px;
+  }
+}
+
+/* Botón Ejecutivo Azul Medianoche sobre tarjetas claras (WealthBridge / Strategix) */
+.btn-navy {
+  background: #0a1b38;
+  color: #f8fafc;
+  border: 1px solid #0a1b38;
+}
+
+.btn-navy:hover {
+  background: #132c57;
+  border-color: var(--gold);
+  color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn-navy {
+    background: color-mix(in srgb, var(--gold) 14%, var(--card-elev));
+    color: var(--tx-dark);
+    border-color: color-mix(in srgb, var(--gold) 42%, var(--line-dark));
+  }
+
+  :root:not([data-theme="light"]) .btn-navy:hover {
+    background: color-mix(in srgb, var(--gold) 24%, var(--card-elev));
+    border-color: var(--gold);
+  }
+}
+
+:root[data-theme="dark"] .btn-navy {
+  background: color-mix(in srgb, var(--gold) 14%, var(--card-elev));
+  color: var(--tx-dark);
+  border-color: color-mix(in srgb, var(--gold) 42%, var(--line-dark));
+}
+
+:root[data-theme="dark"] .btn-navy:hover {
+  background: color-mix(in srgb, var(--gold) 24%, var(--card-elev));
+  border-color: var(--gold);
+}
+
+/* Tarjeta Prestigio Invertida (WealthBridge Advisors — color-scheme: only dark) */
+.card-prestige {
+  color-scheme: only dark;
+  --tx: #f4f7fc;
+  --mu: #c2d1e8;
+  --acc: #f0b94a;
+  --line: rgba(240, 185, 74, 0.28);
+  --card-elev: rgba(255, 255, 255, 0.08);
+  color: #f4f7fc;
+  accent-color: #f0b94a;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(240, 185, 74, 0.18), transparent 46%),
+    linear-gradient(155deg, #071630 0%, #0e244b 100%);
+  border: 1px solid rgba(240, 185, 74, 0.42);
+  box-shadow: 0 18px 40px -20px rgba(6, 17, 38, 0.65);
+}
+
+.card-prestige h2,
+.card-prestige h3 {
+  color: #ffffff;
+}
+
+.card-prestige .hint {
+  color: #c5d4eb;
+}
+
+.card-prestige .card-tag,
+.card-prestige .kicker {
+  background: rgba(240, 185, 74, 0.16);
+  color: #f5ca6b;
+  border-color: rgba(240, 185, 74, 0.35);
+}
+
+.card-prestige .card-icon-badge.is-gold {
+  background: rgba(240, 185, 74, 0.2);
+  color: #f5ca6b;
+  border-color: rgba(240, 185, 74, 0.42);
+}
+
+/* Lista editorial dentro del panel oscuro FinAcc */
+.training-narrative-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.editorial-pillar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.editorial-pillar-list li {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(240, 185, 74, 0.2);
+  border-left: 3px solid #f0b94a;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editorial-pillar-list strong {
+  color: #ffffff;
+  font-size: 0.94rem;
+}
+
+.editorial-pillar-list span {
+  color: #c5d4eb;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* Línea de Tiempo Horizontal de 4 Etapas (Prosperum "How We Work") */
+.process-timeline-card {
+  margin-top: 18px;
+  padding: clamp(18px, 2.6vw, 26px);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.process-timeline-head {
+  margin-bottom: 16px;
+}
+
+.process-timeline-head h2 {
+  margin-bottom: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+}
+
+.ruta-horizontal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.ruta-horizontal li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--card-elev) 75%, var(--card));
+  border: 1px solid var(--line);
+}
+
+.ruta-horizontal li::before {
+  position: static;
+  margin-bottom: 4px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #081834;
+  color: #f0b94a;
+  border: 1.5px solid #f0b94a;
+  font-size: 0.88rem;
+}
+
+.ruta-horizontal li b {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.ruta-horizontal li .hint {
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 901px) {
+  .ruta-horizontal li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 22px;
+    right: -13px;
+    z-index: 2;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--acc);
+  }
+}
+
+@media (max-width: 900px) {
+  .ruta-horizontal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ruta-horizontal {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-sep {
+  margin: 0 8px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Ritmo visual alterno: bandas suaves para desaturar bloques consecutivos */
+.surface-band {
+  background: color-mix(in srgb, var(--card-elev) 65%, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(18px, 2.8vw, 28px);
+}
+
+.section-header-row {
+  margin-bottom: 12px;
+}
+
+/* Cabecera con ícono geométrico en tarjetas de Aprendizaje */
+.card-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--acc) 14%, var(--card-elev));
+  color: var(--acc);
+  border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line));
+}
+
+.card-icon-badge.is-gold {
+  background: color-mix(in srgb, var(--gold) 24%, var(--card-elev));
+  color: var(--acc);
+}
+
+.card-icon-badge.is-spotify {
+  background: color-mix(in srgb, var(--ok) 18%, var(--card-elev));
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
+}
+
+/* Franja unificada de Comunidad y Redes Oficiales (elimina tarjeta duplicada de Spotify) */
+.community-ribbon {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.community-ribbon-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.community-ribbon-copy .hint {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+/* Selector interactivo de Rutas por Etapa (#publicos) */
+.audience-shell {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 10px 18px 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.audience-spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: 18px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--gold) 6%, var(--card-elev));
+  border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--line));
+}
+
+.audience-spotlight h3 {
+  margin: 4px 0 8px;
+  font-size: 1.25rem;
+}
+
+.audience-spotlight p {
+  margin: 0;
+}
+
+.audience-spotlight-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+
+.spotlight-stat {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--acc);
+}
+
+@media (max-width: 760px) {
+  .audience-spotlight {
+    grid-template-columns: 1fr;
+  }
+
+  .audience-spotlight-action {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Bento asimétrico 2 columnas: Entrenamiento + Metodología */
+.split-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.split-bento h2 {
+  font-size: clamp(1.32rem, 2.4vw, 1.65rem);
+  margin-bottom: 8px;
+}
+
+.split-bento .kpi-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Franja horizontal compacta de 3 diferenciales */
+.pillars-strip {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pillar-mini {
+  background: color-mix(in srgb, var(--card-elev) 70%, var(--card));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pillar-mini strong {
+  font-size: 0.96rem;
+  color: var(--tx);
+}
+
+.pillar-mini .hint {
+  font-size: 0.85rem;
+}
+
+/* Prueba Social (<figure>) + FAQ exclusivo en 2 columnas */
+.proof-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.testimonials-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.testimonial-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.testimonial-card::before {
+  content: "“";
+  position: absolute;
+  top: 6px;
+  right: 16px;
+  font: 700 4.2rem/1 "Fraunces", Georgia, serif;
+  color: color-mix(in srgb, var(--gold) 28%, transparent);
+  pointer-events: none;
+}
+
+.testimonial-stars {
+  color: var(--gold-strong);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.testimonial-card blockquote {
+  margin: 0 0 12px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.testimonial-card blockquote p {
+  margin: 0;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--mu);
+}
+
+.testimonial-author > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.testimonial-author strong {
+  color: var(--tx);
+}
+
+.author-monogram {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  background: #081834;
+  color: #f0b94a;
+  border: 1px solid rgba(240, 185, 74, 0.45);
+}
+
+@media (max-width: 860px) {
+  .split-bento,
+  .proof-faq-grid,
+  .pillars-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cierre Ejecutivo de Alto Contraste (CTA + Compartir unificado en ambos temas) */
+.executive-closing {
+  color-scheme: only dark;
+  --tx: #f4f7fc;
+  --mu: #c5d4eb;
+  --acc: #f0b94a;
+  color: #f4f7fc;
+  accent-color: #f0b94a;
+  margin-top: 38px;
+  border-radius: var(--radius-lg);
+  padding: clamp(22px, 3.2vw, 34px);
+  background:
+    radial-gradient(circle at 88% 15%, rgba(240, 185, 74, 0.2), transparent 45%),
+    linear-gradient(135deg, #07152e 0%, #0d2247 100%);
+  border: 1px solid rgba(240, 185, 74, 0.36);
+  box-shadow: 0 18px 42px -20px rgba(6, 17, 38, 0.65);
+}
+
+.executive-closing-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.closing-kicker {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f0b94a;
+  margin-bottom: 6px;
+}
+
+.executive-closing h2 {
+  color: #ffffff;
+  margin-bottom: 6px;
+  font-size: clamp(1.4rem, 2.8vw, 1.95rem);
+}
+
+.closing-sub {
+  margin: 0;
+  color: #c5d4eb;
+  max-width: 56ch;
+}
+
+.btn-closing-outline {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f6fb;
+  border: 1px solid rgba(243, 246, 251, 0.28);
+}
+
+.btn-closing-outline:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #f0b94a;
+  color: #ffffff;
+}
+
+.executive-share-row {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(243, 246, 251, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.closing-share-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c5d4eb;
+}
+
+/* Clases CSP-safe para calculadora OPEC y noticias */
+.opec-row-head {
+  margin-bottom: 4px;
+}
+
+.opec-row-title {
+  font-size: 0.9rem;
+}
+
+.news-title-link {
+  font-weight: 700;
+  color: var(--tx);
+  text-decoration: none;
+}
+
+.news-title-link:hover {
+  text-decoration: underline;
+}
+
+/* Footer Institucional Multi-Columna Azul Medianoche (Antix-R / Strategix / FinAcc) */
+.site-footer {
+  color-scheme: only dark;
+  --tx: #f4f7fc;
+  --mu: #b5c6e0;
+  --acc: #f0b94a;
+  color: #f4f7fc;
+  accent-color: #f0b94a;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(240, 185, 74, 0.1), transparent 40%),
+    #050f22;
+  border-top: 2px solid rgba(240, 185, 74, 0.35);
+  padding: 36px 16px 22px;
+}
+
+.footer-columns {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 820px) {
+  .footer-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .footer-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-brand-link {
+  color: #ffffff;
+}
+
+.footer-brand-link .brand-tag {
+  color: #f0b94a;
+}
+
+.footer-desc {
+  margin: 12px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #b5c6e0;
+  max-width: 34ch;
+}
+
+.footer-col h3 {
+  font-family: "Figtree", system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #f0b94a;
+  margin: 0 0 12px;
+}
+
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.footer-col a,
+.footer-link-btn {
+  color: #dce6f7;
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color 0.16s ease;
+}
+
+.footer-col a:hover,
+.footer-link-btn:hover {
+  color: #f0b94a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-link-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: auto;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.footer-bottom {
+  max-width: 1080px;
+  margin: 26px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 0.8rem;
+  color: #9bb0cf;
+}
+
+.footer-bottom strong {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   GALERÍA DE 11 SIMULADORES PROMOCIONALES (7 MINUTOS) Y TARJETA ASESOR TUASESORCM
+   ========================================================================== */
+.promo-selector-head {
+  margin-bottom: 14px;
+}
+
+.promo-sim-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+}
+
+.promo-sim-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--card-elev) 70%, var(--card));
+  border: 1px solid var(--line);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.promo-sim-item:hover {
+  border-color: var(--acc);
+  box-shadow: var(--shadow-card);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .promo-sim-item:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.promo-sim-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.promo-sim-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #081834;
+  color: #f0b94a;
+  border: 1px solid rgba(240, 185, 74, 0.45);
+}
+
+.promo-sim-title {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+
+.promo-sim-meta {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.promo-sim-actions {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.promo-hud-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.promo-sim-active-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--acc);
+}
+
+.promo-progress-bar {
+  margin-bottom: 14px;
+}
+
+.promo-review-title {
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+/* Tarjeta de Firma Oficial del Asesor (César Augusto Montes Camino — TuAsesorCM) */
+.advisor-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(240, 185, 74, 0.34);
+  flex: 1 1 280px;
+}
+
+.advisor-monogram {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 1.05rem/1 "Fraunces", Georgia, serif;
+  background: #f0b94a;
+  color: #061126;
+}
+
+.advisor-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.advisor-card strong {
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.advisor-role {
+  font-size: 0.82rem;
+  color: #d6e3f5;
+}
+
+.advisor-brand {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f0b94a;
+}
 

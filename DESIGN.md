@@ -61,4 +61,17 @@
   - Incluir advertencias explícitas junto a los CTAs externos (en especial el requisito obligatorio de `@gmail.com` para Google Drive).
   - Mantener intactos los **13 `data-view`** y los **39 IDs JS** documentados en [PRD.md](./PRD.md#4-módulos-vistas-data-view-y-contrato-de-ids-protegidos).
 
+## 6. Sistema Editorial Premium, Desaturación y SEO Técnico (v3.0 — Síntesis de 8 Referentes)
+- **Referentes Analizados por `Dev-UI · Jarvis` (`design-ui-designer` + `design-ux-architect` + `engineering-frontend-developer`):** `Prosperum`, `Rent H&U`, `ISK Contabilidade`, `Antix-R`, `WealthBridge Advisors`, `Lawfy`, `Strategix` y `FinAcc`.
+- **Arquitectura de Portada en 7 Bloques de Alto Contraste Editorial:**
+  1. **`.hero-stage` (`Prosperum` / `FinAcc` / `Antix-R`):** Escenario Azul Medianoche (`color-scheme: only dark;` con re-declaración explícita de `--tx`/`--mu`/`color`/`accent-color`), frase destacada en dorado (`.headline-accent`: *"por mérito"*), CTAs en fila única (oro + vidrio `.btn-hero-glass`), franja de garantías y **Puente Flotante de 4 KPIs (`.kpi-bridge`, `margin-top: -34px`)** sobre el borde del Hero.
+  2. **`.surface-band` (Laboratorio Gratuito `#laboratorio`):** Pestañas declarativas HTML-first (`Simulacro 7 min` | `Calculadora OPEC`).
+  3. **Centro de Aprendizaje (`#aprendizaje`) + Comunidad (`#comunidad`):** Tarjeta Prestigio invertida (`.card-prestige` estilo `WealthBridge` para `+10 pts HV`), botones `.btn-navy` (`Strategix`/`WealthBridge`), íconos SVG `aria-hidden="true"`, aviso `@gmail.com` y franja unificada de redes sin duplicación de Spotify.
+  4. **Selector interactivo de Rutas por Etapa (`#publicos` + `.audience-spotlight`)** sobre 3 tarjetas de servicios con tarjeta central `.card-prestige`.
+  5. **Split Editorial (`FinAcc`) + Línea de Tiempo Horizontal 4 Etapas (`Prosperum`):** Panel narrativo oscuro + cuadrícula 2×2 KPIs del Centro de Entrenamiento, seguido por `.ruta-horizontal` con círculos numerados y flechas conectoras (`1 → 2 → 3 → 4`).
+  6. **Prueba Social Editorial (`FinAcc`/`Strategix`) + Acordeón FAQ Exclusivo:** Testimonios `<figure>` con comillas doradas `“`, 5 estrellas y monogramas (`AS`, `TP`) al lado de `<details name="faq-cnsc">`.
+  7. **Cierre Ejecutivo `.executive-closing` + Footer Institucional Multi-Columna (`.site-footer` 4 columnas en `#050f22` estilo `Antix-R`/`Strategix`/`FinAcc`).**
+- **SEO Técnico y Semántico:** `<link rel="canonical">`, `robots`, `<link rel="preload" as="image" fetchpriority="high">`, Open Graph / Twitter Card con URL absoluta WebP, `@graph` Schema.org JSON-LD (`EducationalOrganization`, `WebSite`, `ItemList`, `FAQPage`), `robots.txt`, `sitemap.xml` con `xmlns:image`, y sincronización dinámica de `<title>` y `meta[name="description"]` por vista SPA en `web/src/app.js`.
+
+
 
