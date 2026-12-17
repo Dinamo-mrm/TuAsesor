@@ -9,7 +9,7 @@
 
 > **Plataforma web/PWA y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** (jóvenes recién egresados del colegio, universitarios y profesionales) con **Simulacro Promocional de 7 minutos en portada**, **Centro de Entrenamiento completo** (`64` simulacros TRI/PJS con `3.260` ítems Zero-Trust, `6` cursos interactivos, `9` convocatorias y `125` documentos), **Acompañamiento Integral Psicológico/Motriz + Agente Coach**, **Centro de Mando Ejecutivo** (Contabilidad, Red Neuronal SVG, Google Calendar `.ics` y Bóveda Cifrada AES-GCM-256) y vinculación con **[Podcast Hablemos de Mérito en Spotify](https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK)**.
 
-[Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Análisis Competitivo](./docs/ANALISIS_COMPETENCIA.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
+[PRD (`PRD.md`)](./PRD.md) • [Arquitectura (`ARCHITECTURE.md`)](./ARCHITECTURE.md) • [Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Análisis Competitivo](./docs/ANALISIS_COMPETENCIA.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
 
 ---
 
@@ -47,7 +47,7 @@ TuAsesor/
 │   ├── src/guardrails.js              # Prompt Injection, PII scrubbing, RBAC, Rate-Limit, Scoring detallado
 │   └── data/simulacros-claves/        # 64 archivos de claves y retroalimentación (EXCLUSIVO SERVIDOR)
 ├── web/                               # PWA modular ES Modules (cero build pesado, cero inline JS, cero innerHTML)
-│   ├── index.html · config.js · manifest.webmanifest · sw.js
+│   ├── index.html · config.js · manifest.webmanifest · sw.js · robots.txt · sitemap.xml
 │   ├── assets/                        # hero-editorial.webp, icon.svg, icon-192.png, icon-512.png
 │   ├── data/                          # training-catalog.json · simulacros/ (64, SIN claves) · cursos/ (6)
 │   ├── styles/main.css                # Sistema de diseño claro/oscuro, Bento Grid, Tabs, Acordeones, Simulador
@@ -55,7 +55,7 @@ TuAsesor/
 ├── android/ · android-widget-template/ # Proyecto Android Capacitor + Widget nativo + guía .aab Play Store
 ├── tests/                             # unit_and_stress.mjs · stress_http.py · e2e_verify.py
 ├── docs/ · agencia/                   # Bitácoras y guías de puesta en marcha
-└── README.md · AGENTS.md · PLAN.md · DESIGN.md · SECURITY.md
+└── README.md · PRD.md · ARCHITECTURE.md · AGENTS.md · PLAN.md · DESIGN.md · SECURITY.md
 ```
 
 ## Ejecución Local y Verificación

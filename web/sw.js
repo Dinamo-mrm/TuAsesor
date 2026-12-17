@@ -2,7 +2,7 @@
  * Service Worker de Tú Asesor (PWA + Cache seguro de App Shell).
  * Regla de privacidad: JAMÁS cachear /api/*, tokens Auth ni respuestas de Firestore con datos de usuario.
  */
-const CACHE_NAME = 'tuasesor-shell-v7';
+const CACHE_NAME = 'tuasesor-shell-v10';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

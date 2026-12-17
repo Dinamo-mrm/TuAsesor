@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /material-local/
+Disallow: /data/
+
+Sitemap: https://studio-5397446431-138d8.web.app/sitemap.xml

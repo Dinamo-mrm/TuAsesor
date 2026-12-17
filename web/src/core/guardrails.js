@@ -13,6 +13,38 @@ const INJECTION_RX = [
 
 const LOCAL_FAQ = [
   {
+    rx: /\bdrive\b|carpeta\s*(de\s*)?(material|estudio)|acceso.*gmail|\bgmail\b|ejes\s*tem[aá]ticos/,
+    reply:
+      'Para dominar los ejes temáticos de tu OPEC, solicita acceso a nuestra carpeta de material de estudio en Google Drive. Requisito obligatorio: envía la solicitud únicamente desde una cuenta @gmail.com para aprobar tu ingreso.',
+    action: null,
+    externalUrl: 'https://drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss?usp=sharing',
+    externalLabel: 'Solicitar acceso con Gmail ↗',
+  },
+  {
+    rx: /formulario|10\s*puntos|\+10\s*pts?|formaci[oó]n\s*certific|acci[oó]n\s*de\s*formaci[oó]n|valoraci[oó]n\s*(de\s*)?antecedentes|antecedentes|\bhv\b/,
+    reply:
+      'Antes de que cierren inscripciones o actualices soportes en SIMO, regístrate en nuestra Acción de Formación Certificable. Puede sumar hasta +10 puntos adicionales en Valoración de Antecedentes (15%–20% en convocatorias CNSC) y marcar la diferencia en la lista de elegibles.',
+    action: null,
+    externalUrl: 'https://forms.gle/BqNCcMcSwnZzPkLMA',
+    externalLabel: 'Inscribirme en Google Forms ↗',
+  },
+  {
+    rx: /spotify|spoty|p[oó]dcast|c[aá]psulas?\s*(en\s*)?(audio|auditivas?)|\baudios?\b/,
+    reply:
+      'Si tienes poco tiempo libre, repasa con nuestras cápsulas auditivas "Hablemos de Mérito — Tu Asesor CM" en Spotify. Están pensadas para reforzar preguntas de juicio situacional en trayectos cortos o mientras entrenas.',
+    action: null,
+    externalUrl: 'https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK',
+    externalLabel: 'Escuchar en Spotify ↗',
+  },
+  {
+    rx: /precio|costo|cuesta|valor|tarifa|cat[aá]logo|paquete|whatsapp/,
+    reply:
+      'Puedes consultar todos nuestros servicios individuales (auditoría OPEC/SIMO, simulacros, reclamaciones y mentoría) con tarifas actualizadas en nuestro catálogo oficial de WhatsApp (+57 317 687 1395).',
+    action: null,
+    externalUrl: 'https://wa.me/c/573176871395',
+    externalLabel: 'Abrir catálogo en WhatsApp ↗',
+  },
+  {
     rx: /requisito|perfil|opec|convocatoria/,
     reply:
       'Verifico que tu formación y experiencia cumplan los requisitos mínimos de la OPEC antes de inscribirte. Revisa tu sección Perfil o escríbenos por WhatsApp con el número OPEC.',
@@ -49,11 +81,6 @@ const LOCAL_FAQ = [
     rx: /noticia|cronograma|cnsc/,
     reply: 'Te llevo a las noticias CNSC. Recuerda confirmar fechas oficiales en cnsc.gov.co.',
     action: 'noticias',
-  },
-  {
-    rx: /precio|costo|valor|tarifa/,
-    reply: 'Las tarifas personalizadas se confirman por WhatsApp (+57 317 687 1395).',
-    action: null,
   },
   {
     rx: /eliminar\s*cuenta|borrar\s*datos|privacidad|ley\s*1581/,
@@ -155,7 +182,14 @@ export function answerLocalAssistant(rawMessage) {
   const lower = clean.toLowerCase();
   const match = LOCAL_FAQ.find((f) => f.rx.test(lower));
   if (match) {
-    return { blocked: false, reply: match.reply, action: match.action, tier: 'deterministic' };
+    return {
+      blocked: false,
+      reply: match.reply,
+      action: match.action,
+      tier: 'deterministic',
+      externalUrl: match.externalUrl || null,
+      externalLabel: match.externalLabel || null,
+    };
   }
   return {
     blocked: false,
@@ -167,7 +201,12 @@ export function answerLocalAssistant(rawMessage) {
 }
 
 export function validateAppointmentInput(tipo, inicioStr) {
-  const allowedTipos = new Set(['Asesoría', 'Simulacro de prueba', 'Revisión de hoja de vida SIMO']);
+  const allowedTipos = new Set([
+    'Asesoría',
+    'Simulacro de prueba',
+    'Revisión de hoja de vida SIMO',
+    'Acompañamiento emocional y estrategia',
+  ]);
   if (!allowedTipos.has(tipo)) {
     return { ok: false, error: 'Selecciona un tipo de actividad válido.' };
   }

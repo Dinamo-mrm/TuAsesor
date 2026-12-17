@@ -1,23 +1,31 @@
-# DESIGN.md — Sistema de Diseño Ejecutivo de Tú Asesor (v2.0)
+# DESIGN.md — Sistema de Diseño Ejecutivo de Tú Asesor (v2.2)
 
-**Identidad Visual:** Creativa, seria e institucional — Azul Medianoche `#061126` + Dorado luminoso `#f0b94a`, equilibrio entre rigor de concursos de mérito CNSC e innovación moderna.  
-**Tipografía:** Encabezados `Fraunces` (serif editorial) · Interfaz `Figtree, system-ui, sans-serif`.  
+> [!IMPORTANT]
+> **Fuente única de verdad de Diseño y UI (`DESIGN_SYSTEM` canónico).**  
+> Todos los tokens, componentes y reglas de copy viven aquí para evitar contradicciones con `web/styles/main.css`. No crear un `DESIGN_SYSTEM.md` paralelo con paletas distintas.
+
+**Identidad Visual y Tono de Marca:** Confiable, estratégico, serio e institucional — **Azul Medianoche `#061126` + Dorado luminoso `#f0b94a`**, equilibrio entre rigor de concursos de mérito CNSC e innovación moderna (evitar estética genérica o excesivamente técnica en la primera impresión).  
+**Tipografía:** Encabezados `Fraunces` (serif editorial, pesos `600` y `700`) · Interfaz y cuerpo `Figtree, system-ui, sans-serif` (pesos `400`, `500`, `600` y `700`).  
 **Activos Propios (`web/assets/`):** `hero-editorial.webp` (`1280×720`, 45 KB, `fetchpriority="high"`), `hero-editorial.jpg` (Open Graph), `icon.svg`, `app-icon.webp`, `icon-192.png`, `icon-512.png`.
 
 ---
 
-## 1. Tokens de Color (`color-scheme: light dark` + `light-dark()`)
+## 1. Tokens de Color (`color-scheme: light dark` + `light-dark()` + `#theme-toggle`)
 
-| Token | Modo Claro | Modo Oscuro | Uso |
+| Token | Modo Claro | Modo Oscuro | Uso Verificado en `web/styles/main.css` |
 |---|---|---|---|
-| `--bg` | `#f3f6fb` | `#061126` | Fondo base con gradiente radial sutil |
+| `--bg` | `#f3f6fb` | `#061126` | Fondo base con gradiente radial sutil (`theme-color: #061126`) |
 | `--card` | `#ffffff` | `#0d1d3b` | Tarjetas, widgets Bento y diálogos |
 | `--card-elev` | `#eef3fa` | `#13284f` | Superficies secundarias, badges y encabezados de tabla |
 | `--tx` | `#0a1a33` | `#eef3fb` | Texto principal de alto contraste |
 | `--mu` | `#475870` | `#a9b8d2` | Texto secundario y ayudas |
 | `--line` | `#cbd6e6` | `#243a62` | Bordes y separadores |
-| `--acc` | `#8a5d0a` | `#f0b94a` | Acento y `accent-color` (contraste `>= 3:1` garantizado) |
-| `--gold` | `#f0b94a` | `#f0b94a` | Botones primarios (texto `#061126`) |
+| `--acc` | `#8a5d0a` | `#f0b94a` | Acento, `accent-color`, `.featured-card`, `.catalog-link` (contraste `>= 3:1`) |
+| `--gold` / `--gold-strong` | `#f0b94a` / `#d99d26` | `#f0b94a` / `#d99d26` | Botones primarios `.btn-primary-glow` (texto `#061126`), sombra hover y barra `#scroll-progress` |
+| `--ok` | `#0f6f43` | `#3ee08f` | Estado en línea (`.pulse-dot`), verificación OPEC y tramo final de `#scroll-progress` |
+| `--err` | `#b42318` | `#ff7a70` | Errores de validación y estados críticos |
+| `--focus-ring` | `#2563eb` | `#2563eb` | **Exclusivamente anillo de foco accesible WCAG** (no usar como color primario de botones ni tarjetas) |
+| `.btn-spotify` | `#1db954` | `#1db954` | CTA dedicado de cápsulas auditivas Spotify (texto `#052010`, hover `#17a349`) |
 
 ## 2. Widgets, Animaciones y Accesibilidad (WCAG)
 - **Bento Grid (`.bento-grid`):** 12 columnas en escritorio y 1 columna en móvil (`<= 780px`) para los 5 widgets ejecutivos (Avance del Perfil, Próxima Cita, Simulacros CNSC, Plan de Estudio/Tareas, Mejor Encaje OPEC) + espejo en **Widget nativo Android** (`widget_tuasesor.xml`).
@@ -36,4 +44,21 @@
 - **Progress Ring Semántico (`progress-ring`):** Anillo circular basado en `<progress class="progress-ring">` + `conic-gradient` + `@property --value` + `background-clip: border-area` con fallback `@supports not` vía `mask-image`, `@media (forced-colors: active)` (`forced-color-adjust: none`), `aria-valuetext` y `MutationObserver` para navegadores sin `attr(value type(<number>))`. Usado en resultados de simulacro promocional (7 min), simulacros CNSC y bienestar integral.
 - **Portada Orientada a Conversión y Comunidad:** Hero con métricas de confianza, tarjeta de verificación sobre arte WebP, **Simulacro Promocional de 7 minutos** en portada, rutas segmentadas (Jóvenes/Bachilleres Nivel Asistencial sin experiencia ej. CVC Cód. 4178, Universitarios y Actualización SIMO), módulo **Podcast Spotify (`Hablemos de Mérito`) + Redes**, testimonios y FAQ con acordeón nativo `<details class="ta-accordion">`.
 - **Bienestar Integral y Red Neuronal Interactiva:** Panel de Agente Coach, respiración cuadrada 4-4-4-4 con botón Pausar/Detener (WCAG 2.2.2), checklist de pausas motrices (3 min) y grafo interactivo SVG tipo red neuronal (`.neural-svg`) con inspector lateral y control de pausa.
+
+## 5. Componentes Clave de Portada y Directrices de Copywriting (Conversión)
+- **Barra de progreso (`#scroll-progress` / `.scroll-progress`):** Fija arriba (`height: 3px`), degradado `linear-gradient(90deg, var(--gold-strong), var(--gold), var(--ok))`, impulsada por `animation-timeline: scroll(root block)` con `transform: scaleX()` (fallback JS con `{ passive: true }`).
+- **Badges con pulso (`.badge-pill`, `.pulse-dot`):** Indicador en vivo (`var(--ok)`) con animación `@keyframes ta-pulse-ring` solo dentro de `@media (prefers-reduced-motion: no-preference)`.
+- **Jerarquía de CTAs (`.btn`, `.btn-primary-glow`, `.btn-secondary`, `.btn-compact`, `.catalog-link`):**
+  - El botón principal `.btn-primary-glow` eleva suavemente al *hover* (`translateY(-2px)` + sombra dorada `color-mix(in srgb, var(--gold) 60%, transparent)`).
+  - Máximo 2 CTAs compitiendo en el Hero; el acceso al catálogo de servicios/tarifas va como enlace secundario (`.catalog-link`).
+- **Tarjetas adaptables (`.services-showcase`, `.service-card`, `.featured-card`, `.pillar-card`, `.gmail-requirement`):**
+  - Rejilla fluida `grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))` sin desbordes móviles.
+  - La tarjeta destacada (`.featured-card`) lleva `border: 1.5px solid var(--acc)`.
+  - El bloque `.gmail-requirement` destaca visualmente la condición obligatoria de correo `@gmail.com` en el recurso Drive.
+- **Regla EyeRight para `[data-reveal]`:** Usar `translate: 0 18px -> 0 0` y `scale: 0.99 -> 1` (sin `opacity < 0.8`) para garantizar 100 % de contraste legible en capturas y vistas completas.
+- **Directrices de Copywriting en `#inicio`:**
+  - Priorizar beneficios concretos para el aspirante (*"+10 pts potencial en HV"*, *"Evita inadmisiones en VRM"*, *"Margen de 0,5 a 4,5 puntos en listas de elegibles"*) por encima de jerga técnica de arquitectura (*Zero-Trust*, *Bento*, *CSP*).
+  - Incluir advertencias explícitas junto a los CTAs externos (en especial el requisito obligatorio de `@gmail.com` para Google Drive).
+  - Mantener intactos los **13 `data-view`** y los **39 IDs JS** documentados en [PRD.md](./PRD.md#4-módulos-vistas-data-view-y-contrato-de-ids-protegidos).
+
 

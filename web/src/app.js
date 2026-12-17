@@ -99,6 +99,50 @@ function initProgressiveScrollEffects() {
     updateBar();
   }
 
+  // Fallback elevación de header al hacer scroll cuando scroll-driven animations no están soportadas
+  const header = document.querySelector('.site-header[data-elevate-on-scroll]');
+  if (
+    header &&
+    (!window.CSS?.supports || !CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)'))
+  ) {
+    const syncHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+  }
+
+  // Contadores animados progresivos ([data-counter]) respetando prefers-reduced-motion
+  const counters = document.querySelectorAll('[data-counter]');
+  if (counters.length && !reducedMotion && 'IntersectionObserver' in window) {
+    const animateCounter = (node) => {
+      const target = Number(node.dataset.counter);
+      if (!Number.isFinite(target) || target <= 0) return;
+      const prefix = node.dataset.prefix || '';
+      const suffix = node.dataset.suffix || '';
+      const duration = 650;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(target * eased);
+        node.textContent = `${prefix}${val.toLocaleString('es-CO')}${suffix}`;
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterObserver.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.4 }
+    );
+    counters.forEach((c) => counterObserver.observe(c));
+  }
+
   // Fallback IntersectionObserver para [data-reveal] solo cuando CSS view() no está soportado
   const revealNodes = document.querySelectorAll('[data-reveal]');
   if (

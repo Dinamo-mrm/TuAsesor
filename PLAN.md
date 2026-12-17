@@ -1,6 +1,6 @@
 # PLAN.md — Hoja de Ruta Viva de Tú Asesor (v2.2 Conversión + Bienestar Integral + Centro de Mando Ejecutivo)
 
-**Última actualización:** `2026-12-16`  
+**Última actualización:** `2026-12-17`  
 **Arquitectura Vigente:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Storage Zero-Trust + Cloud Functions v2 + App Check + FCM + Crashlytics) + PWA Modular ES Modules + Capacitor Android (`AppWidgetProvider` para Google Play Store).  
 **Avance Separado:** *Visual / Local / Entrenamiento / Bienestar / Centro de Mando / Android Project / Pruebas: 99 %* | *Activación Cloud Firebase / Play Console: 65 %*
 
@@ -16,9 +16,11 @@
 - [x] Proyecto nativo Android real generado con Capacitor (`android/`), `allowBackup="false"`, `versionName "2.1.0"`, `TuAsesorWidgetProvider.java`, layouts XML e íconos de marca `mdpi`–`xxxhdpi` sincronizados (`npx cap sync android`).
 
 ## Fase 3 — Frontend Creativo, Serio, Modular, Widgets, Entrenamiento, Bienestar y Centro de Mando (Completada y Probada)
-- [x] Estructura modular `web/src/{core,services,widgets,features}`, `web/styles/main.css`, `web/manifest.webmanifest`, `web/sw.js` (`tuasesor-shell-v5`) y eliminación de `web/auth.js`, modo demo y PII quemada.
-- [x] **Landing v2.2 de Alta Conversión + Simulacro Promocional 7 Minutos (`web/index.html`, `web/src/features/promoSimulator.js`):**
-  - Barra nativa `scroll-progress-indicator` y revelaciones `scroll-entry-exit-effects`, Hero con métricas de confianza y enlace oficial al Catálogo WhatsApp (`wa.me/c/573176871395`).
+- [x] Estructura modular `web/src/{core,services,widgets,features}`, `web/styles/main.css`, `web/manifest.webmanifest`, `web/sw.js` (`tuasesor-shell-v10`), `web/robots.txt`, `web/sitemap.xml`, JSON-LD (`EducationalOrganization`/`WebSite`/`FAQPage`), `canonical` + Open Graph/Twitter absolutos y eliminación de `web/auth.js`, modo demo y PII quemada.
+- [x] Gobernanza documental completa (`PRD.md`, `ARCHITECTURE.md`, `DESIGN.md` v2.2 canónico) y auditoría `SkillSpector v2.14.0 --no-llm` (`12/12` skills locales `SAFE`).
+- [x] **Landing v2.2 de Alta Conversión + Centro de Aprendizaje (`#aprendizaje`) + Simulacro Promocional 7 Minutos (`web/index.html`, `web/src/features/promoSimulator.js`):**
+  - Barra nativa `scroll-progress-indicator` y revelaciones `scroll-entry-exit-effects`, Hero con métricas de impacto en Valoración de Antecedentes (`+10 pts` HV, `15%–20%`, `64` simulacros, `360°`) y enlace oficial al Catálogo WhatsApp (`wa.me/c/573176871395`).
+  - **Centro de Aprendizaje (`#aprendizaje`):** Acción de Formación Certificable (`+10 pts HV`, `forms.gle/BqNCcMcSwnZzPkLMA`), Carpeta de Material en Google Drive con requisito obligatorio `@gmail.com`, cápsulas de Spotify y FAQ + chips del **Asistente CNSC** con enlaces clicables seguros.
   - Simulacro promocional de **7 minutos** en portada con caso real Nivel Asistencial sin experiencia (*CVC Secretario Cód. 4178 Grado 11*), SIMO/VRM, Ley 909, competencias comportamentales y **Progress Ring** accesible.
   - Segmentación explícita para **jóvenes recién salidos del colegio, universitarios y actualización de carga SIMO**, vinculación con Podcast **[Hablemos de Mérito en Spotify](https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK)**, `tuasesorcm.blogspot.com`, TikTok, Instagram, Facebook y YouTube + Testimonios y FAQ nativo `<details>`.
 - [x] **Acompañamiento Integral del Aspirante (`web/src/features/wellnessCoach.js`):** Agente Coach de análisis/sugerencias, check-in emocional, respiración cuadrada 4-4-4-4 con botón Pausar/Detener (WCAG 2.2.2) y pausas activas motrices/ergonómicas (3 min) en **Mi Panel**.

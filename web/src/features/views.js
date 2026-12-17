@@ -65,6 +65,84 @@ export function initLandingStatic() {
     }
   }
 
+  // Vista previa interactiva del Simulador de Encaje OPEC directo en Portada (sin login)
+  const opecPreview = $('landing-opec-preview');
+  if (opecPreview && !opecPreview.dataset.bound) {
+    opecPreview.dataset.bound = '1';
+    clear(opecPreview);
+    const grid = el('div', null, opecPreview, { className: 'opec-preview-grid' });
+    const controls = el('div', null, grid);
+    const results = el('div', null, grid);
+
+    const estF = el('div', null, controls, { className: 'field' });
+    el('label', 'Tu nivel educativo actual', estF, { for: 'preview-opec-est' });
+    const estSel = el('select', null, estF, { id: 'preview-opec-est' });
+    [
+      ['1', 'Secundaria / Bachiller (o recién egresado)'],
+      ['2', 'Técnico laboral / Tecnólogo'],
+      ['3', 'Profesional / Universitario graduado'],
+    ].forEach(([v, l]) => el('option', l, estSel, { value: v }));
+    estSel.value = '1';
+
+    const expF = el('div', null, controls, { className: 'field' });
+    const expHead = el('div', null, expF, { className: 'range-head' });
+    el('label', 'Años de experiencia certificable', expHead, { for: 'preview-opec-exp' });
+    const expOut = el('output', '0 años', expHead, { for: 'preview-opec-exp' });
+    const expRange = el('input', null, expF, {
+      id: 'preview-opec-exp',
+      type: 'range',
+      min: 0,
+      max: 10,
+      value: 0,
+    });
+
+    const waBtn = el('a', 'Validar mi OPEC real por WhatsApp →', controls, {
+      href: CFG.contact.whatsappCatalogUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      className: 'btn btn-compact btn-primary-glow',
+    });
+
+    const paintPreview = () => {
+      const est = Number(estSel.value);
+      const exp = Number(expRange.value);
+      expOut.textContent = exp === 1 ? '1 año' : `${exp} años`;
+      clear(results);
+
+      const tracks = [
+        { nombre: 'Nivel Asistencial (ej. CVC Secretario Cód. 4178 · 0 exp.)', reqEst: 1, reqExp: 0 },
+        { nombre: 'Nivel Técnico / Tecnólogo', reqEst: 2, reqExp: 1 },
+        { nombre: 'Nivel Profesional', reqEst: 3, reqExp: 2 },
+      ];
+      let best = tracks[0];
+      let bestPct = 0;
+
+      for (const t of tracks) {
+        const sEst = est >= t.reqEst ? 1 : 0;
+        const sExp = t.reqExp > 0 ? Math.max(0, Math.min(1, exp / t.reqExp)) : 1;
+        const pct = Math.round((sEst * 0.65 + sExp * 0.35) * 100);
+        if (pct > bestPct) {
+          bestPct = pct;
+          best = t;
+        }
+        const row = el('div', null, results, { className: 'opec-preview-row' });
+        const head = el('div', null, row, { className: 'widget-head', style: 'margin-bottom:4px' });
+        el('strong', t.nombre, head, { style: 'font-size:0.9rem' });
+        el('span', `${pct} %`, head, { className: 'widget-badge' });
+        el('progress', `${pct}%`, row, { max: 100, value: pct, 'aria-label': `Afinidad ${t.nombre}` });
+      }
+
+      const estTxt = estSel.options[estSel.selectedIndex]?.textContent || '';
+      waBtn.href = `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(
+        `Hola Tú Asesor, probé el simulador rápido en portada (${estTxt}, ${exp} años de exp.). Mi mayor afinidad salió en ${best.nombre} (${bestPct}%). Quiero evaluar vacantes OPEC.`
+      )}`;
+    };
+
+    estSel.addEventListener('change', paintPreview);
+    expRange.addEventListener('input', paintPreview);
+    paintPreview();
+  }
+
   // Conexiones sociales: enlaces sin rastreo + Web Share API nativa (Android/iOS/Web)
   const shareUrl = CFG.contact.whatsappPortfolioUrl;
   const encUrl = encodeURIComponent(shareUrl);

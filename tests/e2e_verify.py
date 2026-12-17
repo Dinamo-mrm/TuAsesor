@@ -439,7 +439,14 @@ def run_suite():
             assert "64" in preview_txt and "125" in preview_txt, f"KPIs de entrenamiento faltantes en Landing: {preview_txt}"
             assert "0 sim / 0 docs" not in preview_txt, "No debe mostrarse 0 sim / 0 docs en Landing"
             assert page1.locator("#landing-training-preview .conv-pill").count() == 9, "Se esperaban 9 convocatorias en Landing"
-            assert page1.locator('a[href*="open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK"]').count() >= 2, "Falta enlace oficial Podcast Spotify"
+            assert page1.locator('a[href*="open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK"]').count() >= 3, "Falta enlace oficial Podcast Spotify"
+            assert page1.locator('a[href="https://forms.gle/BqNCcMcSwnZzPkLMA"]').count() >= 1, "Falta formulario +10 pts HV"
+            assert page1.locator('a[href*="drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss"]').count() >= 2, "Falta enlace Drive Material de Estudio"
+            aprendizaje_txt = page1.locator("#aprendizaje").inner_text()
+            assert "@gmail.com" in aprendizaje_txt.lower() and "10 puntos en hv" in aprendizaje_txt.lower(), f"Faltan textos clave en #aprendizaje: {aprendizaje_txt}"
+            page1.locator("#aprendizaje").scroll_into_view_if_needed()
+            page1.wait_for_timeout(150)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "11_centro_aprendizaje.png"), full_page=False)
             page1.evaluate("() => window.scrollTo(0, 0)")
             page1.screenshot(path=str(ARTIFACTS_DIR / "01_landing_desktop_light.png"), full_page=True)
 
@@ -620,6 +627,17 @@ def run_suite():
             page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('Día 1/21')")
             page.locator("#chat-log button", has_text="DIAN — Día 2").click()
             page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('Día 2/21')")
+            page.locator("#chat-chips button", has_text="Material Drive (Gmail)").click()
+            page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('@gmail.com')")
+            assert page.locator('#chat-log a[href*="drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss"]').count() >= 1
+            page.locator("#chat-chips button", has_text="+10 pts HV (Formación)").click()
+            page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('+10 puntos')")
+            assert page.locator('#chat-log a[href="https://forms.gle/BqNCcMcSwnZzPkLMA"]').count() >= 1
+            page.locator("#chat-chips button", has_text="Catálogo y Tarifas").click()
+            page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('catálogo oficial')")
+            assert page.locator('#chat-log a[href="https://wa.me/c/573176871395"]').count() >= 1
+            page.wait_for_timeout(120)
+            page.locator("#bot").screenshot(path=str(ARTIFACTS_DIR / "12_asistente_cnsc_chips.png"))
             page.fill("#chat-input", "Necesito ayuda con mi hoja de vida SIMO")
             page.press("#chat-input", "Enter")
             page.wait_for_function("() => document.getElementById('chat-log').innerText.includes('hoja de vida')")

@@ -50,6 +50,13 @@ export const CFG = {
     facebookUrl: 'https://www.facebook.com/tuasesorcm',
     youtubeUrl: 'https://www.youtube.com/@tuasesorcm',
   },
+  // Centro de Aprendizaje y Fortalecimiento de Hoja de Vida (HV)
+  learning: {
+    formCertificableUrl: 'https://forms.gle/BqNCcMcSwnZzPkLMA',
+    driveMaterialUrl: 'https://drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss?usp=sharing',
+    driveRequirementNote: 'Solicita acceso únicamente desde una cuenta @gmail.com',
+    hvMaxBonusPoints: 10,
+  },
 };
 
 if (typeof window !== 'undefined') {

@@ -785,6 +785,10 @@ tbody th {
   max-width: min(370px, calc(100vw - 28px));
 }
 
+.chatbot-shell[open] {
+  z-index: 75;
+}
+
 .chatbot-shell summary {
   list-style: none;
   cursor: pointer;
@@ -823,9 +827,26 @@ tbody th {
 .chat-bubble {
   padding: 9px 12px;
   border-radius: 12px;
-  font-size: 0.93rem;
+  font-size: 0.92rem;
   margin: 0;
   background: var(--card-elev);
+}
+
+.chat-text {
+  margin: 0;
+}
+
+.chat-meta {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--mu);
+}
+
+.chat-msg-bot .chat-cta-link {
+  display: inline-flex;
+  margin-top: 8px;
+  text-decoration: none;
 }
 
 .chat-bubble.is-user {
@@ -837,17 +858,30 @@ tbody th {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin: 4px 0 8px;
 }
 
 .chip-btn {
   min-height: 36px;
   padding: 4px 10px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   border-radius: 999px;
-  background: var(--card-elev);
+  background: color-mix(in srgb, var(--acc) 10%, var(--card-elev));
   color: var(--tx);
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--acc) 32%, var(--line));
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.chip-btn:hover {
+  background: color-mix(in srgb, var(--acc) 20%, var(--card-elev));
+  border-color: var(--acc);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .chat-form {
@@ -1423,8 +1457,59 @@ dialog.app-dialog::backdrop {
    ========================================================================== */
 
 /* Equilibrio Bento Grid y contraste de capas en acordeones */
+html {
+  scroll-padding-top: 7.5rem;
+}
+
 .bento-grid {
   align-items: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes ta-header-elevate {
+      from {
+        box-shadow: none;
+      }
+      to {
+        box-shadow: 0 12px 30px -16px rgba(6, 17, 38, 0.45);
+      }
+    }
+
+    .site-header[data-elevate-on-scroll] {
+      animation: ta-header-elevate auto linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 90px;
+    }
+  }
+
+  .service-card:hover,
+  .pillar-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--acc);
+  }
+}
+
+.site-header[data-elevate-on-scroll].is-scrolled {
+  box-shadow: 0 12px 30px -16px rgba(6, 17, 38, 0.45);
+}
+
+/* Vista previa interactiva de Encaje OPEC en Portada */
+.opec-preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .opec-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.opec-preview-row {
+  margin-bottom: 12px;
 }
 
 .accordion-body .sim-card {
@@ -1715,6 +1800,27 @@ dialog.app-dialog::backdrop {
 .card-tag.is-spotify {
   background: color-mix(in srgb, var(--ok) 18%, var(--card-elev));
   color: var(--ok);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--acc) 12%, var(--card-elev));
+  color: var(--tx);
+  border: 1px solid color-mix(in srgb, var(--acc) 26%, var(--line));
+}
+
+.gmail-requirement {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--acc);
+  background: color-mix(in srgb, var(--gold) 10%, var(--card-elev));
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--tx);
 }
 
 .btn-spotify {
