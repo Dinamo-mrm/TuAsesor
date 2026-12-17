@@ -15,6 +15,7 @@ android/app/build/
 android/.gradle/
 
 # Emuladores, logs y artefactos de prueba
+.firebase/
 *.log
 firebase-debug.log*
 firestore-debug.log*
