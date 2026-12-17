@@ -86,13 +86,15 @@ class TuAsesorApi {
     if (!this.runtime || (this.runtime.mode !== 'firebase' && this.runtime.mode !== 'injected')) {
       throw new Error(this.runtime?.error || 'Servicio de autenticación no disponible.');
     }
+    const rawId = String(email || '').trim();
     if (this.runtime.mode === 'injected') {
-      const cred = await this.runtime.backend.signInWithEmailAndPassword(email, password);
+      const cred = await this.runtime.backend.signInWithEmailAndPassword(rawId, password);
       await this._handleAuthUser(cred.user);
       return this.profile;
     }
+    const normalizedEmail = rawId.includes('@') ? rawId : `${rawId.toLowerCase()}@tuasesor.local`;
     const { auth, authMod } = this.runtime;
-    const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
+    const cred = await authMod.signInWithEmailAndPassword(auth, normalizedEmail, password);
     await this._handleAuthUser(cred.user);
     return this.profile;
   }
@@ -144,18 +146,20 @@ class TuAsesorApi {
     const claimRol = tokenRes?.claims?.rol;
     if (snap.exists()) {
       const data = snap.data();
+      const effectiveRol = claimRol || data.rol || 'usuario';
       return {
         ...DEFAULT_PROFILE(this.user),
         ...data,
         uid: this.user.uid,
         email: this.user.email || '',
-        rol: claimRol || data.rol || 'usuario',
+        rol: effectiveRol,
+        puedePruebas: effectiveRol === 'root' || effectiveRol === 'admin' ? true : Boolean(data.puedePruebas),
       };
     }
     const seed = {
       nombre: this.user.displayName || this.user.email || 'Aspirante',
       ciudad: '',
-      cargo: '',
+      cargo: claimRol === 'root' ? 'Administrador Root' : claimRol === 'admin' ? 'Asesor Principal TuAsesorCM' : '',
       expAnios: 0,
       intereses: '',
       nivelEstudios: 0,
@@ -167,7 +171,19 @@ class TuAsesorApi {
       actualizadoEn: fsMod.serverTimestamp(),
     };
     await fsMod.setDoc(ref, seed);
-    return { ...DEFAULT_PROFILE(this.user), rol: claimRol || 'usuario' };
+    if (claimRol === 'root') {
+      try {
+        await fsMod.updateDoc(ref, { rol: 'root', puedePruebas: true, actualizadoEn: fsMod.serverTimestamp() });
+      } catch {
+        // Mantiene rol desde Custom Claim sin bloquear el acceso
+      }
+    }
+    return {
+      ...DEFAULT_PROFILE(this.user),
+      cargo: seed.cargo,
+      rol: claimRol || 'usuario',
+      puedePruebas: claimRol === 'root' || claimRol === 'admin',
+    };
   }
 
   async updateMyProfile(patch) {
@@ -471,6 +487,17 @@ class TuAsesorApi {
   }
 
   async updateAdminUser(targetUid, patch) {
+    // En Firebase Spark (sin Cloud Functions/Blaze), la habilitación de `puedePruebas`
+    // está autorizada y validada por `firestore.rules` Zero-Trust (solo admin/root).
+    // Cualquier cambio de `rol` exige siempre Cloud Function `/api/admin/usuario` + Custom Claims.
+    if (this.runtime?.mode === 'firebase' && typeof patch?.puedePruebas === 'boolean' && !patch?.rol) {
+      const { db, fsMod } = this.runtime;
+      await fsMod.updateDoc(fsMod.doc(db, 'perfiles', targetUid), {
+        puedePruebas: Boolean(patch.puedePruebas),
+        actualizadoEn: fsMod.serverTimestamp(),
+      });
+      return { ok: true, targetUid, puedePruebas: Boolean(patch.puedePruebas), mode: 'firestore-spark' };
+    }
     return this._postProtected(`${CFG.apiBase}/admin/usuario`, { targetUid, ...patch });
   }
 
@@ -663,8 +690,15 @@ class TuAsesorApi {
       },
       body: JSON.stringify(body),
     });
-    const data = await resp.json().catch(() => ({}));
+    const ct = resp.headers.get('content-type') || '';
+    const isJson = ct.includes('application/json');
+    const data = isJson ? await resp.json().catch(() => ({})) : {};
     if (!resp.ok) {
+      if (resp.status === 404 || resp.status === 502 || resp.status === 503 || (!isJson && resp.status >= 400)) {
+        throw new Error(
+          'Esta acción en la nube requiere activar Cloud Functions (plan Blaze, actualmente aplazado). En local (127.0.0.1:8080) y en los 11 simuladores de 7 min en portada funciona sin Blaze.'
+        );
+      }
       throw new Error(data.error || `Error de servidor (${resp.status}).`);
     }
     return data;

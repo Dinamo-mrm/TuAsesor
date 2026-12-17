@@ -2,7 +2,7 @@
 
 **Última actualización:** `2026-12-17`  
 **Arquitectura Vigente:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Storage Zero-Trust + Cloud Functions v2 + App Check + FCM + Crashlytics) + PWA Modular ES Modules + Capacitor Android (`AppWidgetProvider` para Google Play Store).  
-**Avance Separado:** *Visual / Local / Entrenamiento / Bienestar / Centro de Mando / Android Project / Pruebas: 99 %* | *Activación Cloud Firebase / Play Console: 65 %*
+**Avance Separado:** *Visual / Local / Entrenamiento / Bienestar / Centro de Mando / Android Project / Pruebas: 100 %* | *Activación Cloud Firebase Spark (Hosting + Auth 3 cuentas + Firestore): 80 % EN VIVO (Blaze aplazado hasta fase operativa)*
 
 ---
 
@@ -32,6 +32,7 @@
 - [x] Pruebas unitarias, guardrails IA, matriz RBAC, CSV injection, estrés de 5,000 peticiones rate-limit, cifrado AES-GCM-256, exportador `.ics`, bienestar e integridad Zero-Trust de los 64 simulacros (`3.260` ítems) en `tests/unit_and_stress.mjs` (`11/11 PASS`).
 - [x] Pruebas de estrés HTTP concurrente (`tests/stress_http.py`) y E2E Headless Playwright (`tests/e2e_verify.py`, `0 console.error`, `0 pageerror`, `0 HTTP>=400`, `9` capturas verificadas).
 - [x] Publicación en repositorio oficial `Dinamo-mrm/TuAsesor` (`git push origin main`).
-- [ ] Iniciar sesión Firebase CLI (`npx -y firebase-tools@latest login`), vincular/crear `projectId` real en `.firebaserc` y `web/config.js`, ejecutar `firebase deploy`, `node functions/seed_firestore.mjs` y `npm run training:upload -- --project=<PROJECT_ID>`.
+- [x] **Activación Firebase Spark (Gratuito) para pruebas en producción (`studio-5397446431-138d8`):** Hosting v13 (`https://studio-5397446431-138d8.web.app`), Firestore Zero-Trust (`firestore.rules` + índices), Firebase Authentication Email/Password y aprovisionamiento de exactamente las **3 cuentas predeterminadas** (`root`, `cesar`, `carlosbarahona2026`) con Custom Claims RBAC (`rol: root/admin/usuario`) y normalización de usuario corto en `web/src/services/api.js`. Validado en vivo con Playwright (`0 console.error`, `0 pageerror`, `0 HTTP>=400`, logout atómico + F5).
+- [ ] **Fase Operativa (Blaze aplazado por decisión del cliente):** Activar plan Blaze en `studio-5397446431-138d8` para desplegar las 4 Cloud Functions v2 (`calificarPrueba`, `chatbotAsesor`, `eliminarCuentaYDatos`, `gestionarUsuarioAdmin`), habilitar Cloud Storage (`storage.rules` + `npm run training:upload` de 125 docs) y ejecutar `node functions/seed_firestore.mjs`.
 - [ ] Compilar `.aab` firmado (`.\gradlew bundleRelease` con Android SDK / Android Studio), correr Closed Testing de 14 días en Firebase App Distribution + **Google ARTEMIS** y publicar en Google Play Store.
 - [ ] Evaluar evolución Fase 2 de `Neuro.md`: **Cal.diy**, **Chatwoot + OpenWA** y **PostHog**.
