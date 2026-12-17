@@ -239,7 +239,13 @@ INJECTED_BACKEND_SCRIPT = r"""
     resultados: [
       { id: 'r0', usuarioId: 'uid-user-1', usuarioNombre: 'Aspirante Prueba', puntaje: 2, total: 3, porcentaje: 67, creadoEn: new Date().toISOString() }
     ],
-    citas: []
+    citas: [],
+    bienestar: {},
+    contabilidad: [
+      { id: 'acc-1', tipo: 'ingreso', categoria: 'Auditoría SIMO', concepto: 'Revisión OPEC + SIMO', cliente: 'Aspirante Prueba', monto: 120000, estado: 'pagado', fecha: '2026-12-16' },
+      { id: 'acc-2', tipo: 'ingreso', categoria: 'Plan Simulacros', concepto: 'Acceso 64 Simulacros CNSC', cliente: 'Aspirante Prueba', monto: 90000, estado: 'pendiente', fecha: '2026-12-16' }
+    ],
+    boveda: []
   };
 
   function loadDb() {
@@ -312,6 +318,45 @@ INJECTED_BACKEND_SCRIPT = r"""
     async deleteTask(uid, id) {
       const db = loadDb();
       db.tareas[uid] = (db.tareas[uid] || []).filter(x => x.id !== id);
+      saveDb(db);
+    },
+    async listWellness(uid) { return (loadDb().bienestar || {})[uid] || []; },
+    async saveWellness(uid, payload) {
+      const db = loadDb();
+      db.bienestar = db.bienestar || {};
+      db.bienestar[uid] = db.bienestar[uid] || [];
+      const item = { id: 'w' + Date.now(), ...payload, creadoEn: new Date().toISOString() };
+      db.bienestar[uid].unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async listAccounting() { return loadDb().contabilidad || []; },
+    async createAccounting(payload) {
+      const db = loadDb();
+      db.contabilidad = db.contabilidad || [];
+      const item = { id: 'acc-' + Date.now(), ...payload };
+      db.contabilidad.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async updateAccountingStatus(id, estado) {
+      const db = loadDb();
+      const m = (db.contabilidad || []).find(x => x.id === id);
+      if (m) m.estado = estado;
+      saveDb(db);
+    },
+    async listVault() { return loadDb().boveda || []; },
+    async createVault(payload) {
+      const db = loadDb();
+      db.boveda = db.boveda || [];
+      const item = { id: 'v-' + Date.now(), ...payload };
+      db.boveda.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async deleteVault(id) {
+      const db = loadDb();
+      db.boveda = (db.boveda || []).filter(x => x.id !== id);
       saveDb(db);
     },
     async listQuestions() { return loadDb().preguntas; },
@@ -388,22 +433,44 @@ def run_suite():
             }"""
             )
             assert hero_info["ok"] and hero_info["fp"] == "high", f"Hero LCP check falló: {hero_info}"
-            # Verificar escaparate del Centro de Entrenamiento en Landing
+            # Verificar escaparate del Centro de Entrenamiento en Landing + Podcast Spotify + Cero "0 sim / 0 docs"
             page1.wait_for_selector("#landing-open-training")
             preview_txt = page1.locator("#landing-training-preview").inner_text()
             assert "64" in preview_txt and "125" in preview_txt, f"KPIs de entrenamiento faltantes en Landing: {preview_txt}"
+            assert "0 sim / 0 docs" not in preview_txt, "No debe mostrarse 0 sim / 0 docs en Landing"
             assert page1.locator("#landing-training-preview .conv-pill").count() == 9, "Se esperaban 9 convocatorias en Landing"
+            assert page1.locator('a[href*="open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK"]').count() >= 2, "Falta enlace oficial Podcast Spotify"
+            page1.evaluate("() => window.scrollTo(0, 0)")
             page1.screenshot(path=str(ARTIFACTS_DIR / "01_landing_desktop_light.png"), full_page=True)
 
-            # Cambiar a modo oscuro y capturar
+            # Probar Simulacro Promocional de 7 Minutos en portada (sin login)
+            page1.click("#promo-sim-start")
+            page1.wait_for_selector("#promo-sim-clock")
+            assert "07:00" in page1.locator("#promo-sim-clock").inner_text() or "06:5" in page1.locator("#promo-sim-clock").inner_text()
+            for q_i in range(5):
+                page1.locator("#promo-sim-stage input[type='radio']").first.check()
+                if q_i < 4:
+                    page1.click("#promo-sim-next")
+            page1.click("#promo-sim-finish")
+            page1.wait_for_selector("#promo-sim-results progress.progress-ring")
+            page1.locator("#promo-simulator-box").scroll_into_view_if_needed()
+            page1.wait_for_timeout(150)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "09_promo_simulacro_7min.png"), full_page=False)
+
+            # Cambiar a modo oscuro y capturar Hero
+            page1.evaluate("() => window.scrollTo(0, 0)")
             page1.click("#theme-toggle")
             page1.wait_for_timeout(150)
             page1.screenshot(path=str(ARTIFACTS_DIR / "02_landing_desktop_dark.png"), full_page=False)
 
-            # Navegar a #login sin Firebase configurado -> debe mostrar aviso seguro, NO select demo
+            # Navegar a #login con Firebase real (o sin configurar) -> NUNCA select demo sin contraseña
             page1.goto(f"{base_url}/#login", wait_until="networkidle")
             assert page1.locator("#who").count() == 0, "Selector de modo demo no fue eliminado"
-            assert "Acceso seguro en preparación" in page1.locator("#login-box").inner_text()
+            login_txt = page1.locator("#login-box").inner_text()
+            has_real_login_form = page1.locator("#login-email").count() == 1 and page1.locator("#login-password").count() == 1
+            assert has_real_login_form or "Acceso seguro en preparación" in login_txt, (
+                f"Login seguro inesperado: {login_txt}"
+            )
             ctx_clean.close()
 
             # 2. Vista móvil 390x844
@@ -467,7 +534,6 @@ def run_suite():
             page.wait_for_selector('button[data-sim-launch*="ley909"]')
             page.locator('button[data-sim-launch*="ley909"]').first.click()
             page.wait_for_selector("#sim-start-btn")
-            # Seleccionar Sesión rápida (opción 0 = 10 preguntas) y comenzar
             page.select_option("#sim-mode-select", "0")
             page.click("#sim-start-btn")
             page.wait_for_selector(".sim-option")
@@ -476,7 +542,7 @@ def run_suite():
                 if idx < 9:
                     page.click("#sim-next-btn")
             page.click("#sim-finish-btn")
-            page.wait_for_selector("#sim-results-card")
+            page.wait_for_selector("#sim-results-card progress.progress-ring")
             res_text = page.locator("#d-entrenamiento").inner_text()
             assert "Calificado en servidor" in res_text and "Retroalimentación normativa" in res_text
             assert STATE.training_quiz_calls == 1, "No calificó simulacro del catálogo en servidor"
@@ -498,13 +564,21 @@ def run_suite():
             except urllib.error.HTTPError as e:
                 assert e.code == 403, f"Se esperaba 403 para HTML en /material-local/, obtuvo {e.code}"
 
-            # Abrir Mi Panel (Widgets Bento) y agregar tarea
+            # Abrir Mi Panel (Widgets Bento + Agente Coach + Apoyo Psicológico/Motriz) y agregar tarea
             page.click('a[href="#mio"]')
             page.wait_for_selector(".bento-grid")
+            page.wait_for_selector(".wellness-shell")
             assert page.locator(".widget-card").count() == 5, "Se esperaban 5 widgets Bento en Mi Panel"
             page.fill("#new-task-input", "Revisar OPEC 2026")
             page.click("#new-task-input + button")
             page.wait_for_function("() => document.body.innerText.includes('Revisar OPEC 2026')")
+            # Probar check-in emocional y control de respiración WCAG
+            page.click('.mood-btn[data-mood="motivado"]')
+            page.click("#wellness-breath-toggle")
+            page.wait_for_function("() => document.getElementById('wellness-breath-toggle').textContent.includes('Pausar')")
+            page.click("#wellness-breath-toggle")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(120)
             page.screenshot(path=str(ARTIFACTS_DIR / "04_panel_bento_widgets.png"), full_page=True)
 
             # Abrir Perfil, mover slider con <output> y guardar
@@ -558,7 +632,7 @@ def run_suite():
             page.reload(wait_until="networkidle")
             assert page.locator("#acceso").inner_text() == "Iniciar sesión", "Regresión P0: sesión revivió tras F5"
 
-            # 4. Panel Admin (root)
+            # 4. Centro de Mando Ejecutivo Admin (root): RBAC + Contabilidad + Red Neuronal + Bóveda Cifrada AES-256
             page.goto(f"{base_url}/#login", wait_until="networkidle")
             page.fill("#login-email", "root@tuasesor.test")
             page.fill("#login-password", "Segura2026!")
@@ -569,6 +643,41 @@ def run_suite():
             page.locator("#admin-box input[type='checkbox']").first.click()
             page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('actualizado')")
             assert STATE.admin_calls == 1, "No invocó /api/admin/usuario"
+
+            # Tab Contabilidad: agregar ingreso
+            page.click("#admin-cmd-tab-contabilidad")
+            page.fill("#acc-concepto", "Mentoría CVC Nivel Asistencial")
+            page.fill("#acc-cliente", "Joven Aspirante")
+            page.fill("#acc-monto", "150000")
+            page.click("#acc-submit-btn")
+            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Mentoría CVC Nivel Asistencial')")
+
+            # Tab Red Neuronal: verificar grafo SVG interactivo y capturar
+            page.click("#admin-cmd-tab-grafo")
+            page.wait_for_selector("svg.neural-svg .neural-node")
+            page.locator("svg.neural-svg .neural-node.is-user").first.click()
+            page.wait_for_timeout(120)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.screenshot(path=str(ARTIFACTS_DIR / "08_admin_red_neuronal.png"), full_page=False)
+
+            # Tab Bóveda Cifrada Zero-Knowledge: desbloquear, cifrar y revelar
+            page.click("#admin-cmd-tab-boveda")
+            page.fill("#vault-master-key", "LlaveMaestraTest2026!")
+            page.click("#vault-unlock-btn")
+            page.wait_for_selector("#admin-cmd-tab-boveda")
+            page.click("#admin-cmd-tab-boveda")
+            page.fill("#vault-sitio", "Spotify Podcasters")
+            page.fill("#vault-url", "https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK")
+            page.fill("#vault-user", "podcast@tuasesor.test")
+            page.fill("#vault-secret", "SecretoCifradoTest#99")
+            page.click("#vault-save-btn")
+            page.wait_for_selector("#admin-cmd-tab-boveda")
+            page.click("#admin-cmd-tab-boveda")
+            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Spotify Podcasters')")
+            assert "SecretoCifradoTest#99" not in page.locator("#admin-box").inner_text(), "Fuga Zero-Knowledge: secreto visible antes de revelar"
+            page.locator("#admin-box button", has_text="Revelar").first.click()
+            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('SecretoCifradoTest#99')")
+
             page.click("#acceso")
             page.wait_for_function("() => document.getElementById('acceso').textContent === 'Iniciar sesión'")
 
@@ -602,7 +711,7 @@ def run_suite():
         for e in bad_responses:
             print("  [HTTP_ERR]", e)
         sys.exit(1)
-    print("PLAYWRIGHT E2E SUITE PASSED (0 CONSOLE ERRORS, 0 MOJIBAKE, 7 SCREENSHOTS SAVED)")
+    print("PLAYWRIGHT E2E SUITE PASSED (0 CONSOLE ERRORS, 0 MOJIBAKE, 9 SCREENSHOTS SAVED)")
 
 
 if __name__ == "__main__":

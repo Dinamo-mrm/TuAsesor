@@ -62,6 +62,8 @@ const auth = admin.auth();
 const FieldValue = admin.firestore.FieldValue;
 
 const DEFAULT_ORIGINS = [
+  'https://studio-5397446431-138d8.web.app',
+  'https://studio-5397446431-138d8.firebaseapp.com',
   'http://localhost:5000',
   'http://localhost:8080',
   'http://127.0.0.1:8080',
@@ -342,6 +344,9 @@ export const eliminarCuentaYDatos = onRequest(
       const tareasSnap = await db.collection('perfiles').doc(uid).collection('tareas').get();
       tareasSnap.forEach((doc) => batch.delete(doc.ref));
 
+      const bienestarSnap = await db.collection('perfiles').doc(uid).collection('bienestar').get();
+      bienestarSnap.forEach((doc) => batch.delete(doc.ref));
+
       const citasSnap = await db.collection('citas').where('usuarioId', '==', uid).get();
       citasSnap.forEach((doc) => batch.delete(doc.ref));
 
@@ -355,7 +360,10 @@ export const eliminarCuentaYDatos = onRequest(
       await batch.commit();
       await auth.revokeRefreshTokens(uid);
       await auth.deleteUser(uid);
-      await writeAudit('cuenta_eliminada_por_usuario', 'anonimizado', { tareasEliminadas: tareasSnap.size });
+      await writeAudit('cuenta_eliminada_por_usuario', 'anonimizado', {
+        tareasEliminadas: tareasSnap.size,
+        bienestarEliminados: bienestarSnap.size,
+      });
 
       return res.status(200).json({
         eliminado: true,

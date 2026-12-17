@@ -46,7 +46,11 @@ export async function initLandingTrainingPreview() {
 
     const chips = el('div', null, box, { className: 'conv-pill-strip', 'aria-label': 'Convocatorias cubiertas' });
     for (const conv of catalog.convocatorias || []) {
-      const a = el('a', `${conv.sigla} · ${conv.simulacrosCount} sim / ${conv.documentosCount} docs`, chips, {
+      const parts = [];
+      if (conv.simulacrosCount > 0) parts.push(`${conv.simulacrosCount} sim`);
+      if (conv.documentosCount > 0) parts.push(`${conv.documentosCount} docs`);
+      const summary = parts.length ? parts.join(' · ') : 'En actualización';
+      const a = el('a', `${conv.sigla} · ${summary}`, chips, {
         href: '#entrenamiento',
         className: 'conv-pill',
       });
@@ -141,7 +145,7 @@ export async function renderEntrenamientoView() {
       id: 'training-search',
       type: 'search',
       value: state.query,
-      placeholder: 'Ej. Ley 909, DIAN, SENA, Bloom, MIPG, CPACA...',
+      placeholder: 'Ej. Ley 909, DIAN, SENA, Bloom...',
     });
 
     const lvField = el('div', null, filters, { className: 'field', style: 'margin:0' });

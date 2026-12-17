@@ -36,5 +36,11 @@
    - **Protección de Documentos (`storage.rules` y `/material-local/`):** Los 125 documentos (PDFs, infografías, ZIPs) se protegen en Firebase Cloud Storage solo para usuarios autenticados; `storage.rules` separa `create, update` (con `request.resource != null`, tamaño `> 0 && <= 50 MiB` y regex MIME anclada `^...$`) de `delete` exclusivo `root`/`admin`. En desarrollo local (`scripts/dev_server.mjs`), `/material-local/` valida prefijo canónico y rechaza con `HTTP 403` cualquier intento de leer archivos `.html` originales con claves.
    - **Higiene Git:** La carpeta binaria `Material Concursos/` (347 MB) permanece excluida en `.gitignore`.
 
+8. **Bóveda Cifrada Zero-Knowledge, Contabilidad y Bienestar (v2.2):**
+   - **Bóveda de Sitios Vinculados (`web/src/core/cryptoVault.js` + `boveda_admin`):** Las contraseñas de portales externos (SIMO, Spotify, Blogger, Redes) se cifran 100 % en cliente con **Web Crypto API (`PBKDF2-SHA256` 150.000 iteraciones + `AES-GCM-256` con `salt` e `iv` aleatorios)**. La llave maestra vive únicamente en memoria de sesión (jamás en `localStorage` ni Firestore). `firestore.rules` exige `isAdminOrRoot()`, lista blanca `hasOnly` que prohíbe cualquier campo de contraseña en texto plano, validación base64 y no-reutilización de IV al actualizar.
+   - **Área Contable (`contabilidad`):** Acceso exclusivo `root`/`admin` con validación estricta de montos, tipos y fechas ISO, más exportación CSV protegida contra *Formula Injection*.
+   - **Bienestar Integral (`perfiles/{uid}/bienestar`):** Registro *append-only* propiedad del aspirante (lectura habilitada al asesor `admin`/`root` para seguimiento psicológico/motriz) incluido en el borrado atómico `eliminarCuentaYDatos` (Ley 1581 / Google Play).
+   - **Service Worker (`web/sw.js`):** Actualizado a `tuasesor-shell-v5`, excluyendo `/api/` y `/material-local/`.
+
 ## 2. Reporte de Vulnerabilidades
 Notificar inmediatamente a `D1N4` / equipo CISO de DinamoDev (`QA-Supervisor` + `AI-Safety-Guardian`), sin publicar detalles ni secretos en repositorios públicos.

@@ -474,6 +474,159 @@ class TuAsesorApi {
     return this._postProtected(`${CFG.apiBase}/admin/usuario`, { targetUid, ...patch });
   }
 
+  async listWellness() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listWellness?.(this.user.uid)) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(
+        fsMod.collection(db, 'perfiles', this.user.uid, 'bienestar'),
+        fsMod.orderBy('creadoEn', 'desc'),
+        fsMod.limit(20)
+      );
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async saveWellnessCheckin({ estadoEmocional, energia = 4, pausaMotriz = false, nota = '' }) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const allowed = new Set(['sereno', 'motivado', 'ansioso', 'cansado', 'bloqueado']);
+    const payload = {
+      estadoEmocional: allowed.has(estadoEmocional) ? estadoEmocional : 'sereno',
+      energia: Math.max(1, Math.min(5, Number.parseInt(energia, 10) || 4)),
+      pausaMotriz: Boolean(pausaMotriz),
+      nota: String(nota || '').trim().slice(0, 400),
+    };
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.saveWellness?.(this.user.uid, payload)) || payload;
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'perfiles', this.user.uid, 'bienestar'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload };
+  }
+
+  async listAccounting() {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listAccounting?.()) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(fsMod.collection(db, 'contabilidad'), fsMod.orderBy('creadoEn', 'desc'), fsMod.limit(100));
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async createAccountingEntry(entry) {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Acceso restringido a administradores.');
+    }
+    const payload = {
+      tipo: entry.tipo === 'egreso' ? 'egreso' : 'ingreso',
+      concepto: String(entry.concepto || '').trim().slice(0, 180),
+      cliente: String(entry.cliente || '').trim().slice(0, 120),
+      categoria: String(entry.categoria || 'General').trim().slice(0, 60),
+      monto: Math.max(0, Math.min(1000000000, Number(entry.monto) || 0)),
+      estado: entry.estado === 'pendiente' ? 'pendiente' : 'pagado',
+      fecha: String(entry.fecha || new Date().toISOString().slice(0, 10)).slice(0, 32),
+    };
+    if (!payload.concepto) throw new Error('Ingresa el concepto del movimiento.');
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.createAccounting?.(payload);
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'contabilidad'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload };
+  }
+
+  async updateAccountingStatus(id, estado) {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Acceso restringido a administradores.');
+    }
+    const safeEstado = estado === 'pendiente' ? 'pendiente' : 'pagado';
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.updateAccountingStatus?.(id, safeEstado);
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.updateDoc(fsMod.doc(db, 'contabilidad', id), {
+      estado: safeEstado,
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+  }
+
+  async listVaultEntries() {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listVault?.()) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(fsMod.collection(db, 'boveda_admin'), fsMod.orderBy('creadoEn', 'desc'), fsMod.limit(100));
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async createVaultEntry(entry) {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Acceso restringido a administradores.');
+    }
+    const cats = new Set(['concursos', 'redes', 'podcast', 'infraestructura', 'otro']);
+    const payload = {
+      sitio: String(entry.sitio || '').trim().slice(0, 100),
+      url: String(entry.url || '').trim().slice(0, 300),
+      usuario: String(entry.usuario || '').trim().slice(0, 140),
+      categoria: cats.has(entry.categoria) ? entry.categoria : 'otro',
+      cifrado: String(entry.cifrado || '').slice(0, 2048),
+      iv: String(entry.iv || '').slice(0, 64),
+      salt: String(entry.salt || '').slice(0, 64),
+      algoritmo: 'AES-GCM-256-PBKDF2',
+      rotacionDias: Math.max(1, Math.min(365, Number.parseInt(entry.rotacionDias, 10) || 90)),
+      notas: String(entry.notas || '').trim().slice(0, 300),
+    };
+    if (!payload.sitio || !payload.cifrado) {
+      throw new Error('Datos cifrados de bóveda incompletos.');
+    }
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.createVault?.(payload);
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'boveda_admin'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload };
+  }
+
+  async deleteVaultEntry(id) {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Acceso restringido a administradores.');
+    }
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.deleteVault?.(id);
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.deleteDoc(fsMod.doc(db, 'boveda_admin', id));
+  }
+
   async askChatbot(mensaje) {
     // Capa 1 instantánea si no hay sesión o para respuestas deterministas inmediatas
     const local = answerLocalAssistant(mensaje);

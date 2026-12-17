@@ -15,7 +15,9 @@ import {
 import { validateAppointmentInput } from '../core/guardrails.js';
 import { api } from '../services/api.js';
 import { computeProfileCompleteness, renderDashboardWidgets } from '../widgets/dashboardWidgets.js';
+import { renderExecutiveAdminCenter } from './adminCenter.js';
 import { getAnalyticsConsent, setAnalyticsConsent } from './consent.js';
+import { renderWellnessCoachSection } from './wellnessCoach.js';
 
 const SERVICIOS = [
   [
@@ -146,18 +148,19 @@ export function renderLoginView({ onLoginSuccess }) {
   const form = el('form', null, box, { id: 'login-form', noValidate: false });
 
   const emailField = el('div', null, form, { className: 'field' });
-  el('label', 'Correo electrónico', emailField, { for: 'login-email' });
+  el('label', 'Correo electrónico o usuario', emailField, { for: 'login-email' });
   const emailInput = el('input', null, emailField, {
     id: 'login-email',
     name: 'email',
-    type: 'email',
+    type: 'text',
+    inputmode: 'email',
     required: true,
     autocomplete: 'username',
     autocorrect: 'off',
     autocapitalize: 'none',
     spellcheck: false,
     enterkeyhint: 'next',
-    placeholder: 'tu.correo@ejemplo.com',
+    placeholder: 'usuario o correo@ejemplo.com',
   });
 
   const passField = el('div', null, form, { className: 'field' });
@@ -249,12 +252,13 @@ export async function renderMiPanelView() {
   const box = $('d-mio');
   if (!box || !api.profile) return;
   clear(box);
-  el('p', 'Cargando tus widgets...', box, { className: 'hint' });
+  el('p', 'Cargando tus widgets y acompañamiento integral...', box, { className: 'hint' });
 
-  const [tasks, results, appointments] = await Promise.all([
+  const [tasks, results, appointments, wellnessHistory] = await Promise.all([
     api.listTasks(),
     api.listResults(),
     api.listAppointments(),
+    api.listWellness(),
   ]);
 
   const redraw = async () => renderMiPanelView();
@@ -277,6 +281,21 @@ export async function renderMiPanelView() {
       await redraw();
     },
     onSyncWidget: (summary) => api.syncAndroidWidget(summary),
+  });
+
+  renderWellnessCoachSection(box, {
+    profile: api.profile,
+    results,
+    tasks,
+    appointments,
+    wellnessHistory,
+    onSaveCheckin: async (entry) => {
+      await api.saveWellnessCheckin(entry);
+    },
+    onQuickTask: async (titulo) => {
+      await api.createTask(titulo, 'media');
+      await redraw();
+    },
   });
 }
 
@@ -762,73 +781,5 @@ export async function renderAdminView() {
     return;
   }
 
-  const [users, results, appointments] = await Promise.all([
-    api.listAdminUsers(),
-    api.listResults(),
-    api.listAppointments(),
-  ]);
-
-  const kpi = el('div', null, box, { className: 'card' });
-  el('b', `Usuarios: ${users.length} · Pruebas: ${results.length} · Citas: ${appointments.length}`, kpi);
-  el(
-    'p',
-    'Para crear cuentas nuevas con contraseña temporal usa Firebase Console → Authentication → Add user (registro público bloqueado).',
-    kpi,
-    { className: 'hint' }
-  );
-
-  const msg = el('p', '', box, { className: 'status-msg', role: 'status', 'aria-live': 'polite' });
-
-  for (const u of users) {
-    const card = el('article', null, box, { className: 'card' });
-    const head = el('div', null, card, { className: 'widget-head' });
-    el('b', u.nombre || u.email || u.uid, head);
-    el('span', (u.rol || 'usuario').toUpperCase(), head, { className: 'widget-badge' });
-
-    const uRes = results.filter((r) => r.usuarioId === u.uid);
-    el(
-      'p',
-      uRes.length ? `Última prueba: ${uRes[0].puntaje}/${uRes[0].total}` : 'Sin pruebas registradas',
-      card,
-      { className: 'hint' }
-    );
-
-    const canEditTarget = api.profile.rol === 'root' || (api.profile.rol === 'admin' && u.rol === 'usuario');
-    if (canEditTarget) {
-      const permLabel = el('label', null, card, { className: 'field-inline' });
-      const permCb = el('input', null, permLabel, { type: 'checkbox', checked: Boolean(u.puedePruebas) });
-      el('span', 'Puede presentar pruebas', permLabel);
-      permCb.addEventListener('change', async () => {
-        permCb.disabled = true;
-        try {
-          await api.updateAdminUser(u.uid, { puedePruebas: permCb.checked });
-          setStatus(msg, `Permiso de pruebas actualizado para ${u.nombre || u.uid}.`, 'ok');
-        } catch (err) {
-          permCb.checked = !permCb.checked;
-          setStatus(msg, err.message || 'No se pudo actualizar permiso.', 'error');
-        } finally {
-          permCb.disabled = false;
-        }
-      });
-
-      if (api.profile.rol === 'root' && u.uid !== api.profile.uid) {
-        const roleLabel = el('label', null, card, { className: 'field-inline' });
-        const roleCb = el('input', null, roleLabel, { type: 'checkbox', checked: u.rol === 'admin' });
-        el('span', 'Rol administrador', roleLabel);
-        roleCb.addEventListener('change', async () => {
-          roleCb.disabled = true;
-          try {
-            await api.updateAdminUser(u.uid, { rol: roleCb.checked ? 'admin' : 'usuario' });
-            setStatus(msg, `Rol sincronizado en servidor para ${u.nombre || u.uid}.`, 'ok');
-            await renderAdminView();
-          } catch (err) {
-            roleCb.checked = !roleCb.checked;
-            setStatus(msg, err.message || 'No se pudo cambiar el rol.', 'error');
-          } finally {
-            roleCb.disabled = false;
-          }
-        });
-      }
-    }
-  }
+  await renderExecutiveAdminCenter(box);
 }

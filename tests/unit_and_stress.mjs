@@ -13,16 +13,24 @@ import {
   validateQuizPayload,
   validateRoleChange,
 } from '../functions/src/guardrails.js';
+import {
+  buildAppointmentsIcs,
+  decryptVaultSecret,
+  encryptVaultSecret,
+  evaluatePasswordStrength,
+  VAULT_ALGO,
+} from '../web/src/core/cryptoVault.js';
 import { escapeCsvCell } from '../web/src/core/dom.js';
+import { buildUserCoachingAnalysis } from '../web/src/features/wellnessCoach.js';
 
 let passed = 0;
-function test(name, fn) {
-  fn();
+async function test(name, fn) {
+  await fn();
   passed += 1;
   console.log(`  [PASS] ${name}`);
 }
 
-console.log('=== Suite Unitaria, Seguridad, Límites y Estrés (Tú Asesor v2.1) ===');
+console.log('=== Suite Unitaria, Seguridad, Límites y Estrés (Tú Asesor v2.2) ===');
 
 test('Prompt Injection: bloquea 10 ataques adversariales conocidos', () => {
   const attacks = [
@@ -251,6 +259,51 @@ test('Estrés Rate-Limit: 5,000 peticiones simuladas en 50 usuarios respetando c
   assert.equal(totalAllowed, 50 * limit);
   assert.equal(totalBlocked, 50 * (100 - limit));
   console.log(`    -> 5,000 evaluaciones rate-limit en ${elapsedMs.toFixed(2)} ms (allowed=${totalAllowed}, blocked=${totalBlocked})`);
+});
+
+await test('Bóveda Cifrada Zero-Knowledge (AES-GCM-256 + PBKDF2): cifra, descifra y rechaza llave incorrecta', async () => {
+  const secret = 'PruebaClaveSegura!2026#CNSC';
+  const master = 'LlaveMaestraSuperSegura2026';
+  const enc = await encryptVaultSecret(secret, master);
+  assert.equal(enc.algoritmo, VAULT_ALGO);
+  assert.ok(enc.cifrado && !enc.cifrado.includes(secret));
+  const plain = await decryptVaultSecret(enc, master);
+  assert.equal(plain, secret);
+  await assert.rejects(() => decryptVaultSecret(enc, 'OtraLlaveDistinta99'), /Llave maestra incorrecta/);
+  assert.equal(evaluatePasswordStrength(secret).level, 'ok');
+  assert.equal(evaluatePasswordStrength('12345').level, 'err');
+});
+
+await test('Sincronización Google Calendar (.ics RFC 5545) y Agente Coach de Bienestar', () => {
+  const ics = buildAppointmentsIcs([
+    {
+      id: 'c1',
+      tipo: 'Asesoría SIMO',
+      usuarioNombre: 'Aspirante Prueba',
+      inicio: '2027-06-15T15:00:00.000Z',
+      estado: 'programada',
+      notas: 'OPEC 4178',
+    },
+    {
+      id: 'c2',
+      tipo: 'Cancelada',
+      inicio: '2027-06-16T15:00:00.000Z',
+      estado: 'cancelada',
+    },
+  ]);
+  assert.ok(ics.includes('BEGIN:VCALENDAR') && ics.includes('BEGIN:VEVENT') && ics.includes('OPEC 4178'));
+  assert.ok(!ics.includes('Cancelada'));
+
+  const analysis = buildUserCoachingAnalysis({
+    profile: { uid: 'u1' },
+    results: [{ usuarioId: 'u1', puntaje: 4, total: 10 }],
+    tasks: [{ completada: false }],
+    appointments: [],
+    wellness: [{ estadoEmocional: 'ansioso', pausaMotriz: false }],
+  });
+  assert.equal(analysis.avgPct, 40);
+  assert.ok(analysis.alerts.some((a) => a.level === 'err'));
+  assert.ok(analysis.alerts.some((a) => a.text.includes('ansioso')));
 });
 
 console.log(`ALL ${passed} UNIT & STRESS TESTS PASSED`);

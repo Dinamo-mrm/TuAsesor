@@ -1,13 +1,16 @@
 /**
- * Orquestador principal SPA de Tú Asesor (v2.0).
+ * Orquestador principal SPA de Tú Asesor (v2.2).
  * - Enrutamiento seguro preservando destino pre-login.
  * - Fix P0: botón Cerrar sesión ejecuta await api.logout() de forma atómica.
  * - Tema claro / oscuro / sistema con persistencia sin PII.
+ * - Simulacro promocional de 7 minutos en portada + fallback de scroll progress y reveals
+ *   cumpliendo modern-web-guidance (scroll-progress-indicator, scroll-entry-exit-effects, motion).
  * - Registro seguro de Service Worker PWA.
  */
 import { $, clear, el, runViewTransition } from './core/dom.js';
 import { initChatbot } from './features/chatbot.js';
 import { initConsentBar } from './features/consent.js';
+import { destroyPromoSimulator, initPromoSimulator } from './features/promoSimulator.js';
 import {
   destroyTrainingSubmodules,
   initLandingTrainingPreview,
@@ -24,6 +27,7 @@ import {
   renderPerfilView,
   renderPruebasView,
 } from './features/views.js';
+import { destroyWellnessTimers } from './features/wellnessCoach.js';
 import { api } from './services/api.js';
 
 const PROTECTED_VIEWS = {
@@ -35,7 +39,7 @@ const PROTECTED_VIEWS = {
   agenda: 'Agenda',
   informes: 'Informes',
   noticias: 'Noticias',
-  panel: 'Usuarios',
+  panel: 'Centro de mando',
 };
 
 const PUBLIC_VIEWS = new Set(['inicio', 'login', 'privacidad', 'eliminar-cuenta']);
@@ -74,6 +78,51 @@ function initThemeToggle() {
     }
     apply(next);
   });
+}
+
+/**
+ * Fallback ligero para scroll-progress-indicator y scroll-entry-exit-effects
+ * cuando el navegador aún no soporta CSS Scroll-Driven Animations.
+ * En navegadores modernos el efecto corre 100 % en CSS compositor sin listeners JS.
+ */
+function initProgressiveScrollEffects() {
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const bar = $('scroll-progress');
+
+  if (bar && !reducedMotion && (!window.CSS?.supports || !CSS.supports('animation-timeline', 'scroll()'))) {
+    const updateBar = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    window.addEventListener('scroll', updateBar, { passive: true });
+    updateBar();
+  }
+
+  // Fallback IntersectionObserver para [data-reveal] solo cuando CSS view() no está soportado
+  const revealNodes = document.querySelectorAll('[data-reveal]');
+  if (
+    revealNodes.length &&
+    !reducedMotion &&
+    (!window.CSS?.supports || !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) &&
+    'IntersectionObserver' in window
+  ) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08 }
+    );
+    revealNodes.forEach((node) => {
+      node.classList.add('reveal-fallback-ready');
+      io.observe(node);
+    });
+  }
 }
 
 function navigateTo(view) {
@@ -133,6 +182,12 @@ async function renderRoute() {
   if (view !== 'entrenamiento') {
     destroyTrainingSubmodules();
   }
+  if (view !== 'inicio') {
+    destroyPromoSimulator();
+  }
+  if (view !== 'mio') {
+    destroyWellnessTimers();
+  }
 
   runViewTransition(() => {
     document.querySelectorAll('section[data-view]').forEach((sec) => {
@@ -173,9 +228,11 @@ function registerServiceWorker() {
 async function bootstrap() {
   initThemeToggle();
   initLandingStatic();
+  initPromoSimulator();
   initLandingTrainingPreview();
   initConsentBar();
   initChatbot({ onNavigate: navigateTo });
+  initProgressiveScrollEffects();
 
   // FIX P0: Un único manejador atómico para Iniciar / Cerrar sesión (sin race condition con onclick)
   const accesoBtn = $('acceso');

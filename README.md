@@ -1,15 +1,15 @@
-# Tú Asesor — Plataforma de Apoyo para Concursos de Mérito (v2.1)
+# Tú Asesor — Plataforma de Apoyo para Concursos de Mérito (v2.2)
 
 [![Agencia](https://img.shields.io/badge/Desarrolla-DinamoDev-blue)](../../DinamoDev/README.md)
 [![Backend](https://img.shields.io/badge/Backend-Firebase_Zero--Trust-FFCA28?logo=firebase&logoColor=black)](./firebase.json)
 [![Play Store](https://img.shields.io/badge/Android-Capacitor_%2B_Widgets-3DDC84?logo=android&logoColor=black)](./android-widget-template/INTEGRACION_PLAY_STORE.md)
 [![Entrenamiento](https://img.shields.io/badge/Entrenamiento-64_Simulacros_%7C_3.260_%C3%8Dtems-10B981)](./web/data/training-catalog.json)
 [![Calidad](https://img.shields.io/badge/Playwright_E2E_%2B_Estrés-Verificado-brightgreen)](./tests/e2e_verify.py)
-[![Seguridad](https://img.shields.io/badge/CISO-Zero--Trust_%7C_Ley_1581-critical)](./SECURITY.md)
+[![Seguridad](https://img.shields.io/badge/CISO-Zero--Trust_%7C_AES--256_%7C_Ley_1581-critical)](./SECURITY.md)
 
-> **Plataforma web/PWA y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** con **Centro de Entrenamiento integrado** (`64` simulacros TRI/PJS con `3.260` ítems, `6` cursos interactivos, `9` convocatorias y `125` documentos normativos), seguridad Zero-Trust en Firebase, calificación 100 % en servidor, widgets ejecutivos (Bento Web + Android Home Screen Widget) y asistente híbrido con guardrails IA.
+> **Plataforma web/PWA y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** (jóvenes recién egresados del colegio, universitarios y profesionales) con **Simulacro Promocional de 7 minutos en portada**, **Centro de Entrenamiento completo** (`64` simulacros TRI/PJS con `3.260` ítems Zero-Trust, `6` cursos interactivos, `9` convocatorias y `125` documentos), **Acompañamiento Integral Psicológico/Motriz + Agente Coach**, **Centro de Mando Ejecutivo** (Contabilidad, Red Neuronal SVG, Google Calendar `.ics` y Bóveda Cifrada AES-GCM-256) y vinculación con **[Podcast Hablemos de Mérito en Spotify](https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK)**.
 
-[Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
+[Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Análisis Competitivo](./docs/ANALISIS_COMPETENCIA.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
 
 ---
 
@@ -25,14 +25,14 @@
 
 ## Características Principales
 
+- **Portada de Alta Conversión + Simulacro Promocional de 7 Minutos (`#inicio`):** Prueba gratuita cronometrada en portada (con caso real de Nivel Asistencial sin experiencia CVC Cód. 4178, VRM/SIMO y Ley 909) con anillo visual (`progress-ring`), rutas segmentadas para **jóvenes bachilleres, universitarios y actualización SIMO**, catálogo oficial WhatsApp (`wa.me/c/573176871395`), testimonios, FAQ accesible y ecosistema multimedia (**Spotify Podcast**, Blogspot, TikTok, Instagram, Facebook y YouTube).
+- **Acompañamiento Integral del Aspirante (`#mio`):** 5 Widgets Bento + **Agente Coach** de análisis y sugerencias + **Apoyo Psicológico** (check-in emocional y respiración cuadrada 4-4-4-4 con pausa WCAG) + **Apoyo Motriz** (pausas activas ergonómicas de 3 minutos) + sincronización con Widget Android (`TuAsesorWidgetProvider.java`).
+- **Centro de Mando Ejecutivo Administrador (`#panel`):** Control de usuarios RBAC (`/api/admin/usuario`), alertas inteligentes del Agente Analista, **Área Contable COP** con CSV seguro, **Grafo Interactivo Red Neuronal SVG** de usuarios y competencias, Agenda Maestra con exportación **`.ics` para Google Calendar**, y **Bóveda Cifrada Zero-Knowledge (`PBKDF2 + AES-GCM-256`)** para sitios vinculados.
 - **Centro de Entrenamiento CNSC (`#entrenamiento`, extraído de `Material Concursos`):**
-  - **64 Simulacros Interactivos (`3.260` preguntas casuísticas TRI, Situacionales y PJS):** Competencias Básicas (`31`), Por Nivel (`3`), Comportamentales (`8`), Situacionales & PJS por Nivel (`6`) y Convocatorias (`16`: DIAN, SENA, Fiscalía, PGN, Docente 2026 y ESE). Separación **Zero-Trust**: `web/data/simulacros/` nunca contiene claves; `functions/data/simulacros-claves/` califica exclusivamente en servidor y devuelve diagnóstico por subtema + retroalimentación normativa post-envío.
-  - **6 Cursos Interactivos Nativos:** Comprensión Lectora, Metodologías de Resolución de Ítems, Preparación Emocional (respiración guiada + anclaje 5-4-3-2-1), Taxonomía de Bloom (`87` verbos rectores + flashcards), Guía Maestra ESE HRCV 2025 y Plan Entrenador DIAN 21 Días.
-  - **Biblioteca Normativa y por Convocatoria (`125` documentos · `9` convocatorias):** `112` PDFs (`38` leyes transversales + `73` de convocatorias + `1` alto rendimiento), `9` infografías SENA y `4` paquetes RAP ZIP servidos en local vía `/material-local/` (bloqueando `.html` con 403) y en la nube vía Firebase Cloud Storage (`storage.rules` Zero-Trust).
-- **Seguridad de Cuentas y Zero-Trust:** Firebase Auth sin registro público, cierre de sesión atómico verificado tras F5, roles por Custom Claims (`root`, `admin`, `usuario`), `firestore.rules` (528 líneas) + `storage.rules` auditadas, borrado definitivo de cuenta exigido por Google Play y cumplimiento Ley 1581.
-- **Widgets de Progreso (Web + Android):** 5 widgets interactivos tipo Bento en Mi Panel + envío directo de temas débiles del simulacro a Tareas + plantilla nativa Android (`TuAsesorWidgetProvider.java`).
-- **Diseño Creativo, Serio e Innovador:** Identidad Azul Medianoche `#061126` + Dorado `#f0b94a`, arte editorial propio en `WebP` (`45 KB`, `fetchpriority="high"`), soporte claro/oscuro (`light-dark()`), pestañas accesibles (`role="tablist"`, `hidden="until-found"`, scroll horizontal con edge-fade), acordeones nativos `<details>` y tarjetas diferidas (`content-visibility: auto`).
-- **Asistente Híbrido con Guardrails IA:** Capa 1 instantánea offline + Capa 2 Cloud Function `chatbotAsesor` con bloqueo de *Prompt Injection*, enmascaramiento de PII y escalamiento humano por WhatsApp.
+  - **64 Simulacros Interactivos (`3.260` preguntas casuísticas TRI, Situacionales y PJS):** Separación **Zero-Trust** cliente/servidor (`web/data/simulacros/` sin claves vs. `functions/data/simulacros-claves/` exclusivo servidor) con diagnóstico por subtema y retroalimentación normativa post-envío.
+  - **6 Cursos Interactivos Nativos:** Comprensión Lectora, Metodologías de Ítems, Preparación Emocional, Taxonomía de Bloom (`87` verbos + flashcards), Guía Maestra ESE HRCV 2025 y Plan Entrenador DIAN 21 Días.
+  - **Biblioteca Normativa (`125` documentos · `9` convocatorias):** Servidos en local vía `/material-local/` (bloqueando `.html` con 403) y en la nube vía Firebase Cloud Storage (`storage.rules` Zero-Trust).
+- **Seguridad Zero-Trust y Asistente Híbrido IA:** Firebase Auth sin registro público, cierre de sesión atómico verificado tras F5, `firestore.rules` (13 colecciones Zero-Trust), borrado definitivo de cuenta exigido por Google Play y chatbot con defensa anti-Prompt Injection y enmascaramiento de PII.
 
 ## Estructura del Proyecto
 

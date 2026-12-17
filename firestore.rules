@@ -39,6 +39,16 @@ rules_version = '2';
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
+// Subcollection: /perfiles/{uid}/bienestar/{entryId}
+// Document ID: auto-generated ID (append-only emotional & motor wellness log; PII -> owner or admin/root read only)
+// Fields:
+//   - estadoEmocional: string (required, enum ['sereno','motivado','ansioso','cansado','bloqueado'])
+//   - energia: int (required, 1..5)
+//   - pausaMotriz: bool (required)
+//   - nota: string (optional, 0..400 chars)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+// Update: DENIED on client (append-only journal entries; owner may delete).
+//
 // Collection: /preguntas/{preguntaId}
 // Document ID: auto-generated ID (linked 1:1 with /claves/{preguntaId})
 // Fields:
@@ -88,6 +98,36 @@ rules_version = '2';
 //   - activa: bool (optional)
 //   - creadoEn: timestamp (optional, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (optional, == request.time on create & when updated)
+//
+// Collection: /contabilidad/{movId}
+// Document ID: auto-generated ID (Admin/Root business accounting ledger; students NEVER read or write)
+// Fields:
+//   - tipo: string (required, enum ['ingreso','egreso'])
+//   - concepto: string (required, 1..180 chars)
+//   - cliente: string (optional, 0..120 chars)
+//   - categoria: string (required, 1..60 chars)
+//   - monto: int|float (required, 0..1000000000)
+//   - estado: string (required, enum ['pagado','pendiente'])
+//   - fecha: string (required, 8..32 chars, ISO date string)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
+//
+// Collection: /boveda_admin/{entryId}
+// Document ID: auto-generated ID (Admin/Root Zero-Knowledge Encrypted Vault; students NEVER read or write)
+// Plaintext password fields are strictly forbidden via `hasOnlyAllowedFields`.
+// Fields:
+//   - sitio: string (required, 1..100 chars)
+//   - url: string (optional, 0..300 chars; empty or ^https?://[^\s]+$)
+//   - usuario: string (optional, 0..140 chars)
+//   - categoria: string (required, enum ['concursos','redes','podcast','infraestructura','otro'])
+//   - cifrado: string (required, 16..2048 chars, base64 AES-GCM ciphertext)
+//   - iv: string (required, 12..64 chars, base64 IV; must rotate whenever `cifrado` changes on update)
+//   - salt: string (required, 16..64 chars, base64 PBKDF2 salt)
+//   - algoritmo: string (required, literal 'AES-GCM-256-PBKDF2')
+//   - rotacionDias: int (required, 1..365)
+//   - notas: string (optional, 0..300 chars)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
 // Collections: /rate_limits/{uid} and /auditoria/{logId}
 // Access: DENIED for all clients (Firebase Admin SDK / Cloud Functions only).
@@ -189,11 +229,31 @@ service cloud.firestore {
       return val is int && val >= minVal && val <= maxVal;
     }
 
+    function isNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
     function isValidHttpsUrl(url) {
       return url is string
         && url.size() >= 10
         && url.size() <= 1000
         && url.matches('^https://[^\\s]+$');
+    }
+
+    function isOptionalHttpUrl(url, maxLen) {
+      return url is string
+        && url.size() <= maxLen
+        && (url.size() == 0 || url.matches('^https?://[^\\s]+$'));
+    }
+
+    function isValidIsoDateString(dateStr) {
+      return isStringLen(dateStr, 8, 32)
+        && dateStr.matches('^\\d{4}-?\\d{2}-?\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,6})?)?(Z|[+-]\\d{2}:?\\d{2})?)?$');
+    }
+
+    function isBase64Len(val, minLen, maxLen) {
+      return isStringLen(val, minLen, maxLen)
+        && val.matches('^[A-Za-z0-9+/_-]+={0,2}$');
     }
 
     // Protect optional `creadoEn` against modification or backdating on update
@@ -346,6 +406,73 @@ service cloud.firestore {
         && (!('actualizadoEn' in data) || data.actualizadoEn is timestamp);
     }
 
+    function isValidBienestar(data) {
+      return hasOnlyAllowedFields(data, [
+          'estadoEmocional', 'energia', 'pausaMotriz', 'nota', 'creadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'estadoEmocional', 'energia', 'pausaMotriz', 'creadoEn'
+        ])
+        && data.estadoEmocional is string
+        && data.estadoEmocional in [
+          'sereno', 'motivado', 'ansioso', 'cansado', 'bloqueado'
+        ]
+        && isIntRange(data.energia, 1, 5)
+        && data.pausaMotriz is bool
+        && (!('nota' in data) || isStringLen(data.nota, 0, 400))
+        && data.creadoEn is timestamp;
+    }
+
+    function isValidMovimientoContable(data) {
+      return hasOnlyAllowedFields(data, [
+          'tipo', 'concepto', 'cliente', 'categoria',
+          'monto', 'estado', 'fecha', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'tipo', 'concepto', 'categoria', 'monto',
+          'estado', 'fecha', 'creadoEn', 'actualizadoEn'
+        ])
+        && data.tipo is string
+        && data.tipo in ['ingreso', 'egreso']
+        && isStringLen(data.concepto, 1, 180)
+        && (!('cliente' in data) || isStringLen(data.cliente, 0, 120))
+        && isStringLen(data.categoria, 1, 60)
+        && isNumberRange(data.monto, 0, 1000000000)
+        && data.estado is string
+        && data.estado in ['pagado', 'pendiente']
+        && isValidIsoDateString(data.fecha)
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    function isValidBovedaEntry(data) {
+      return hasOnlyAllowedFields(data, [
+          'sitio', 'url', 'usuario', 'categoria',
+          'cifrado', 'iv', 'salt', 'algoritmo',
+          'rotacionDias', 'notas', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'sitio', 'categoria', 'cifrado', 'iv', 'salt',
+          'algoritmo', 'rotacionDias', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.sitio, 1, 100)
+        && (!('url' in data) || isOptionalHttpUrl(data.url, 300))
+        && (!('usuario' in data) || isStringLen(data.usuario, 0, 140))
+        && data.categoria is string
+        && data.categoria in [
+          'concursos', 'redes', 'podcast', 'infraestructura', 'otro'
+        ]
+        && isBase64Len(data.cifrado, 16, 2048)
+        && isBase64Len(data.iv, 12, 64)
+        && isBase64Len(data.salt, 16, 64)
+        && data.algoritmo is string
+        && data.algoritmo == 'AES-GCM-256-PBKDF2'
+        && isIntRange(data.rotacionDias, 1, 365)
+        && (!('notas' in data) || isStringLen(data.notas, 0, 300))
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -410,6 +537,21 @@ service cloud.firestore {
           && areImmutableFieldsUnchanged(['creadoEn'])
           && request.resource.data.creadoEn == resource.data.creadoEn
           && request.resource.data.actualizadoEn == request.time;
+
+        allow delete: if isOwner(uid);
+      }
+
+      // 2b. Per-User Emotional & Motor Wellness Journal Subcollection (append-only; owner + admin/root coaching read)
+      match /bienestar/{entryId} {
+        allow read: if isOwner(uid) || isAdminOrRoot();
+
+        allow create: if isOwner(uid)
+          && existsAfter(/databases/$(database)/documents/perfiles/$(uid))
+          && isValidBienestar(request.resource.data)
+          && request.resource.data.creadoEn == request.time;
+
+        // Append-only journal entries; owner may delete entries instead of mutating history
+        allow update: if false;
 
         allow delete: if isOwner(uid);
       }
@@ -519,7 +661,53 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // 10. Default Deny Catch-All
+    // 10. Business Accounting Ledger (Admin/Root ONLY; students NEVER read or write)
+    match /contabilidad/{movId} {
+      allow read: if isAdminOrRoot();
+
+      allow create: if isAdminOrRoot()
+        && isValidMovimientoContable(request.resource.data)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow update: if isAdminOrRoot()
+        && isValidMovimientoContable(request.resource.data)
+        && affectedKeysOnly([
+          'tipo', 'concepto', 'cliente', 'categoria',
+          'monto', 'estado', 'fecha', 'actualizadoEn'
+        ])
+        && areImmutableFieldsUnchanged(['creadoEn'])
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow delete: if isAdminOrRoot();
+    }
+
+    // 11. Zero-Knowledge Admin Encrypted Vault (Admin/Root ONLY; plaintext passwords strictly forbidden)
+    match /boveda_admin/{entryId} {
+      allow read: if isAdminOrRoot();
+
+      allow create: if isAdminOrRoot()
+        && isValidBovedaEntry(request.resource.data)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow update: if isAdminOrRoot()
+        && isValidBovedaEntry(request.resource.data)
+        && affectedKeysOnly([
+          'sitio', 'url', 'usuario', 'categoria',
+          'cifrado', 'iv', 'salt', 'rotacionDias', 'notas', 'actualizadoEn'
+        ])
+        && areImmutableFieldsUnchanged(['creadoEn', 'algoritmo'])
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cifrado'])
+            || request.resource.data.iv != resource.data.iv);
+
+      allow delete: if isAdminOrRoot();
+    }
+
+    // 12. Default Deny Catch-All
     match /{document=**} {
       allow read, write: if false;
     }

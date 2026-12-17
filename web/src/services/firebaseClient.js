@@ -31,6 +31,23 @@ export async function loadFirebaseRuntime() {
   }
 
   if (!isFirebaseConfigured()) {
+    // En localhost/127.0.0.1, detectar si scripts/dev_server.mjs tiene autenticación local activa (sin generar 404)
+    if (isLocalHost) {
+      try {
+        const prefix = CFG.training?.localMaterialPrefix || '/material-local';
+        const probe = await fetch(`${prefix}/__health`, { cache: 'no-store' });
+        if (probe.ok) {
+          const info = await probe.json().catch(() => ({}));
+          if (info?.localAuth === true) {
+            const { createLocalDevBackend } = await import('./localDevAdapter.js');
+            cachedRuntime = { mode: 'injected', backend: createLocalDevBackend() };
+            return cachedRuntime;
+          }
+        }
+      } catch {
+        // Continúa al estado unconfigured seguro
+      }
+    }
     return {
       mode: 'unconfigured',
       error:

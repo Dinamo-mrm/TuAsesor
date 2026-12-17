@@ -32,3 +32,6 @@ desktop.ini
 
 # Biblioteca binaria pesada de entrenamiento (347 MB PDFs/ZIPs: se procesa hacia web/data + functions/data y se sube a Firebase Storage)
 Material Concursos/
+
+# Estado y usuarios locales de pruebas (NUNCA versionar credenciales ni PII local)
+.local-dev/

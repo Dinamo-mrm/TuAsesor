@@ -7,6 +7,7 @@
  */
 import { clear, el, setStatus } from '../core/dom.js';
 import { api } from '../services/api.js';
+import { createProgressRing } from './wellnessCoach.js';
 
 let activeTimerId = null;
 
@@ -379,27 +380,37 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
   const qById = new Map(preguntas.map((q) => [q.id, q]));
 
   const hero = el('article', null, container, { className: 'card sim-result-hero', id: 'sim-results-card' });
-  const badges = el('div', null, hero, { className: 'badge-row' });
+  const resultGrid = el('div', null, hero, { className: 'promo-result-grid' });
+  resultGrid.appendChild(
+    createProgressRing(result.porcentaje, `Puntaje del simulacro ${sim.titulo}`, {
+      size: '132px',
+      thickness: '14px',
+      sublabel: `${result.puntaje}/${result.total}`,
+    })
+  );
+
+  const infoCol = el('div', null, resultGrid);
+  const badges = el('div', null, infoCol, { className: 'badge-row' });
   el('span', 'Calificado en servidor', badges, { className: 'widget-badge' });
   if (result.nivelDesempeno?.nivel) {
     el('span', `Nivel: ${result.nivelDesempeno.nivel}`, badges, { className: 'widget-badge' });
   }
 
-  el('h3', sim.titulo, hero, { style: 'margin-top:8px' });
-  el('div', `${result.porcentaje} %`, hero, { className: 'metric-big', style: 'font-size:2.8rem' });
+  el('h3', sim.titulo, infoCol, { style: 'margin-top:8px' });
   el(
     'p',
-    `Aciertos verificados: ${result.puntaje} de ${result.total} · Tiempo empleado: ${formatClock(elapsedSec)}.`,
-    hero
+    `Aciertos verificados: ${result.puntaje} de ${result.total} (${result.porcentaje} %) · Tiempo empleado: ${formatClock(elapsedSec)}.`,
+    infoCol
   );
   if (result.nivelDesempeno?.recomendacion) {
-    el('p', result.nivelDesempeno.recomendacion, hero, { className: 'hint' });
+    el('p', result.nivelDesempeno.recomendacion, infoCol, { className: 'hint' });
   }
 
-  const actions = el('div', null, hero, { className: 'cta-row' });
+  const actions = el('div', null, infoCol, { className: 'cta-row' });
   const retryBtn = el('button', 'Repetir simulacro', actions, { type: 'button', className: 'btn-compact' });
   retryBtn.addEventListener('click', () => renderBriefing(container, sim, callbacks));
   el('a', 'Ver historial en Informes', actions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Pausa emocional / motriz', actions, { href: '#mio', className: 'btn btn-secondary btn-compact' });
   if (typeof callbacks.onBack === 'function') {
     const backBtn = el('button', '← Volver al Centro de Entrenamiento', actions, {
       type: 'button',

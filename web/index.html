@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#061126">
-  <title>Tú Asesor | Concursos de Mérito CNSC</title>
-  <meta name="description" content="Acompañamiento integral para concursos de mérito CNSC: verificación de perfil OPEC, hoja de vida SIMO, simulacros evaluados en servidor, widgets de seguimiento y asesorías.">
+  <title>Tú Asesor | Estrategia y Mérito en Concursos CNSC &amp; SIMO</title>
+  <meta name="description" content="Asegura tu admisión y supera las pruebas CNSC. Simulacro promocional de 7 minutos, verificación técnica de perfil OPEC, optimización SIMO, apoyo emocional/motriz y acompañamiento 1 a 1.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Tú Asesor — Tu ruta al cargo por mérito">
-  <meta property="og:description" content="Verificación de perfiles OPEC, optimización SIMO, simulacros CNSC y asesoría personalizada.">
+  <meta property="og:title" content="Tú Asesor — Tu ruta estratégica al empleo público por mérito">
+  <meta property="og:description" content="No pierdas tu concurso en verificación de requisitos. Optimiza tu perfil SIMO, prueba el simulacro de 7 minutos y alcanza tu nombramiento.">
   <meta property="og:image" content="assets/hero-editorial.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -17,87 +17,359 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
-  <header class="site-header">
+  <!-- Barra de progreso de scroll nativa (scroll-progress-indicator) -->
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" data-elevate-on-scroll>
     <div class="header-inner">
-      <a class="brand-link" href="#inicio">
-        <img class="brand-icon" src="assets/icon.svg" alt="" width="34" height="34">
-        <span>Tú Asesor</span>
+      <a class="brand-link" href="#inicio" aria-label="Tú Asesor — Inicio">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-name">Tú Asesor</span>
+          <span class="brand-tag">Mérito Público · CNSC</span>
+        </span>
       </a>
       <div class="header-actions">
+        <a class="btn btn-secondary btn-compact hide-mobile" target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395">
+          Catálogo
+        </a>
         <button id="theme-toggle" type="button" class="btn-secondary btn-compact" aria-label="Cambiar tema visual">Tema: Auto</button>
-        <button id="acceso" type="button" class="btn-compact" data-mode="login">Iniciar sesión</button>
+        <button id="acceso" type="button" class="btn-compact btn-primary-glow" data-mode="login">Iniciar sesión</button>
       </div>
     </div>
     <nav id="nav" class="app-nav" aria-label="Navegación principal"></nav>
   </header>
 
   <main id="main-content">
-    <!-- Inicio / Landing -->
+    <!-- Inicio / Landing Dinámico de Alta Conversión -->
     <section id="inicio" data-view="inicio" class="on">
+
+      <!-- HERO SECTION -->
       <div class="hero-grid">
-        <div>
-          <span class="kicker">Concursos de mérito · CNSC &amp; SIMO</span>
-          <h1>Tu ruta al cargo por mérito</h1>
+        <div class="hero-content">
+          <div class="badge-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Convocatorias CNSC · Actualizado 2026</span>
+          </div>
+          <h1>Asegura tu ingreso a la carrera administrativa por mérito</h1>
           <p class="lead">
-            Te acompaño paso a paso con rigor técnico: desde la verificación de requisitos OPEC y optimización en SIMO hasta simulacros evaluados en servidor y mentoría personalizada.
+            Evita ser inadmitido por errores en <strong>SIMO</strong>. Te acompañamos con rigor técnico y trato humano — seas <strong>joven egresado del colegio, universitario o profesional</strong> — desde la validación <strong>OPEC</strong> hasta tu nombramiento.
           </p>
+
           <div class="cta-row">
-            <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20quiero%20asesor%C3%ADa%20para%20un%20concurso%20de%20m%C3%A9rito">Empezar por WhatsApp</a>
-            <a class="btn btn-secondary" href="#login">Acceder a mi panel</a>
-            <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/p/26827593816894482/573176871395">Ver portafolio</a>
+            <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20quiero%20validar%20mi%20perfil%20para%20un%20concurso%20de%20m%C3%A9rito%20CNSC">
+              <span>Evaluar mi perfil por WhatsApp</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn-secondary" href="#login">Ingresar a mi panel</a>
+          </div>
+
+          <div class="hero-secondary-link">
+            <a target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395" class="catalog-link">
+              Explorar catálogo oficial de servicios y tarifas en WhatsApp ↗
+            </a>
+          </div>
+
+          <!-- Barra de Métricas de Confianza -->
+          <div class="trust-metrics" aria-label="Indicadores de respaldo">
+            <div class="metric-item">
+              <strong>100 %</strong>
+              <span>Rigor en criterios VRM</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>64</strong>
+              <span>Simulacros · 3.260 ítems</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>Ley 1581</strong>
+              <span>Privacidad blindada</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>24/7</strong>
+              <span>Web + App Android</span>
+            </div>
           </div>
         </div>
+
         <div class="hero-visual">
-          <img
-            src="assets/hero-editorial.webp"
-            alt="Ruta ascendente hacia el empleo público por mérito con verificación de perfil, análisis de resultados y asesoría programada"
-            fetchpriority="high"
-            width="1280"
-            height="720">
+          <div class="visual-frame">
+            <img
+              src="assets/hero-editorial.webp"
+              alt="Ruta ascendente hacia el empleo público por mérito con verificación de perfil, análisis de resultados y asesoría programada"
+              fetchpriority="high"
+              width="1280"
+              height="720">
+            <div class="floating-status-card" aria-hidden="true">
+              <span class="status-badge-ok">✓ Verificación OPEC &amp; SIMO</span>
+              <p>Cumplimiento de requisitos mínimos, antecedentes y preparación emocional en un solo lugar.</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <h2>Tu ruta en 4 etapas verificables</h2>
-      <ol class="ruta" id="serv-list"></ol>
-
-      <div class="pillars-grid" aria-label="Diferenciales de la plataforma">
-        <article class="card">
-          <h3>Seguridad Zero-Trust</h3>
-          <p class="hint">Autenticación protegida, calificación 100 % en servidor y cumplimiento de privacidad Ley 1581 y Google Play.</p>
-        </article>
-        <article class="card">
-          <h3>Widgets de Progreso</h3>
-          <p class="hint">Panel modular tipo Bento en web y widget nativo Android para seguir tu próxima cita y racha de estudio.</p>
-        </article>
-        <article class="card">
-          <h3>Asistente Inteligente</h3>
-          <p class="hint">Orientación inmediata sobre SIMO, OPEC y pruebas con guardrails de seguridad y escalamiento humano por WhatsApp.</p>
+      <!-- SIMULACRO PROMOCIONAL DE 7 MINUTOS EN PORTADA -->
+      <div class="section-block" id="simulacro-promocional" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Prueba Gratis en Portada</span>
+          <h2>Pon a prueba tu nivel en 7 minutos</h2>
+          <p class="hint">Vive la experiencia de nuestros simulacros situacionales CNSC antes de adquirir tu plan completo.</p>
+        </div>
+        <article class="card promo-sim-card" id="promo-simulator-box">
+          <p class="hint">Cargando simulacro promocional de 7 minutos...</p>
         </article>
       </div>
 
-      <article class="card">
-        <h3>Centro de Entrenamiento CNSC integrado</h3>
-        <p class="hint">Accede a todo nuestro banco de estudio organizado por competencias, niveles jerárquicos y convocatorias oficiales.</p>
-        <div id="landing-training-preview">
-          <p class="hint">Cargando catálogo de entrenamiento...</p>
+      <!-- RUTAS POR PÚBLICO OBJETIVO (Jóvenes, Universitarios y Actualización SIMO) -->
+      <div class="section-block" id="publicos" data-reveal>
+        <div class="section-header">
+          <span class="kicker">El Mérito es Para Todos</span>
+          <h2>Acompañamiento a medida según tu etapa profesional</h2>
+          <p class="hint">Muchos cargos públicos no requieren palancas ni años de experiencia previa: te mostramos exactamente dónde encajas.</p>
+        </div>
+        <div class="services-showcase">
+          <article class="card service-card">
+            <div>
+              <div class="card-tag">Jóvenes y Bachilleres</div>
+              <h3>Tu primer empleo público sin experiencia</h3>
+              <p class="hint">Existen empleos de Nivel Asistencial (como Secretario Grado 11 en entidades como CVC/CAR) que admiten desde educación secundaria/bachiller y <strong>0 años de experiencia</strong>. Te guiamos desde cero en SIMO.</p>
+            </div>
+            <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20soy%20joven%20egresado%20del%20colegio%20y%20quiero%20orientaci%C3%B3n%20para%20mi%20primer%20concurso%20CNSC">Quiero orientación juvenil</a>
+          </article>
+
+          <article class="card service-card">
+            <div>
+              <div class="card-tag">Universitarios y Recién Egresados</div>
+              <h3>Activa tu carrera Técnica o Profesional</h3>
+              <p class="hint">Convertimos tus prácticas profesionales, monitorías y formación académica en ventajas verificables para seleccionar tu OPEC ideal y dominar pruebas funcionales y comportamentales.</p>
+            </div>
+            <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20soy%20universitario%20y%20quiero%20validar%20mi%20perfil%20en%20SIMO">Evaluar mi perfil universitario</a>
+          </article>
+
+          <article class="card service-card">
+            <div>
+              <div class="card-tag">Actualización de Carga SIMO</div>
+              <h3>Blinda tus certificados y suma puntos</h3>
+              <p class="hint">Auditamos funciones en certificaciones laborales, diplomas y educación informal para aprobar Verificación de Requisitos Mínimos (VRM) y maximizar Valoración de Antecedentes.</p>
+            </div>
+            <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20necesito%20actualizar%20y%20auditar%20mi%20carga%20de%20documentos%20en%20SIMO">Auditar mi carga SIMO</a>
+          </article>
+        </div>
+      </div>
+
+      <!-- PORTAFOLIO ESPECIALIZADO (Conectado al catálogo wa.me/c/573176871395) -->
+      <div class="section-block" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Portafolio Especializado</span>
+          <h2>Soluciones diseñadas para cada fase del concurso</h2>
+          <p class="hint">Selecciona el acompañamiento que necesitas o consulta paquetes integrales directamente en nuestro catálogo oficial.</p>
+        </div>
+
+        <div class="services-showcase">
+          <article class="card service-card">
+            <div>
+              <div class="card-tag">Paso Crítico</div>
+              <h3>Auditoría de Perfil OPEC &amp; SIMO</h3>
+              <p class="hint">Revisamos tus certificaciones laborales y académicas frente al manual específico de funciones para evitar inadmisiones en VRM y ganar puntos en Antecedentes.</p>
+            </div>
+            <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20me%20interesa%20la%20Auditor%C3%ADa%20de%20Perfil%20OPEC%20y%20SIMO">Solicitar revisión</a>
+          </article>
+
+          <article class="card service-card featured-card">
+            <div>
+              <div class="card-tag">Más Solicitado</div>
+              <h3>Entrenamiento &amp; 64 Simulacros CNSC</h3>
+              <p class="hint">Acceso a 3.260 preguntas casuísticas de juicio situacional por ley, nivel y convocatoria, con calificación exacta en servidor, 6 cursos interactivos y 125 documentos.</p>
+            </div>
+            <a class="btn btn-compact" href="#entrenamiento">Entrar al Centro de Entrenamiento</a>
+          </article>
+
+          <article class="card service-card">
+            <div>
+              <div class="card-tag">Acompañamiento Integral 1:1</div>
+              <h3>Mentoría, Apoyo Emocional y Reclamaciones</h3>
+              <p class="hint">Seguimiento personalizado hasta tu nombramiento: análisis estadístico de tus avances, apoyo psicológico/motriz anti-ansiedad y estructuración técnica de reclamaciones.</p>
+            </div>
+            <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395">Ver tarifas en catálogo</a>
+          </article>
+        </div>
+      </div>
+
+      <!-- ESCAPARATE CENTRO DE ENTRENAMIENTO CNSC INTEGRADO -->
+      <div class="section-block" data-reveal>
+        <article class="card">
+          <h3>Centro de Entrenamiento CNSC integrado</h3>
+          <p class="hint">Accede a todo nuestro banco de estudio organizado por competencias, niveles jerárquicos y convocatorias oficiales (exclusivo para aspirantes habilitados).</p>
+          <div id="landing-training-preview">
+            <p class="hint">Cargando catálogo de entrenamiento...</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- RUTA EN 4 ETAPAS -->
+      <div class="section-block" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Metodología Probada</span>
+          <h2>Tu ruta al nombramiento en 4 etapas verificables</h2>
+        </div>
+        <ol class="ruta" id="serv-list"></ol>
+      </div>
+
+      <!-- ECOSISTEMA MULTIMEDIA: PODCAST SPOTIFY + REDES + BLOG OFICIAL -->
+      <div class="section-block" id="comunidad" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Comunidad &amp; Podcast Oficial</span>
+          <h2>Aprende en audio, video y comunidad todos los días</h2>
+          <p class="hint">Conéctate con <strong>Hablemos de Mérito — Tu Asesor CM</strong> y recibe alertas de convocatorias, consejos para jóvenes, universitarios y guías SIMO.</p>
+        </div>
+
+        <div class="media-hub-grid">
+          <article class="card spotify-feature-card">
+            <div class="widget-head">
+              <span class="card-tag is-spotify" style="margin-bottom:0">Podcast en Spotify</span>
+              <span class="widget-badge">Audio gratuito</span>
+            </div>
+            <h3 style="margin-top:8px">Hablemos de Mérito — Tu Asesor CM</h3>
+            <p class="hint">Episodios claros sobre verificación de perfiles, selección de vacante OPEC, hoja de vida SIMO, manuales de funciones y estrategia real para ganar tu concurso en Colombia.</p>
+            <div class="cta-row" style="margin-top:12px">
+              <a class="btn btn-spotify btn-compact" target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK">
+                Escuchar Podcast en Spotify ↗
+              </a>
+              <a class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="https://tuasesorcm.blogspot.com/">
+                Leer Blog TuAsesorCM ↗
+              </a>
+            </div>
+          </article>
+
+          <article class="card social-channels-card">
+            <h3>Nuestras redes y canales oficiales</h3>
+            <p class="hint">Síguenos para cápsulas cortas sobre empleos sin experiencia, tips de estudio, pausas activas y cronogramas CNSC:</p>
+            <div class="channel-grid">
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK">Spotify Podcast</a>
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@tuasesorcm">TikTok</a>
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/tuasesorcm/">Instagram</a>
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/tuasesorcm">Facebook</a>
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@tuasesorcm">YouTube</a>
+              <a class="channel-chip" target="_blank" rel="noopener noreferrer" href="https://tuasesorcm.blogspot.com/">Blogspot CM</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- DIFERENCIALES (Traducidos a valor real para el concursante) -->
+      <div class="section-block" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Acompañamiento Integral</span>
+          <h2>¿Por qué prepararte con Tú Asesor?</h2>
+        </div>
+        <div class="pillars-grid" aria-label="Diferenciales de la plataforma">
+          <article class="card pillar-card">
+            <h3>Tus Datos y Puntajes Blindados</h3>
+            <p class="hint">Tus hojas de vida, soportes y resultados están protegidos con cifrado moderno, calificación 100 % en servidor y estricto cumplimiento de la Ley 1581 de Habeas Data.</p>
+          </article>
+          <article class="card pillar-card">
+            <h3>Apoyo Psicológico, Motriz y Coach IA</h3>
+            <p class="hint">No te dejamos solo frente a un cuestionario: analizamos tu desempeño, te enviamos sugerencias personalizadas e incluimos respiración anti-ansiedad y pausas activas.</p>
+          </article>
+          <article class="card pillar-card">
+            <h3>Seguimiento en Web, Android y Calendar</h3>
+            <p class="hint">Controla tu racha de estudio, tareas de refuerzo y próximas sesiones sincronizadas con Google Calendar desde tu panel web o el widget en tu celular.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- PRUEBA SOCIAL / TESTIMONIOS -->
+      <div class="section-block" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Resultados Reales</span>
+          <h2>Experiencias de aspirantes asesorados</h2>
+        </div>
+        <div class="testimonials-grid">
+          <blockquote class="card testimonial-card">
+            <p>"Acababa de terminar el colegio y no sabía que podía aplicar a un empleo asistencial sin experiencia. Con la revisión SIMO quedé admitido en VRM al primer intento."</p>
+            <footer>
+              <strong>Aspirante Nivel Asistencial</strong>
+              <span>Convocatoria CAR / CVC · Primer empleo público</span>
+            </footer>
+          </blockquote>
+          <blockquote class="card testimonial-card">
+            <p>"Los simulacros y el acompañamiento emocional me ayudaron a controlar los nervios, manejar el tiempo y comprender las preguntas situacionales de la CNSC."</p>
+            <footer>
+              <strong>Aspirante Nivel Técnico / Profesional</strong>
+              <span>Convocatoria Territorial y Nación</span>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+
+      <!-- PREGUNTAS FRECUENTES (FAQ — Acordeón Nativo Accesible) -->
+      <div class="section-block" data-reveal>
+        <div class="section-header">
+          <span class="kicker">Resuelve tus Dudas</span>
+          <h2 id="faq-heading">Preguntas frecuentes sobre nuestros servicios</h2>
+        </div>
+        <section class="faq-list" aria-labelledby="faq-heading">
+          <details class="card ta-accordion faq-item">
+            <summary>¿Puedo concursar si salí hace poco del colegio o aún soy universitario?</summary>
+            <div class="accordion-body">
+              <p class="hint">Sí. Muchas convocatorias CNSC incluyen empleos de Nivel Asistencial que solo piden educación básica secundaria o bachillerato y <strong>cero años de experiencia</strong>, así como vacantes técnicas y profesionales para recién egresados.</p>
+            </div>
+          </details>
+          <details class="card ta-accordion faq-item">
+            <summary>¿En qué momento del concurso debo solicitar la asesoría?</summary>
+            <div class="accordion-body">
+              <p class="hint">Lo ideal es antes del cierre de inscripciones para elegir la OPEC con mayor probabilidad de éxito y cargar los certificados sin errores en SIMO. También te acompañamos en preparación de pruebas escritas, apoyo emocional y reclamaciones.</p>
+            </div>
+          </details>
+          <details class="card ta-accordion faq-item">
+            <summary>¿Cómo accedo a los 64 simulacros completos después de la prueba de 7 minutos?</summary>
+            <div class="accordion-body">
+              <p class="hint">La prueba en portada es una demostración gratuita de 7 minutos. Para habilitar tu cuenta con los 64 simulacros (3.260 ítems), 6 cursos interactivos y 125 documentos, revisa los planes en nuestro <a target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395">Catálogo Oficial de WhatsApp</a>.</p>
+            </div>
+          </details>
+          <details class="card ta-accordion faq-item">
+            <summary>¿Mis documentos personales están seguros en la plataforma?</summary>
+            <div class="accordion-body">
+              <p class="hint">Sí. No vendemos ni compartimos información con terceros, cumplimos la Ley 1581 de 2012 y puedes eliminar tu cuenta y todos tus datos en un clic cuando lo desees.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- CTA FINAL DE CONVERSIÓN -->
+      <article class="card cta-banner" data-reveal>
+        <div class="cta-banner-content">
+          <h2>¿Listo para dar el siguiente paso hacia tu cargo público?</h2>
+          <p class="hint">Agenda una sesión de diagnóstico 1:1 o revisa nuestro catálogo de servicios y tarifas en WhatsApp.</p>
+        </div>
+        <div class="cta-row" style="margin-top:0">
+          <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%2C%20quiero%20agendar%20una%20asesor%C3%ADa%20con%20T%C3%BA%20Asesor">Hablar con un asesor</a>
+          <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395">Ver catálogo</a>
         </div>
       </article>
 
-      <article class="card">
-        <h3>Comparte y conéctate</h3>
-        <p class="hint">Difunde Tú Asesor sin scripts de rastreo de terceros.</p>
-        <div class="social-strip">
-          <button id="share-native" type="button" class="btn-compact">Compartir</button>
-          <a id="share-wa" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          <a id="share-fb" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a id="share-x" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">X</a>
-          <a id="share-li" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <!-- COMPARTIR (Discreto al final del landing) -->
+      <article class="card share-card">
+        <div class="share-header">
+          <div>
+            <h3>Comparte Tú Asesor</h3>
+            <p class="hint">Ayuda a otros aspirantes a prepararse sin scripts de rastreo de terceros.</p>
+          </div>
+          <div class="social-strip">
+            <button id="share-native" type="button" class="btn-compact">Compartir</button>
+            <a id="share-wa" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a id="share-fb" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a id="share-x" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">X</a>
+            <a id="share-li" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
         </div>
         <p id="share-msg" class="status-msg" role="status" aria-live="polite"></p>
       </article>
@@ -109,9 +381,9 @@
       <div id="login-box" class="card"></div>
     </section>
 
-    <!-- Mi Panel (Bento Widgets) -->
+    <!-- Mi Panel (Bento Widgets + Bienestar Integral y Agente Coach) -->
     <section id="mio" data-view="mio">
-      <h2>Mi panel de seguimiento</h2>
+      <h2>Mi panel de seguimiento y bienestar</h2>
       <div id="d-mio"></div>
     </section>
 
@@ -133,7 +405,7 @@
       <div id="d-noticias"></div>
     </section>
 
-    <!-- Centro de Entrenamiento CNSC (Material Concursos) -->
+    <!-- Centro de Entrenamiento CNSC (Material Concursos — 64 simulacros / 3.260 ítems) -->
     <section id="entrenamiento" data-view="entrenamiento">
       <h2>Centro de entrenamiento y simulacros CNSC</h2>
       <div id="d-entrenamiento"></div>
@@ -156,6 +428,7 @@
               <option value="Asesoría">Asesoría</option>
               <option value="Simulacro de prueba">Simulacro de prueba</option>
               <option value="Revisión de hoja de vida SIMO">Revisión de hoja de vida SIMO</option>
+              <option value="Acompañamiento emocional y estrategia">Acompañamiento emocional y estrategia</option>
             </select>
           </div>
           <div class="field">
@@ -179,9 +452,9 @@
       <div id="rep-box"></div>
     </section>
 
-    <!-- Panel Administrador -->
+    <!-- Centro de Mando Ejecutivo Administrador -->
     <section id="panel" data-view="panel">
-      <h2>Panel del administrador</h2>
+      <h2>Centro de mando ejecutivo</h2>
       <div id="admin-box"></div>
     </section>
 
@@ -190,7 +463,7 @@
       <h2>Política de Privacidad y Protección de Datos (Ley 1581 de 2012)</h2>
       <article class="card">
         <h3>1. Datos que recopilamos</h3>
-        <p class="hint">Correo electrónico institucional/personal de acceso, perfil profesional voluntario (ciudad, cargo, experiencia, nivel de estudios), tareas de estudio, citas agendadas y puntajes de simulacros.</p>
+        <p class="hint">Correo electrónico institucional/personal de acceso, perfil profesional voluntario (ciudad, cargo, experiencia, nivel de estudios), tareas de estudio, registros opcionales de bienestar, citas agendadas y puntajes de simulacros.</p>
         <h3>2. Finalidad y seguridad</h3>
         <p class="hint">Los datos se utilizan exclusivamente para brindar acompañamiento en concursos de mérito, proteger el acceso por roles (Firebase Auth + Firestore Zero-Trust) y mostrar tu progreso. No vendemos datos a terceros ni almacenamos información personal en el almacenamiento local inseguro del navegador.</p>
         <h3>3. Derechos ARCO y eliminación de cuenta</h3>
@@ -213,15 +486,22 @@
     </section>
   </main>
 
-  <!-- Asistente Híbrido Accesible -->
+  <!-- Asistente Híbrido Accesible con indicador de disponibilidad -->
   <details id="bot" class="chatbot-shell">
-    <summary>Asistente</summary>
+    <summary class="chatbot-trigger">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>Asistente CNSC</span>
+    </summary>
     <div class="card chatbot-panel">
+      <div class="chatbot-header">
+        <strong>Orientación Virtual Tú Asesor</strong>
+        <span class="hint">SIMO · OPEC · Pruebas · Bienestar</span>
+      </div>
       <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="chat-chips" class="chat-chips" role="group" aria-label="Consultas frecuentes"></div>
       <form id="chat-form" class="chat-form">
         <label for="chat-input" class="visually-hidden">Escribe tu consulta</label>
-        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Escribe tu pregunta..." enterkeyhint="send">
+        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Ej. ¿Cómo cargo certificados en SIMO?" enterkeyhint="send">
         <button id="chat-send" type="submit" class="btn-compact">Enviar</button>
       </form>
     </div>
@@ -238,8 +518,12 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© 2026 Tú Asesor · Desarrollado por DinamoDev</span>
+      <div class="footer-brand">
+        <strong>Tú Asesor</strong> · © 2026 Desarrollado por DinamoDev
+      </div>
       <div class="footer-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://wa.me/c/573176871395">Catálogo WhatsApp</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK">Podcast Spotify</a>
         <a href="#privacidad">Privacidad (Ley 1581)</a>
         <a href="#eliminar-cuenta">Eliminar cuenta</a>
         <button id="footer-consent-btn" type="button" class="link-btn">Preferencias de analítica</button>
