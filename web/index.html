@@ -151,9 +151,9 @@
 
       <div class="header-actions">
         <span id="user-badge" class="user-identity-chip" hidden></span>
-        <button id="notif-trigger" type="button" popovertarget="notif-popover" class="btn-secondary btn-compact notif-bell-btn" aria-label="Notificaciones" hidden>
-          <span aria-hidden="true">🔔</span>
-          <span id="notif-count" class="notif-badge" hidden>0</span>
+        <button id="notif-trigger" type="button" popovertarget="notif-popover" class="btn-secondary btn-compact notif-bell-btn" aria-label="Alertas y novedades TuAsesorCM">
+          <span class="notif-bell-icon" aria-hidden="true">🔔</span>
+          <span id="notif-count" class="notif-badge">3</span>
         </button>
         <a class="btn btn-secondary btn-compact hide-mobile" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395">WhatsApp</a>
         <button id="theme-toggle" type="button" class="btn-secondary btn-compact" aria-label="Cambiar tema visual">Tema: Auto</button>
@@ -576,10 +576,15 @@
           <a href="#servicios">Portafolio de Servicios</a>
           <a href="#simulacro-promocional">Simuladores (7 min)</a>
           <a href="#contacto">Contacto César Montes</a>
-          <a href="#login" data-open-login>Iniciar sesión</a>
         </div>
         <div class="drawer-foot">
-          <a class="btn btn-primary-glow btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395">WhatsApp 317 687 1395 →</a>
+          <aside id="drawer-insight-card" class="drawer-insight-card" aria-live="polite">
+            <div class="drawer-insight-head">
+              <span id="drawer-insight-tag" class="drawer-insight-tag">¿Sabías que…?</span>
+              <button id="drawer-insight-next" type="button" class="drawer-insight-refresh" aria-label="Ver otro dato o mensaje motivacional">Otro dato ↻</button>
+            </div>
+            <p id="drawer-insight-text" class="drawer-insight-text">Estudiar 15 minutos diarios con racha activa estilo Duolingo multiplica tu retención normativa frente a jornadas de último momento.</p>
+          </aside>
         </div>
       </nav>
     </div>

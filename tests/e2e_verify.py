@@ -588,6 +588,24 @@ def run_suite():
             page1.evaluate("() => window.scrollTo(0, 0)")
             page1.screenshot(path=str(ARTIFACTS_DIR / "01_landing_desktop_light.png"), full_page=True)
 
+            # Probar campana de alertas SIN sesión -> mensaje previo "Has descubierto..." + Pulso CNSC
+            page1.wait_for_selector("#notif-trigger:not([hidden])")
+            page1.click("#notif-trigger")
+            page1.wait_for_selector("#notif-popover:popover-open")
+            guest_pop_txt = page1.locator("#notif-popover").inner_text()
+            assert "has descubierto una función exclusiva" in guest_pop_txt.lower(), f"Falta mensaje descubrimiento: {guest_pop_txt}"
+            assert "pulso cnsc" in guest_pop_txt.lower(), f"Falta bloque de noticias/innovación: {guest_pop_txt}"
+            page1.wait_for_timeout(280)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "20_campana_descubrimiento_guest.png"), full_page=False)
+            page1.click("#notif-discover-cta")
+            page1.wait_for_selector("#login-modal[open]")
+            page1.click("#login-modal-close")
+            page1.wait_for_function("() => !document.getElementById('login-modal')?.open")
+            page1.click("#notif-trigger")
+            page1.wait_for_selector("#notif-popover:popover-open")
+            page1.click("#notif-dismiss-btn")
+            page1.wait_for_function("() => !document.getElementById('notif-popover')?.matches(':popover-open')")
+
             # Probar ventana flotante de Login al presionar Iniciar sesión (sin abandonar #inicio)
             page1.click("#acceso")
             page1.wait_for_selector("#login-modal[open]")
@@ -637,7 +655,7 @@ def run_suite():
             page1.keyboard.press("Escape")
             ctx_clean.close()
 
-            # 2. Vista móvil 390x844
+            # 2. Vista móvil 390x844 + Drawer sin botones repetidos y tarjeta "¿Sabías que?" / motivacional
             ctx_mob = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")
             page_mob = ctx_mob.new_page()
             attach_guards(page_mob)
@@ -645,6 +663,19 @@ def run_suite():
             mob_overflow = page_mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
             assert not mob_overflow, "Overflow horizontal detectado en móvil 390x844"
             page_mob.screenshot(path=str(ARTIFACTS_DIR / "03_landing_mobile_dark.png"), full_page=False)
+            page_mob.click("#drawer-open")
+            page_mob.wait_for_selector("#mobile-drawer[open]")
+            page_mob.wait_for_timeout(320)
+            assert page_mob.locator('#mobile-drawer .drawer-foot a[href*="wa.me"]').count() == 0, "Drawer repite botón WhatsApp"
+            assert page_mob.locator('#drawer-links a[href="#login"]').count() == 0, "Drawer repite enlace Iniciar sesión"
+            insight_1 = page_mob.locator("#drawer-insight-text").inner_text()
+            assert len(insight_1.strip()) > 20, "Falta mensaje motivacional / ¿Sabías que? en drawer"
+            page_mob.screenshot(path=str(ARTIFACTS_DIR / "21_mobile_drawer_sabias_que.png"), full_page=False)
+            page_mob.click("#drawer-insight-next")
+            page_mob.wait_for_timeout(80)
+            insight_2 = page_mob.locator("#drawer-insight-text").inner_text()
+            assert insight_2 != insight_1, "Botón Otro dato no rotó el mensaje en drawer"
+            page_mob.click("#drawer-close")
             ctx_mob.close()
 
             # 3. Flujo E2E completo con backend autenticado simulado
@@ -910,9 +941,9 @@ def run_suite():
             page.click("#admin-cmd-tab-usuarios")
             page.wait_for_selector("#admin-box input[type='checkbox']")
             page.locator("#admin-box input[type='checkbox'][data-ctrl-field='puedePruebas']").first.click()
-            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('actualizado')")
+            page.wait_for_function("() => (document.querySelector('#admin-box .status-msg')?.textContent || '').includes('actualizado')")
             page.locator("#admin-box input[type='checkbox'][data-ctrl-field='controlPagosActivo']").first.click()
-            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Control pagos')")
+            page.wait_for_function("() => (document.querySelector('#admin-box .status-msg')?.textContent || '').includes('Control pagos')")
             assert STATE.admin_calls >= 2, "No invocó /api/admin/usuario para control de usuario"
 
             # Tab Contabilidad: agregar ingreso

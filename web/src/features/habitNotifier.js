@@ -271,6 +271,120 @@ function downloadTextFile(filename, content, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const GUEST_RADAR_ITEMS = [
+  {
+    tag: 'Convocatoria · 0 Exp.',
+    tone: 'ok',
+    title: 'CVC Nivel Asistencial Cód. 4178',
+    desc: '30 vacantes abiertas sin experiencia laboral previa (desde bachiller).',
+  },
+  {
+    tag: 'Innovación · +10 pts HV',
+    tone: 'warn',
+    title: 'Valoración de Antecedentes CNSC',
+    desc: 'Entre 0,5 y 4,5 puntos definen el nombramiento directo en lista de elegibles.',
+  },
+  {
+    tag: 'Hábito · Estilo Duolingo',
+    tone: 'info',
+    title: 'Racha diaria + Proyector 3D',
+    desc: 'Recibe alertas de estudio, pódcast Spotify y mapa 3D de competencias al iniciar sesión.',
+  },
+];
+
+let onGuestDiscoverHandler = null;
+
+export function setGuestDiscoverHandler(cb) {
+  onGuestDiscoverHandler = typeof cb === 'function' ? cb : null;
+}
+
+/**
+ * Renderiza el popover de descubrimiento para visitantes sin sesión:
+ * - Mensaje previo estilo Spotify Premium ("Has descubierto una función exclusiva")
+ * - Botón principal "Descubrir experiencia completa" (abre modal de login) + "Ahora no"
+ * - Bloque innovador "Pulso CNSC · Noticias e Innovación" debajo del mensaje.
+ */
+export function renderGuestNotificationPopover() {
+  const trigger = $('notif-trigger');
+  const countBadge = $('notif-count');
+  const panel = $('notif-popover');
+  if (!trigger || !panel) return;
+
+  trigger.hidden = false;
+  trigger.classList.add('is-discovery');
+  trigger.setAttribute('aria-label', 'Alertas y novedades TuAsesorCM (3 novedades disponibles)');
+  if (countBadge) {
+    countBadge.textContent = String(GUEST_RADAR_ITEMS.length);
+    countBadge.hidden = false;
+    countBadge.classList.add('is-gold');
+  }
+
+  clear(panel);
+  panel.classList.add('is-guest-discovery');
+
+  const closePopover = () => {
+    try {
+      if (typeof panel.hidePopover === 'function' && panel.matches(':popover-open')) {
+        panel.hidePopover();
+      }
+    } catch {
+      // Ignorar en navegadores sin Popover API nativa
+    }
+  };
+
+  // 1. Tarjeta principal estilo descubrimiento Premium (adaptada a TuAsesorCM)
+  const hero = el('div', null, panel, { className: 'notif-discovery-hero' });
+  el('span', '✦ ALERTA INTELIGENTE · TUASESORCM', hero, { className: 'notif-discovery-kicker' });
+  el('h3', 'Has descubierto una función exclusiva', hero, { className: 'notif-discovery-title' });
+  el(
+    'p',
+    'Con tu cuenta TuAsesorCM activas alertas de convocatorias compatibles con tu perfil, recordatorios diarios estilo Duolingo y avisos antes del cierre en SIMO.',
+    hero,
+    { className: 'notif-discovery-desc' }
+  );
+
+  const discoverBtn = el('button', 'Descubrir experiencia completa', hero, {
+    type: 'button',
+    id: 'notif-discover-cta',
+    className: 'notif-discovery-pill',
+  });
+  discoverBtn.addEventListener('click', () => {
+    closePopover();
+    if (onGuestDiscoverHandler) {
+      onGuestDiscoverHandler('Inicia sesión para activar tus alertas CNSC, racha diaria y radar de convocatorias.');
+    } else {
+      location.hash = '#login';
+    }
+  });
+
+  const laterBtn = el('button', 'Ahora no', hero, {
+    type: 'button',
+    id: 'notif-dismiss-btn',
+    className: 'notif-discovery-dismiss',
+  });
+  laterBtn.addEventListener('click', closePopover);
+
+  // 2. Pulso CNSC — Noticias e Innovación del contenido
+  const radar = el('div', null, panel, { className: 'notif-discovery-radar' });
+  const radarHead = el('div', null, radar, { className: 'notif-radar-head' });
+  el('span', 'Pulso CNSC · Noticias e Innovación', radarHead, { className: 'notif-radar-label' });
+  el('span', 'En vivo', radarHead, { className: 'notif-radar-live' });
+
+  const radarList = el('div', null, radar, { className: 'notif-radar-list' });
+  for (const item of GUEST_RADAR_ITEMS) {
+    const row = el('article', null, radarList, { className: 'notif-radar-item' });
+    el('span', item.tag, row, { className: `status-pill is-${item.tone}` });
+    el('strong', item.title, row, { className: 'notif-radar-title' });
+    el('p', item.desc, row, { className: 'notif-radar-desc' });
+  }
+
+  const quickSim = el('a', 'Probar los 11 simuladores gratis (7 min) →', radar, {
+    href: '#simulacro-promocional',
+    className: 'notif-radar-link',
+  });
+  quickSim.addEventListener('click', closePopover);
+}
+
 /**
  * Actualiza el botón de campana (#notif-trigger) y el panel popover (#notif-popover).
  * Sigue viewport-aware-dropdowns: popover="auto" sin role="menu" ni aria-haspopup.
@@ -282,11 +396,14 @@ export async function refreshNotificationCenter({ announceNewPostulations = fals
   if (!trigger || !panel) return [];
 
   if (!api.user || !api.profile) {
-    trigger.hidden = true;
     stopHabitScheduler();
+    renderGuestNotificationPopover();
     return [];
   }
   trigger.hidden = false;
+  trigger.classList.remove('is-discovery');
+  panel.classList.remove('is-guest-discovery');
+  countBadge?.classList.remove('is-gold');
 
   const [habitRaw, liveNews, connections] = await Promise.all([
     api.getHabitConfig().catch(() => null),

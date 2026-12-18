@@ -183,37 +183,37 @@ body {
 
 @media (max-width: 480px) {
   .header-inner {
-    padding: 7px 10px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 4px;
   }
 
   .header-left-group {
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     flex: 1 1 auto;
   }
 
   .drawer-trigger {
-    min-width: 38px;
-    min-height: 38px;
-    padding: 4px 8px;
-    font-size: 1rem;
+    min-width: 34px;
+    min-height: 36px;
+    padding: 4px 6px;
+    font-size: 0.96rem;
   }
 
   .brand-link {
-    font-size: 0.94rem;
-    gap: 6px;
+    font-size: 0.86rem;
+    gap: 5px;
     min-width: 0;
   }
 
   .brand-icon {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
   }
 
   .brand-name {
-    font-size: 0.94rem;
+    font-size: 0.86rem;
     white-space: nowrap;
   }
 
@@ -222,13 +222,18 @@ body {
   }
 
   .header-actions {
-    gap: 5px;
+    gap: 4px;
   }
 
   .header-actions .btn-compact {
-    padding: 5px 8px;
-    font-size: 0.78rem;
-    min-height: 38px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
+    min-height: 36px;
+  }
+
+  .header-actions .notif-bell-btn {
+    min-width: 34px;
+    padding: 4px 5px;
   }
 }
 
@@ -3912,6 +3917,66 @@ main {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+.drawer-insight-card {
+  padding: 12px 13px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(240, 185, 74, 0.18), transparent 58%),
+    rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(240, 185, 74, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drawer-insight-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(240, 185, 74, 0.16);
+  color: #f5ca6b;
+  border: 1px solid rgba(240, 185, 74, 0.34);
+}
+
+.drawer-insight-refresh {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #c8d6ec;
+  border-radius: 999px;
+  padding: 3px 9px;
+  min-height: 28px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.drawer-insight-refresh:hover {
+  border-color: #f0b94a;
+  color: #ffffff;
+  background: rgba(240, 185, 74, 0.14);
+}
+
+.drawer-insight-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #d7e4f8;
+}
+
 /* ==========================================================================
    HERO v4.0 + PROYECTOR 3D DE EMBEDDINGS (<canvas width="402" height="515">)
    ========================================================================== */
@@ -5046,8 +5111,457 @@ input[type="checkbox"][switch][data-switch-fallback="1"]:checked::before {
   padding: 6px 10px;
 }
 
+.notif-bell-icon {
+  display: inline-block;
+  transform-origin: 50% 18%;
+}
+
 .notif-bell-btn[hidden] {
   display: none;
+}
+
+.notif-badge.is-gold {
+  background: linear-gradient(135deg, #f0b94a 0%, #f7d581 100%);
+  color: #061126;
+  box-shadow: 0 0 0 2px rgba(6, 17, 38, 0.55);
+}
+
+/* Popover abre desde su campana con curva elástica (modern-web-guidance: natural-interactions) */
+.notif-popover {
+  transform-origin: top right;
+}
+
+.notif-popover:is(:popover-open, .\:popover-open) {
+  animation: notif-fade-in 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notif-bell-btn:hover .notif-bell-icon {
+    animation: bell-chime 420ms ease-in-out;
+  }
+
+  .notif-popover:is(:popover-open, .\:popover-open) {
+    animation:
+      notif-pop-grow 280ms ease-out both,
+      notif-fade-in 160ms ease-out both;
+    animation:
+      notif-pop-grow 320ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both,
+      notif-fade-in 160ms ease-out both;
+  }
+}
+
+@keyframes notif-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes notif-pop-grow {
+  from {
+    scale: 0.9;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes bell-chime {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -14deg; }
+  55% { rotate: 12deg; }
+  80% { rotate: -6deg; }
+}
+
+/* Modo Descubrimiento sin sesión (estilo Spotify Premium adaptado a TuAsesorCM + Pulso CNSC) */
+.notif-popover.is-guest-discovery {
+  color-scheme: only dark;
+  width: min(396px, calc(100vw - 24px));
+  max-height: min(82dvh, 620px);
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #0d1629 0%, #070e1d 100%);
+  color: #f4f7fc;
+  border: 1px solid rgba(240, 185, 74, 0.34);
+  box-shadow: 0 28px 64px rgba(2, 6, 18, 0.72);
+}
+
+.notif-discovery-hero {
+  padding: 22px 20px 18px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(34, 211, 123, 0.14), transparent 56%),
+    radial-gradient(circle at 85% 20%, rgba(240, 185, 74, 0.14), transparent 52%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.notif-discovery-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f0b94a;
+}
+
+.notif-discovery-title {
+  margin: 0;
+  font: 700 1.32rem/1.18 "Fraunces", Georgia, serif;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.notif-discovery-desc {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #c2d1e8;
+  max-width: 34ch;
+}
+
+.notif-discovery-pill {
+  margin-top: 6px;
+  width: 100%;
+  max-width: 280px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #22d37b 0%, #1ed760 55%, #f0b94a 140%);
+  color: #05111f;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(30, 215, 96, 0.28);
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out, filter 160ms ease-out;
+}
+
+.notif-discovery-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(30, 215, 96, 0.38);
+  filter: brightness(1.05);
+}
+
+.notif-discovery-dismiss {
+  background: transparent;
+  border: 0;
+  color: #a9bbd6;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.notif-discovery-dismiss:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.notif-discovery-radar {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(4, 10, 22, 0.56);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notif-radar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notif-radar-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #d6e3f5;
+}
+
+.notif-radar-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #3ee08f;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(62, 224, 143, 0.14);
+}
+
+.notif-radar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notif-radar-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+
+.notif-radar-title {
+  font-size: 0.85rem;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.notif-radar-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #b5c6e0;
+}
+
+.notif-radar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(240, 185, 74, 0.12);
+  border: 1px solid rgba(240, 185, 74, 0.3);
+  color: #f5ca6b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.notif-radar-link:hover {
+  background: rgba(240, 185, 74, 0.22);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   ANIMACIONES PROFESIONALES DE PRIMER IMPACTO (modern-web-guidance: motion,
+   scroll-entry-exit-effects, natural-interactions) — 100 % compositor GPU
+   ========================================================================== */
+:where(button, .btn) {
+  transition:
+    transform 150ms ease-out,
+    scale 150ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+:where(button, .btn):active {
+  scale: 0.97;
+}
+
+.btn-primary-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Haz de brillo sutil al pasar el cursor sobre el botón principal */
+  .btn-primary-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.45) 50%, transparent 78%);
+    translate: -130% 0;
+    pointer-events: none;
+    transition: translate 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-primary-glow:hover::after,
+  .btn-primary-glow:focus-visible::after {
+    translate: 130% 0;
+  }
+
+  /* Coreografía escalonada de primer impacto en Hero (#inicio) */
+  #inicio.on .hero-stage {
+    position: relative;
+    overflow: hidden;
+    animation: hero-stage-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  #inicio.on .hero-stage::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(circle at 78% 18%, rgba(240, 185, 74, 0.16), transparent 38%),
+      radial-gradient(circle at 18% 82%, rgba(62, 224, 143, 0.11), transparent 36%);
+    pointer-events: none;
+    animation: hero-aura-in 950ms ease-out both;
+  }
+
+  #inicio.on .hero-content > .badge-pill {
+    animation: hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+  }
+
+  #inicio.on .hero-content > h1 {
+    animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+  }
+
+  #inicio.on .hero-content > .lead {
+    animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  }
+
+  #inicio.on .hero-content > .cta-row {
+    animation: hero-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  }
+
+  #inicio.on .hero-content > .hero-secondary-link {
+    animation: hero-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 310ms both;
+  }
+
+  #inicio.on .hero-content > .hero-trust-strip {
+    animation: hero-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 370ms both;
+  }
+
+  #inicio.on .hero-visual .visual-frame {
+    animation: hero-visual-in 720ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+  }
+
+  #inicio.on .hero-visual .floating-status-card {
+    animation: hero-badge-pop 560ms ease-out 420ms both;
+    animation: hero-badge-pop 640ms linear(0, 0.45 18%, 1.06 54%, 0.99 78%, 1) 420ms both;
+  }
+
+  #inicio.on .kpi-bridge .metric-item {
+    animation: hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 200ms ease-out, border-color 200ms ease-out;
+  }
+
+  #inicio.on .kpi-bridge .metric-item:nth-child(1) { animation-delay: 340ms; }
+  #inicio.on .kpi-bridge .metric-item:nth-child(2) { animation-delay: 410ms; }
+  #inicio.on .kpi-bridge .metric-item:nth-child(3) { animation-delay: 480ms; }
+  #inicio.on .kpi-bridge .metric-item:nth-child(4) { animation-delay: 550ms; }
+
+  #inicio.on .kpi-bridge .metric-item:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Destello metálico único en el acento dorado del titular */
+  #inicio.on .hero-stage .headline-accent {
+    background: linear-gradient(100deg, #f0b94a 0%, #fff0c2 46%, #f0b94a 72%, #e0a332 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gold-sheen-once 1.35s cubic-bezier(0.22, 1, 0.36, 1) 260ms 1 both;
+  }
+
+  /* Micro-elevación en tarjetas del portafolio y simuladores */
+  .service-card,
+  .promo-sim-item {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out, border-color 220ms ease-out;
+  }
+
+  .service-card:hover,
+  .promo-sim-item:hover {
+    transform: translateY(-4px);
+  }
+
+  /* Scroll-driven entry en tarjetas (modern-web-guidance: scroll-entry-exit-effects) */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    #inicio .service-card,
+    #inicio .promo-sim-item,
+    #inicio .executive-closing {
+      animation: card-scroll-enter auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+
+@keyframes hero-stage-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-aura-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-visual-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes hero-badge-pop {
+  from {
+    opacity: 0;
+    scale: 0.88;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes gold-sheen-once {
+  from {
+    background-position: 120% 50%;
+  }
+  to {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes card-scroll-enter {
+  from {
+    opacity: 0.25;
+    translate: 0 20px;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
 }
 
 .notif-badge {

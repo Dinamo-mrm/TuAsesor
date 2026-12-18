@@ -12,7 +12,13 @@ import { enhanceDeclarativeTabs } from './core/tabs.js';
 import { initChatbot } from './features/chatbot.js';
 import { initConsentBar } from './features/consent.js';
 import { destroyEmbeddingProjectors } from './features/embeddingProjector.js';
-import { refreshNotificationCenter, renderHabitosView, stopHabitScheduler } from './features/habitNotifier.js';
+import {
+  refreshNotificationCenter,
+  renderGuestNotificationPopover,
+  renderHabitosView,
+  setGuestDiscoverHandler,
+  stopHabitScheduler,
+} from './features/habitNotifier.js';
 import { destroyPromoSimulator, initPromoSimulator } from './features/promoSimulator.js';
 import { renderSocialNetworkView } from './features/socialNetwork.js';
 import { renderTiendaView } from './features/storePayments.js';
@@ -251,6 +257,57 @@ function initThemeToggle() {
   });
 }
 
+const DRAWER_INSIGHTS = [
+  {
+    tag: 'Hábito · Estilo Duolingo',
+    text: 'Estudiar 15 minutos diarios con racha activa retiene 3× más normativa CNSC que maratones de última hora.',
+  },
+  {
+    tag: '¿Sabías que…?',
+    text: 'En la mayoría de concursos CNSC, entre 0,5 y 4,5 puntos separan el primer puesto de quedar fuera del nombramiento directo.',
+  },
+  {
+    tag: 'Dato SIMO · VRM',
+    text: 'Un certificado laboral sin funciones claras o fechas exactas puede causar inadmisión inmediata en Verificación de Requisitos Mínimos.',
+  },
+  {
+    tag: '¿Sabías que…?',
+    text: 'Existen empleos Nivel Asistencial como CVC Secretario Cód. 4178 que no exigen experiencia laboral previa.',
+  },
+  {
+    tag: 'Impulso de Mérito',
+    text: 'La carrera administrativa no premia la suerte: premia el método, la constancia diaria y elegir estratégicamente tu vacante.',
+  },
+  {
+    tag: 'Pódcast · Spotify',
+    text: 'Puedes repasar preguntas de Juicio Situacional (PJS) en trayectos cortos escuchando Hablemos de Mérito.',
+  },
+  {
+    tag: 'Dato · Antecedentes',
+    text: 'Una acción de formación certificable bien soportada puede sumar hasta +10 puntos decisivos en Valoración de Antecedentes.',
+  },
+  {
+    tag: 'Reto 7 Minutos',
+    text: 'Completar hoy uno de los 11 simuladores de 7 minutos entrena tu lectura bajo presión y revela tus temas a reforzar.',
+  },
+];
+
+let lastDrawerInsightIdx = -1;
+
+function rotateDrawerInsight() {
+  const tagEl = $('drawer-insight-tag');
+  const textEl = $('drawer-insight-text');
+  if (!tagEl || !textEl || !DRAWER_INSIGHTS.length) return;
+  let nextIdx = Math.floor(Math.random() * DRAWER_INSIGHTS.length);
+  if (nextIdx === lastDrawerInsightIdx) {
+    nextIdx = (nextIdx + 1) % DRAWER_INSIGHTS.length;
+  }
+  lastDrawerInsightIdx = nextIdx;
+  const pick = DRAWER_INSIGHTS[nextIdx];
+  tagEl.textContent = pick.tag;
+  textEl.textContent = pick.text;
+}
+
 /**
  * Drawer móvil nativo con <dialog> + scroll-snap + IntersectionObserver (modern-web-guidance: navigation-drawer).
  */
@@ -258,11 +315,16 @@ function initMobileDrawer() {
   const drawer = $('mobile-drawer');
   const openBtn = $('drawer-open');
   const closeBtn = $('drawer-close');
+  const nextInsightBtn = $('drawer-insight-next');
   const scroller = drawer?.querySelector('.Drawer-scroller');
   const sheet = drawer?.querySelector('.Drawer-sheet');
   if (!drawer || !openBtn || !scroller || !sheet) return;
 
+  rotateDrawerInsight();
+  nextInsightBtn?.addEventListener('click', rotateDrawerInsight);
+
   const openDrawer = async () => {
+    rotateDrawerInsight();
     drawer.showModal();
     if (!CSS.supports?.('scroll-initial-target', 'nearest')) {
       scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
@@ -492,10 +554,7 @@ function updateNavAndHeader(activeView) {
         ['#servicios', 'Portafolio de Servicios'],
         ['#simulacro-promocional', 'Simuladores (7 min)'],
         ['#contacto', 'Contacto César Montes'],
-        ['#login', 'Iniciar sesión'],
-      ].forEach(([href, txt]) =>
-        el('a', txt, drawerLinks, { href, dataset: href === '#login' ? { openLogin: '1' } : undefined })
-      );
+      ].forEach(([href, txt]) => el('a', txt, drawerLinks, { href }));
     }
     drawerLinks.querySelectorAll('a').forEach((a) => {
       a.addEventListener('click', () => {
@@ -650,6 +709,11 @@ async function bootstrap() {
   initThemeToggle();
   initMobileDrawer();
   initLoginModal();
+  setGuestDiscoverHandler((reason) => {
+    destino = 'mio';
+    openLoginModal({ reason });
+  });
+  renderGuestNotificationPopover();
   initGlobalSearch();
   initAccessibleFormValidation();
   enhanceDeclarativeTabs();
@@ -692,8 +756,7 @@ async function bootstrap() {
       refreshNotificationCenter();
     } else {
       stopHabitScheduler();
-      const trigger = $('notif-trigger');
-      if (trigger) trigger.hidden = true;
+      renderGuestNotificationPopover();
     }
     renderRoute();
   });
