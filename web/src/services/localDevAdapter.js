@@ -197,5 +197,82 @@ export function createLocalDevBackend() {
       const res = await reqJson('/api/local/users');
       return res.items || [];
     },
+
+    async listPayments() {
+      const res = await reqJson('/api/local/payments');
+      return res.items || [];
+    },
+
+    async createPayment(payload) {
+      const res = await reqJson('/api/local/payments', { method: 'POST', body: payload });
+      return res.item || res;
+    },
+
+    async updatePaymentStatus(id, estado, mpPaymentId = '') {
+      await reqJson(`/api/local/payments/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: { estado, mpPaymentId },
+      });
+    },
+
+    async listNews() {
+      const res = await reqJson('/api/local/news');
+      return res.items || [];
+    },
+
+    async createNews(payload) {
+      const res = await reqJson('/api/local/news', { method: 'POST', body: payload });
+      return res.item;
+    },
+
+    async getHabitConfig() {
+      const res = await reqJson('/api/local/habits');
+      return res.item || null;
+    },
+
+    async saveHabitConfig(_uid, payload) {
+      const res = await reqJson('/api/local/habits', { method: 'PUT', body: payload });
+      return res.item;
+    },
+
+    async listSocialProfiles() {
+      const res = await reqJson('/api/local/social/profiles');
+      return res.items || [];
+    },
+
+    async upsertSocialProfile(_uid, payload) {
+      const res = await reqJson('/api/local/social/profile', { method: 'PUT', body: payload });
+      return res.item;
+    },
+
+    async listSocialConnections() {
+      const res = await reqJson('/api/local/social/connections');
+      return res.items || [];
+    },
+
+    async createSocialConnection(payload) {
+      const res = await reqJson('/api/local/social/connections', { method: 'POST', body: payload });
+      return res.item;
+    },
+
+    async acceptSocialConnection(id) {
+      const res = await reqJson(`/api/local/social/connections/${encodeURIComponent(id)}`, { method: 'PATCH', body: { estado: 'aceptada' } });
+      return res.item;
+    },
+
+    async listSocialPosts() {
+      const res = await reqJson('/api/local/social/posts');
+      return res.items || [];
+    },
+
+    async createSocialPost(payload) {
+      const res = await reqJson('/api/local/social/posts', { method: 'POST', body: payload });
+      return res.item;
+    },
+
+    async applaudSocialPost(id) {
+      const res = await reqJson(`/api/local/social/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: {} });
+      return res.item;
+    },
   };
 }

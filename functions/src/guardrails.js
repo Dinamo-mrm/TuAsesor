@@ -39,6 +39,12 @@ const DETERMINISTIC_FAQ = [
     externalLabel: 'Escuchar en Spotify ↗',
   },
   {
+    pattern: /mercado\s*pago|\bpse\b|\bnequi\b|efecty|tienda|comprar|pagar|pago/,
+    reply:
+      'Puedes adquirir nuestros planes (64 simulacros, diagnóstico HV/OPEC, auditoría SIMO, formación +10 pts o acompañamiento 360°) en la Tienda oficial con Mercado Pago (tarjeta, PSE, Nequi, Efecty) y seguimiento inmediato en Registros de Pago.',
+    action: 'tienda',
+  },
+  {
     pattern: /precio|costo|cuesta|valor|tarifa|cat[aá]logo|paquete|whatsapp/,
     reply:
       'Puedes consultar todos nuestros servicios individuales (auditoría OPEC/SIMO, simulacros, reclamaciones y mentoría) con tarifas actualizadas en nuestro catálogo oficial de WhatsApp (+57 317 687 1395).',
@@ -433,4 +439,58 @@ export function answerDeterministicFAQ(rawMessage) {
     action: 'agenda',
     tier: 'handoff',
   };
+}
+
+const ALLOWED_PAYMENT_GATEWAYS = new Set(['mercadopago', 'whatsapp_asistido', 'transferencia']);
+const ALLOWED_PAYMENT_METHODS = new Set(['mercadopago_checkout', 'pse', 'tarjeta', 'nequi', 'efecty', 'transferencia']);
+const ALLOWED_PAYMENT_STATES = new Set(['pendiente', 'en_proceso', 'aprobado', 'rechazado', 'reembolsado']);
+
+/**
+ * Valida estrictamente un payload de orden de pago / Mercado Pago (Zero-Trust).
+ * @param {unknown} body
+ * @returns {{ ok: boolean, error?: string, order?: object }}
+ */
+export function validatePaymentOrderPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { ok: false, error: 'Payload de orden de pago inválido.' };
+  }
+  const productoId = String(body.productoId || '').trim();
+  const productoNombre = String(body.productoNombre || '').trim().slice(0, 160);
+  const categoria = String(body.categoria || 'Servicios').trim().slice(0, 60);
+  const cantidad = Number.parseInt(body.cantidad ?? 1, 10);
+  const monto = Number(body.monto);
+  const pasarela = ALLOWED_PAYMENT_GATEWAYS.has(body.pasarela) ? body.pasarela : 'mercadopago';
+  const metodo = ALLOWED_PAYMENT_METHODS.has(body.metodo) ? body.metodo : 'mercadopago_checkout';
+  const notas = String(body.notas || '').trim().slice(0, 400);
+
+  if (!/^[a-z0-9_-]{2,64}$/i.test(productoId)) {
+    return { ok: false, error: 'Identificador de producto inválido.' };
+  }
+  if (productoNombre.length < 2) {
+    return { ok: false, error: 'Nombre de producto requerido.' };
+  }
+  if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 20) {
+    return { ok: false, error: 'La cantidad debe estar entre 1 y 20.' };
+  }
+  if (!Number.isFinite(monto) || monto < 1000 || monto > 100000000) {
+    return { ok: false, error: 'El monto debe estar entre $1.000 y $100.000.000 COP.' };
+  }
+  return {
+    ok: true,
+    order: {
+      productoId,
+      productoNombre,
+      categoria,
+      cantidad,
+      monto: Math.round(monto),
+      moneda: 'COP',
+      pasarela,
+      metodo,
+      notas,
+    },
+  };
+}
+
+export function isValidPaymentStatus(estado) {
+  return ALLOWED_PAYMENT_STATES.has(estado);
 }

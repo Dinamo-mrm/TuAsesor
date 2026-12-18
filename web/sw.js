@@ -1,8 +1,8 @@
 /**
- * Service Worker de Tú Asesor (PWA + Cache seguro de App Shell).
+ * Service Worker de TuAsesorCM (PWA + Cache seguro de App Shell v16).
  * Regla de privacidad: JAMÁS cachear /api/*, tokens Auth ni respuestas de Firestore con datos de usuario.
  */
-const CACHE_NAME = 'tuasesor-shell-v13';
+const CACHE_NAME = 'tuasesor-shell-v16';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,8 @@ const SHELL_ASSETS = [
   '/assets/app-icon.webp',
   '/src/app.js',
   '/src/core/dom.js',
+  '/src/core/charts.js',
+  '/src/core/formA11y.js',
   '/src/core/guardrails.js',
   '/src/core/tabs.js',
   '/src/core/cryptoVault.js',
@@ -24,6 +26,11 @@ const SHELL_ASSETS = [
   '/src/features/training.js',
   '/src/features/simulator.js',
   '/src/features/promoSimulator.js',
+  '/src/features/embeddingProjector.js',
+  '/src/features/storePayments.js',
+  '/src/features/postulationsEngine.js',
+  '/src/features/habitNotifier.js',
+  '/src/features/socialNetwork.js',
   '/src/features/wellnessCoach.js',
   '/src/features/adminCenter.js',
   '/src/features/courses.js',

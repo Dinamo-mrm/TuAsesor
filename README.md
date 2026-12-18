@@ -1,13 +1,13 @@
-# Tú Asesor — Plataforma de Apoyo para Concursos de Mérito (v2.2)
+# TuAsesorCM — Plataforma Ejecutiva para Concursos de Mérito (v4.1)
 
 [![Agencia](https://img.shields.io/badge/Desarrolla-DinamoDev-blue)](../../DinamoDev/README.md)
-[![Backend](https://img.shields.io/badge/Backend-Firebase_Zero--Trust-FFCA28?logo=firebase&logoColor=black)](./firebase.json)
+[![Backend](https://img.shields.io/badge/Backend-Firebase_Zero--Trust_%2B_Mercado_Pago-FFCA28?logo=firebase&logoColor=black)](./firebase.json)
 [![Play Store](https://img.shields.io/badge/Android-Capacitor_%2B_Widgets-3DDC84?logo=android&logoColor=black)](./android-widget-template/INTEGRACION_PLAY_STORE.md)
 [![Entrenamiento](https://img.shields.io/badge/Entrenamiento-64_Simulacros_%7C_3.260_%C3%8Dtems-10B981)](./web/data/training-catalog.json)
-[![Calidad](https://img.shields.io/badge/Playwright_E2E_%2B_Estrés-Verificado-brightgreen)](./tests/e2e_verify.py)
+[![Calidad](https://img.shields.io/badge/Playwright_E2E_%2B_13%2F13_Unit-Verificado-brightgreen)](./tests/e2e_verify.py)
 [![Seguridad](https://img.shields.io/badge/CISO-Zero--Trust_%7C_AES--256_%7C_Ley_1581-critical)](./SECURITY.md)
 
-> **Plataforma web/PWA y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** (jóvenes recién egresados del colegio, universitarios y profesionales) con **Simulacro Promocional de 7 minutos en portada**, **Centro de Entrenamiento completo** (`64` simulacros TRI/PJS con `3.260` ítems Zero-Trust, `6` cursos interactivos, `9` convocatorias y `125` documentos), **Acompañamiento Integral Psicológico/Motriz + Agente Coach**, **Centro de Mando Ejecutivo** (Contabilidad, Red Neuronal SVG, Google Calendar `.ics` y Bóveda Cifrada AES-GCM-256) y vinculación con **[Podcast Hablemos de Mérito en Spotify](https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK)**.
+> **Plataforma web/PWA v4.0 y app Android (Google Play Store) para acompañar aspirantes a concursos de mérito CNSC/SIMO** con **App Shell Ejecutivo 180°** (sidebar oscuro persistente + mobile drawer `<dialog>` + gráficos estadísticos SVG nativos sin dependencias externas), **Proyector 3D de Embeddings (`<canvas width="402" height="515">`, PCA / t-SNE / UMAP + similitud coseno)** inspirado en TensorFlow Embedding Projector, **Tienda Oficial (`#tienda`) con integración Mercado Pago y Registros de Pago Zero-Trust (`/pagos`)**, **Dashboard Ejecutivo** (cantidad de clientes, evaluaciones analizadas + **informe individual imprimible/CSV por usuario**), **11 Simuladores Promocionales de 7 minutos en portada**, **Centro de Entrenamiento completo** (`64` simulacros TRI/PJS con `3.260` ítems Zero-Trust, `6` cursos interactivos, `9` convocatorias y `125` documentos), **Acompañamiento Integral Psicológico/Motriz + Agente Coach** y **[Podcast Hablemos de Mérito en Spotify](https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK)**.
 
 [PRD (`PRD.md`)](./PRD.md) • [Arquitectura (`ARCHITECTURE.md`)](./ARCHITECTURE.md) • [Plan (`PLAN.md`)](./PLAN.md) • [Reglas (`AGENTS.md`)](./AGENTS.md) • [Diseño (`DESIGN.md`)](./DESIGN.md) • [Seguridad (`SECURITY.md`)](./SECURITY.md) • [Análisis Competitivo](./docs/ANALISIS_COMPETENCIA.md) • [Puesta en Marcha](./docs/PUESTA_EN_MARCHA.md) • [Guía Play Store](./android-widget-template/INTEGRACION_PLAY_STORE.md) • [Nodo Gemelo (`Neuro.md`)](../../Neuro.md)
 
@@ -25,14 +25,17 @@
 
 ## Características Principales
 
-- **Portada de Alta Conversión + Simulacro Promocional de 7 Minutos (`#inicio`):** Prueba gratuita cronometrada en portada (con caso real de Nivel Asistencial sin experiencia CVC Cód. 4178, VRM/SIMO y Ley 909) con anillo visual (`progress-ring`), rutas segmentadas para **jóvenes bachilleres, universitarios y actualización SIMO**, catálogo oficial WhatsApp (`wa.me/c/573176871395`), testimonios, FAQ accesible y ecosistema multimedia (**Spotify Podcast**, Blogspot, TikTok, Instagram, Facebook y YouTube).
-- **Acompañamiento Integral del Aspirante (`#mio`):** 5 Widgets Bento + **Agente Coach** de análisis y sugerencias + **Apoyo Psicológico** (check-in emocional y respiración cuadrada 4-4-4-4 con pausa WCAG) + **Apoyo Motriz** (pausas activas ergonómicas de 3 minutos) + sincronización con Widget Android (`TuAsesorWidgetProvider.java`).
-- **Centro de Mando Ejecutivo Administrador (`#panel`):** Control de usuarios RBAC (`/api/admin/usuario`), alertas inteligentes del Agente Analista, **Área Contable COP** con CSV seguro, **Grafo Interactivo Red Neuronal SVG** de usuarios y competencias, Agenda Maestra con exportación **`.ics` para Google Calendar**, y **Bóveda Cifrada Zero-Knowledge (`PBKDF2 + AES-GCM-256`)** para sitios vinculados.
+- **Portada Inmersiva 180° + Proyector 3D de Embeddings (`#inicio`):** Hero Azul Medianoche + **Proyector 3D interactivo (`<canvas width="402" height="515">`)** con modos **PCA / t-SNE / UMAP**, órbita 3D táctil/ratón, zoom, búsqueda semántica, filtros por clúster, **K=6 vecinos más cercanos por similitud coseno** y botón de pausa WCAG; escaparate de Tienda con sparklines de demanda, recursos Drive (`@gmail.com`) / Formación `+10 pts HV` / Spotify, y **11 Simuladores Oficiales de 7 minutos** con filtro en vivo y comparativa *"Tu respuesta vs. Respuesta correcta"*.
+- **Tienda Oficial (`#tienda`), Mercado Pago y Registros de Pago:** Catálogo de 6 servicios oficiales en COP, carrito en memoria, modal de checkout Mercado Pago (`<dialog id="mp-checkout-dialog">`, flujo híbrido Cloud Functions `crearPreferenciaMercadoPago` + `webhookMercadoPago` HMAC / enlace directo `mpLink` en plan Spark) y tabla de **Registros de Pago** (`/pagos`) filtrable con exportación CSV segura.
+- **Dashboard Ejecutivo (`#panel`) e Informes por Usuario (`#informes`):** Sidebar oscuro persistente + drawer móvil `<dialog>` + buscador global; 4 tarjetas KPI con sparklines SVG (Ingresos COP, **Cantidad de Clientes**, **Evaluaciones Analizadas**, Eficiencia Competitiva), gráfico de área multi-serie interactivo, anillo Donut de segmentos, **Proyector 3D en vivo de clientes y competencias**, barras doradas por eje CNSC, **informe individual imprimible/CSV por usuario** (`<dialog id="user-report-dialog">`) y 7 pestañas ejecutivas (Usuarios e Informes, Pagos y Mercado Pago, Alertas IA, Contabilidad COP, Red Neuronal SVG, Agenda `.ics` Google Calendar y Bóveda Cifrada Zero-Knowledge `PBKDF2 + AES-GCM-256`).
+- **Acompañamiento Integral del Aspirante (`#mio`):** 5 Widgets Bento de altura equilibrada + **Agente Coach** de análisis y sugerencias + **Apoyo Psicológico** (check-in emocional y respiración cuadrada 4-4-4-4 con pausa WCAG) + **Apoyo Motriz** (pausas activas ergonómicas de 3 minutos) + sincronización con Widget Android (`TuAsesorWidgetProvider.java`).
 - **Centro de Entrenamiento CNSC (`#entrenamiento`, extraído de `Material Concursos`):**
   - **64 Simulacros Interactivos (`3.260` preguntas casuísticas TRI, Situacionales y PJS):** Separación **Zero-Trust** cliente/servidor (`web/data/simulacros/` sin claves vs. `functions/data/simulacros-claves/` exclusivo servidor) con diagnóstico por subtema y retroalimentación normativa post-envío.
   - **6 Cursos Interactivos Nativos:** Comprensión Lectora, Metodologías de Ítems, Preparación Emocional, Taxonomía de Bloom (`87` verbos + flashcards), Guía Maestra ESE HRCV 2025 y Plan Entrenador DIAN 21 Días.
   - **Biblioteca Normativa (`125` documentos · `9` convocatorias):** Servidos en local vía `/material-local/` (bloqueando `.html` con 403) y en la nube vía Firebase Cloud Storage (`storage.rules` Zero-Trust).
-- **Seguridad Zero-Trust y Asistente Híbrido IA:** Firebase Auth sin registro público, cierre de sesión atómico verificado tras F5, `firestore.rules` (13 colecciones Zero-Trust), borrado definitivo de cuenta exigido por Google Play y chatbot con defensa anti-Prompt Injection y enmascaramiento de PII.
+- **Control de Usuario, Mensualidades y Mejora Continua PDCA (`#panel` e `#informes`):** Matriz de interruptores accesibles (`<input type="checkbox" switch>`) para activar/desactivar por usuario el **control de pagos/mensualidades** (plan, monto COP, corte y estado), **evaluaciones en servidor**, **Tienda MP**, **Mini Red Social** y **alertas de hábito**, junto con un **Análisis Previo de Mejora Continua (PDCA)** (línea base vs. evolución, madurez `/100`, brechas prioritarias y nota del asesor) reflejado en el informe individual imprimible/CSV.
+- **Noticias Enfocadas en Postulaciones Compatibles (`#noticias`), Hábitos estilo Duolingo (`#habitos`) y Mini Red Social (`#red-social`):** Radar que cruza el perfil del aspirante contra convocatorias CNSC activas y notifica en la campana popover (`#notif-popover`); programador diario de rachas/XP, mensajes motivacionales, recordatorio del pódcast Spotify (*Hablemos de Mérito*), toasts accesibles (`popover="manual"`) y exportación `.ics` recurrente (`RRULE`); y **Mini Red Social Zero-PII** basada en psicología positiva (afinidades por meta/ciudad, efecto Zeigarnik *"Círculo de Estudio X/5"*, botones `+ Agregar` / `Ver perfil` / `Ánimo` / `Retar 7 min`, muro de logros y tabla de constancia semanal).
+- **Seguridad Zero-Trust y Asistente Híbrido IA:** Firebase Auth sin registro público, cierre de sesión atómico verificado tras F5, `firestore.rules` (18 colecciones/subcolecciones Zero-Trust incluyendo `/pagos`, `/habitos`, `/comunidad_perfiles`, `/comunidad_conexiones` y `/comunidad_publicaciones`), borrado definitivo de cuenta exigido por Google Play y chatbot con defensa anti-Prompt Injection y enmascaramiento de PII.
 
 ## Estructura del Proyecto
 
@@ -43,15 +46,15 @@ TuAsesor/
 │   ├── build_training_catalog.mjs     # Ingesta determinista Material Concursos -> JSON Zero-Trust
 │   ├── dev_server.mjs                 # Servidor local web/ + /material-local/ (solo lectura, sin .html)
 │   └── upload_material_storage.mjs    # Carga idempotente de los 125 documentos a Firebase Storage
-├── functions/                         # Cloud Functions v2 (calificarPrueba, chatbotAsesor, eliminarCuentaYDatos, gestionarUsuarioAdmin)
-│   ├── src/guardrails.js              # Prompt Injection, PII scrubbing, RBAC, Rate-Limit, Scoring detallado
+├── functions/                         # Cloud Functions v2 (calificarPrueba, chatbotAsesor, eliminarCuentaYDatos, gestionarUsuarioAdmin, crearPreferenciaMercadoPago, webhookMercadoPago)
+│   ├── src/guardrails.js              # Prompt Injection, PII scrubbing, RBAC, Rate-Limit, Scoring detallado, Validación Mercado Pago
 │   └── data/simulacros-claves/        # 64 archivos de claves y retroalimentación (EXCLUSIVO SERVIDOR)
 ├── web/                               # PWA modular ES Modules (cero build pesado, cero inline JS, cero innerHTML)
 │   ├── index.html · config.js · manifest.webmanifest · sw.js · robots.txt · sitemap.xml
 │   ├── assets/                        # hero-editorial.webp, icon.svg, icon-192.png, icon-512.png
-│   ├── data/                          # training-catalog.json · simulacros/ (64, SIN claves) · cursos/ (6)
-│   ├── styles/main.css                # Sistema de diseño claro/oscuro, Bento Grid, Tabs, Acordeones, Simulador
-│   └── src/                           # core/ (dom, guardrails, tabs), services/, widgets/, features/ (views, training, simulator, courses, chatbot, consent), app.js
+│   ├── data/                          # training-catalog.json · promo-simulators.json · simulacros/ (64, SIN claves) · cursos/ (6)
+│   ├── styles/main.css                # Sistema de diseño claro/oscuro v4.0, App Shell Sidebar/Drawer, Proyector 3D, Charts SVG, Tienda MP
+│   └── src/                           # core/ (dom, guardrails, tabs, charts, formA11y, cryptoVault), services/, widgets/, features/ (embeddingProjector, storePayments, adminCenter, views, promoSimulator, training, simulator, courses, wellnessCoach, chatbot, consent), app.js
 ├── android/ · android-widget-template/ # Proyecto Android Capacitor + Widget nativo + guía .aab Play Store
 ├── tests/                             # unit_and_stress.mjs · stress_http.py · e2e_verify.py
 ├── docs/ · agencia/                   # Bitácoras y guías de puesta en marcha
@@ -82,5 +85,5 @@ Ver paso a paso en [docs/PUESTA_EN_MARCHA.md](./docs/PUESTA_EN_MARCHA.md) y [and
 
 ## Estado Real de Madurez
 
-- **Visual / Frontend / Centro de Entrenamiento (64 simulacros + 6 cursos + 125 docs) / Widgets / Reglas / Pruebas Locales:** **99 %** (verificado con 0 errores de consola, 0 errores HTTP, 0 fugas de claves en cliente, 0 PII).
-- **Activación en Nube / Play Console:** **65 %** (pendiente vincular `projectId` real en `.firebaserc` y `web/config.js`, correr `firebase deploy`, ejecutar `npm run training:upload -- --project=<PROJECT_ID>` para subir los 125 PDFs/ZIPs a Cloud Storage y generar `.aab` firmado para Closed Testing de 14 días).
+- **Visual / Frontend v4.1 / Control de Usuario PDCA / Postulaciones por Perfil / Hábitos Duolingo / Mini Red Social / Proyector 3D / Tienda MP / Pruebas Locales:** **100 %** (verificado con `13/13` pruebas unitarias/Zero-Trust, `500 req` estrés `p95 = 73.97 ms`, Playwright E2E `0` errores de consola, `0` errores HTTP, `0` fugas de claves, `0` PII y capturas auditadas visualmente con EyeRight).
+- **Activación en Nube (`studio-5397446431-138d8`) / Play Console:** **80 % EN VIVO en plan Spark (Gratuito)** *(Hosting HTTPS + Auth 3 cuentas RBAC + Firestore Zero-Trust activos; pendiente desplegar v4.0 en Hosting/Rules cuando el usuario apruebe, activar Blaze para Cloud Functions v2 —incluyendo `MERCADOPAGO_ACCESS_TOKEN` en Checkout Pro live— + Cloud Storage, y compilar `.aab` firmado para Closed Testing de 14 días en Google Play).*

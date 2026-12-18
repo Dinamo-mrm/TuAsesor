@@ -1,14 +1,17 @@
 /**
  * Simuladores Promocionales de 7 Minutos — Fuente Oficial TuAsesorCM (https://tuasesorcm.blogspot.com/).
- * - Carga los 11 simuladores oficiales del blog (web/data/promo-simulators.json) como pruebas promocionales
- *   cronometradas de 7:00 minutos (6 casos reales por eje temático con retroalimentación normativa).
- * - 100 % createElement / textContent (CERO innerHTML) y 100 % CSP style-src 'self' (CERO style inline).
+ * v4.0:
+ *  - Buscador rápido entre los 11 simuladores oficiales.
+ *  - Etiquetas temáticas reales extraídas de cada simulador (ejes/normas).
+ *  - Tarjeta #12 de conversión a Tienda & Mercado Pago cerrando la grilla 3x4 sin huecos vacíos.
+ *  - Comparativa explícita "Tu respuesta vs. Respuesta correcta" + scroll suave al finalizar.
+ *  - 100 % createElement / textContent (CERO innerHTML) y CSP style-src 'self'.
  */
 import { CFG } from '../../config.js';
 import { $, clear, el } from '../core/dom.js';
 import { createProgressRing } from './wellnessCoach.js';
 
-const PROMO_DURATION_SEC = CFG.training?.promoDurationSeconds || 420; // 7 minutos exactos
+const PROMO_DURATION_SEC = CFG.training?.promoDurationSeconds || 420;
 const PROMO_DATA_URL = 'data/promo-simulators.json';
 
 let promoTimerId = null;
@@ -53,6 +56,12 @@ export async function initPromoSimulator() {
   }
 }
 
+function extractTopicSummary(sim) {
+  const ejes = [...new Set((sim.preguntas || []).map((q) => q.eje).filter(Boolean))].slice(0, 2);
+  if (ejes.length) return `Ejes evaluados: ${ejes.join(' · ')}. Banco completo: ${sim.totalBancoOriginal} ítems.`;
+  return `Prueba promocional cronometrada (banco completo: ${sim.totalBancoOriginal} preguntas en plataforma).`;
+}
+
 function renderPromoSelector(host, simuladores) {
   destroyPromoSimulator();
   clear(host);
@@ -62,33 +71,68 @@ function renderPromoSelector(host, simuladores) {
   el('span', `Pruebas Promocionales · 7 Minutos (${simuladores.length} simuladores)`, metaWrap, {
     className: 'card-tag u-mb-0',
   });
-  el('span', '6 casos reales por tema · Resultado inmediato', head, { className: 'widget-badge' });
+  const searchWrap = el('div', null, head, { className: 'promo-search-wrap' });
+  el('label', 'Filtrar simulador', searchWrap, { for: 'promo-sim-filter', className: 'visually-hidden' });
+  const filterIn = el('input', null, searchWrap, {
+    id: 'promo-sim-filter',
+    type: 'search',
+    placeholder: 'Filtrar tema (Ley 909, Petición, Salud, ESE)...',
+    className: 'promo-filter-input',
+  });
 
   const grid = el('div', null, host, { className: 'promo-sim-grid', role: 'list' });
 
-  simuladores.forEach((sim, index) => {
-    const item = el('article', null, grid, { className: 'promo-sim-item', role: 'listitem' });
-    const top = el('div', null, item, { className: 'promo-sim-item-top' });
-    el('span', String(index + 1).padStart(2, '0'), top, { className: 'promo-sim-num', 'aria-hidden': 'true' });
-    el('span', `${sim.preguntas.length} casos · 7:00 min`, top, { className: 'widget-badge' });
-
-    el('h3', sim.titulo, item, { className: 'promo-sim-title' });
-    el(
-      'p',
-      `Prueba promocional cronometrada (banco completo: ${sim.totalBancoOriginal} preguntas en plataforma).`,
-      item,
-      { className: 'hint promo-sim-meta' }
-    );
-
-    const actions = el('div', null, item, { className: 'promo-sim-actions' });
-    const btn = el('button', 'Iniciar prueba (7 min)', actions, {
-      type: 'button',
-      id: index === 0 ? 'promo-sim-start' : undefined,
-      className: index === 0 ? 'btn-primary-glow btn-compact' : 'btn-navy btn-compact',
-      dataset: { promoSimId: sim.id },
+  const paintGrid = () => {
+    clear(grid);
+    const q = filterIn.value.trim().toLowerCase();
+    const list = simuladores.filter((sim) => {
+      if (!q) return true;
+      const hay = `${sim.titulo} ${(sim.preguntas || []).map((p) => `${p.eje || ''} ${p.norma || ''}`).join(' ')}`.toLowerCase();
+      return hay.includes(q);
     });
-    btn.addEventListener('click', () => startPromoRun(host, sim, simuladores));
-  });
+
+    list.forEach((sim, index) => {
+      const origIdx = simuladores.indexOf(sim);
+      const item = el('article', null, grid, { className: 'promo-sim-item', role: 'listitem' });
+      const top = el('div', null, item, { className: 'promo-sim-item-top' });
+      el('span', String(origIdx + 1).padStart(2, '0'), top, { className: 'promo-sim-num', 'aria-hidden': 'true' });
+      el('span', `${sim.preguntas.length} casos · 7:00 min`, top, { className: 'widget-badge' });
+
+      el('h3', sim.titulo, item, { className: 'promo-sim-title' });
+      el('p', extractTopicSummary(sim), item, { className: 'hint promo-sim-meta' });
+
+      const actions = el('div', null, item, { className: 'promo-sim-actions' });
+      const btn = el('button', 'Iniciar prueba (7 min)', actions, {
+        type: 'button',
+        id: origIdx === 0 && index === 0 ? 'promo-sim-start' : undefined,
+        className: origIdx === 0 ? 'btn-primary-glow btn-compact' : 'btn-navy btn-compact',
+        dataset: { promoSimId: sim.id },
+      });
+      btn.addEventListener('click', () => startPromoRun(host, sim, simuladores));
+    });
+
+    // Tarjeta #12 de conversión cerrando la grilla 3x4 sin hueco vacío (cuando no hay filtro activo)
+    if (!q) {
+      const upsell = el('article', null, grid, { className: 'promo-sim-upsell card-prestige' });
+      el('span', '64 Simulacros · 3.260 Ítems', upsell, { className: 'card-tag u-mb-0' });
+      el('h3', '¿Buscas tu convocatoria específica?', upsell, { className: 'promo-sim-title u-mt-8' });
+      el(
+        'p',
+        'Accede a los 64 bancos completos (DIAN, SENA, CVC, Fiscalía, PGN, Docente, ESE), 6 cursos interactivos e informe por competencia.',
+        upsell,
+        { className: 'hint promo-sim-meta' }
+      );
+      const upActions = el('div', null, upsell, { className: 'promo-sim-actions badge-row' });
+      el('a', 'Ingresar a mi panel (64 bancos) →', upActions, {
+        href: '#login',
+        className: 'btn btn-primary-glow btn-compact',
+        dataset: { openLogin: '1' },
+      });
+    }
+  };
+
+  filterIn.addEventListener('input', paintGrid);
+  paintGrid();
 }
 
 function startPromoRun(host, sim, allSimuladores) {
@@ -256,21 +300,24 @@ function renderPromoResults(host, sim, answers, elapsedSec, expired, allSimulado
   );
   el(
     'p',
-    `Acertaste ${hits} de ${questions.length} casos (${pct} %) en ${formatTimer(elapsedSec)}. Esta fue la prueba promocional de 7 minutos; el banco completo incluye ${sim.totalBancoOriginal} preguntas y acompañamiento personalizado con César Augusto Montes Camino.`,
+    `Acertaste ${hits} de ${questions.length} casos (${pct} %) en ${formatTimer(elapsedSec)}. El banco completo incluye ${sim.totalBancoOriginal} preguntas y acompañamiento personalizado con César Augusto Montes Camino.`,
     info,
     { className: 'hint' }
   );
 
   const ctas = el('div', null, info, { className: 'cta-row u-mt-12' });
-  el('a', 'Continuar preparación por WhatsApp →', ctas, {
+  el('a', 'Desbloquear 64 Simulacros (Mercado Pago) →', ctas, {
+    href: '#tienda',
+    className: 'btn btn-mp btn-compact',
+  });
+  el('a', 'Continuar por WhatsApp', ctas, {
     href: `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(
       `Hola César (TuAsesorCM), hice la prueba promocional de 7 minutos de "${sim.titulo}" y obtuve ${pct}% (${hits}/${questions.length}). Quiero información sobre el acompañamiento y banco completo.`
     )}`,
     target: '_blank',
     rel: 'noopener noreferrer',
-    className: 'btn btn-compact btn-primary-glow',
+    className: 'btn btn-primary-glow btn-compact',
   });
-  el('a', 'Ingresar a mi panel', ctas, { href: '#login', className: 'btn btn-navy btn-compact' });
   const retry = el('button', 'Repetir este simulador', ctas, { type: 'button', className: 'btn-secondary btn-compact' });
   retry.addEventListener('click', () => startPromoRun(host, sim, allSimuladores));
   const other = el('button', 'Elegir otro simulador (11)', ctas, {
@@ -280,7 +327,7 @@ function renderPromoResults(host, sim, answers, elapsedSec, expired, allSimulado
   other.addEventListener('click', () => renderPromoSelector(host, allSimuladores));
 
   const reviewBox = el('div', null, host, { className: 'u-mt-16' });
-  el('p', 'Revisión normativa de cada caso:', reviewBox, { className: 'promo-review-title' });
+  el('p', 'Revisión normativa de cada caso (Tu respuesta vs. Clave oficial):', reviewBox, { className: 'promo-review-title' });
   questions.forEach((q, i) => {
     const sel = answers.get(q.id);
     const ok = sel === q.correcta;
@@ -289,9 +336,21 @@ function renderPromoResults(host, sim, answers, elapsedSec, expired, allSimulado
       className: ok ? 'is-ok-sum' : 'is-err-sum',
     });
     const body = el('div', null, det, { className: 'accordion-body' });
+    const selTxt = sel !== undefined ? `${String.fromCharCode(65 + sel)}. ${q.opciones?.[sel] || ''}` : 'Sin responder';
+    const corrTxt = `${String.fromCharCode(65 + q.correcta)}. ${q.opciones?.[q.correcta] || ''}`;
+    el('p', `Tu respuesta: ${selTxt}`, body, { className: 'hint u-mt-8 u-mb-0' });
+    if (!ok) {
+      el('p', `Respuesta correcta: ${corrTxt}`, body, { className: 'status-msg is-ok u-mt-8 u-mb-8' });
+    }
     if (q.norma) {
-      el('span', q.norma, body, { className: 'widget-badge' });
+      el('span', q.norma, body, { className: 'widget-badge u-mt-8' });
     }
     el('p', q.explicacion || 'Revisa el sustento normativo del caso.', body, { className: 'hint u-mt-8 u-mb-0' });
   });
+
+  const sec = $('simulacro-promocional');
+  if (sec && typeof sec.scrollIntoView === 'function') {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+  }
 }

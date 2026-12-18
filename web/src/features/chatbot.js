@@ -1,12 +1,15 @@
 /**
  * Asistente Híbrido (Capa 1 determinista + Capa 2 Cloud Function con guardrails IA).
- * Cero innerHTML, cero estilos inline (CSP style-src 'self' estricto) y validación https:// en enlaces.
+ * v4.0: botón explícito de cierre (✕), soporte tecla Esc, chip Tienda/Mercado Pago,
+ * y botón CTA explícito en lugar de redirección automática cuando el usuario no ha iniciado sesión.
+ * Cero innerHTML, cero estilos inline (CSP style-src 'self' estricto).
  */
 import { CFG } from '../../config.js';
 import { $, clear, el } from '../core/dom.js';
 import { api } from '../services/api.js';
 
 const QUICK_CHIPS = [
+  { label: 'Tienda y Mercado Pago', prompt: 'Quiero ver la tienda y pagar con Mercado Pago' },
   { label: '+10 pts HV (Formación)', prompt: '+10 pts HV (Formación)' },
   { label: 'Material Drive (Gmail)', prompt: 'Material Drive (Gmail)' },
   { label: 'Audios Spotify', prompt: 'Audios Spotify' },
@@ -16,14 +19,26 @@ const QUICK_CHIPS = [
 ];
 
 export function initChatbot({ onNavigate }) {
+  const botDetails = $('bot');
   const log = $('chat-log');
   const chipsBox = $('chat-chips');
   const form = $('chat-form');
   const input = $('chat-input');
   const sendBtn = $('chat-send');
+  const closeBtn = $('chat-close-btn');
   if (!log || !form || !input) return;
 
-  const appendBubble = (text, { isUser = false, meta = null, ctaLabel = null, ctaUrl = null } = {}) => {
+  closeBtn?.addEventListener('click', () => {
+    if (botDetails) botDetails.open = false;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && botDetails?.open) {
+      botDetails.open = false;
+    }
+  });
+
+  const appendBubble = (text, { isUser = false, meta = null, ctaLabel = null, ctaUrl = null, navAction = null } = {}) => {
     const bubble = el('div', null, log, {
       className: isUser ? 'chat-bubble is-user' : 'chat-bubble chat-msg-bot',
     });
@@ -36,6 +51,13 @@ export function initChatbot({ onNavigate }) {
         href: ctaUrl,
       });
     }
+    if (navAction && typeof onNavigate === 'function') {
+      const goBtn = el('button', ctaLabel || `Abrir ${navAction} →`, bubble, {
+        type: 'button',
+        className: 'btn-secondary btn-compact chat-cta-link',
+      });
+      goBtn.addEventListener('click', () => onNavigate(navAction));
+    }
     if (meta) {
       el('small', meta, bubble, { className: 'chat-meta' });
     }
@@ -44,7 +66,7 @@ export function initChatbot({ onNavigate }) {
   };
 
   appendBubble(
-    'Hola, soy el Asistente de Tú Asesor. Elige un atajo para formación (+10 pts HV), Drive (@gmail.com), Spotify, catálogo o escribe "DIAN — Día 1".'
+    'Hola, soy el Asistente de TuAsesorCM. Elige un atajo para Tienda/Mercado Pago, formación (+10 pts HV), Drive (@gmail.com), Spotify o escribe "DIAN — Día 1".'
   );
 
   if (chipsBox) {
@@ -88,16 +110,24 @@ export function initChatbot({ onNavigate }) {
         log.scrollTop = log.scrollHeight;
       }
       if (res.action && typeof onNavigate === 'function') {
-        if (!api.user && res.action !== 'privacidad' && res.action !== 'noticias') {
-          appendBubble('Inicia sesión para abrir esta sección.');
+        const isPublicAction = res.action === 'privacidad' || res.action === 'inicio';
+        if (!api.user && !isPublicAction) {
+          appendBubble('Inicia sesión para abrir esta sección protegida.', {
+            ctaLabel: 'Iniciar sesión →',
+            navAction: res.action,
+          });
+        } else {
+          const targetAction = res.action;
+          setTimeout(() => {
+            if (isPublicAction || api.user) onNavigate(targetAction);
+          }, 650);
         }
-        setTimeout(() => onNavigate(res.action), 650);
       }
       if (res.tier === 'handoff') {
         appendBubble('¿Prefieres atención directa de un asesor humano?', {
           ctaLabel: `Hablar por WhatsApp (${CFG.contact.whatsappDisplay}) ↗`,
           ctaUrl: `https://wa.me/${CFG.contact.whatsappNumber}?text=${encodeURIComponent(
-            `Hola, vengo desde Tú Asesor con esta consulta: ${text.slice(0, 140)}`
+            `Hola, vengo desde TuAsesorCM con esta consulta: ${text.slice(0, 140)}`
           )}`,
         });
       }
@@ -114,7 +144,6 @@ export function initChatbot({ onNavigate }) {
     submitMessage();
   });
 
-  // Protección IME: nunca enviar mientras el usuario compone caracteres acentuados
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();

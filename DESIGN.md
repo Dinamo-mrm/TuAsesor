@@ -1,4 +1,4 @@
-# DESIGN.md — Sistema de Diseño Ejecutivo de Tú Asesor (v2.2)
+# DESIGN.md — Sistema de Diseño Ejecutivo de TuAsesorCM (v4.1 — Giro 180° + Hábitos + Comunidad)
 
 > [!IMPORTANT]
 > **Fuente única de verdad de Diseño y UI (`DESIGN_SYSTEM` canónico).**  
@@ -72,6 +72,21 @@
   6. **Prueba Social Editorial (`FinAcc`/`Strategix`) + Acordeón FAQ Exclusivo:** Testimonios `<figure>` con comillas doradas `“`, 5 estrellas y monogramas (`AS`, `TP`) al lado de `<details name="faq-cnsc">`.
   7. **Cierre Ejecutivo `.executive-closing` + Footer Institucional Multi-Columna (`.site-footer` 4 columnas en `#050f22` estilo `Antix-R`/`Strategix`/`FinAcc`).**
 - **SEO Técnico y Semántico:** `<link rel="canonical">`, `robots`, `<link rel="preload" as="image" fetchpriority="high">`, Open Graph / Twitter Card con URL absoluta WebP, `@graph` Schema.org JSON-LD (`EducationalOrganization`, `WebSite`, `ItemList`, `FAQPage`), `robots.txt`, `sitemap.xml` con `xmlns:image`, y sincronización dinámica de `<title>` y `meta[name="description"]` por vista SPA en `web/src/app.js`.
+
+## 7. Giro 180° de Interfaz Ejecutiva, Proyector 3D y Tienda Mercado Pago (v4.0)
+- **Referentes Analizados (4 Dashboards Adjuntos del Cliente):** `Quantro` (sidebar oscuro persistente + tarjeta KPI principal invertida + gráfico área con píldoras segmentadas + Donut + tablas con avatares y estados), `Luxury Store Admin` (topografía oscura con sparklines por producto y gráficos multi-serie), `ServiceFlow` (mapa interactivo inmersivo + alertas + anillo de eficiencia) y `Gold & Obsidian` (barras verticales doradas con degradado sobre obsidiana).
+- **App Shell 180° (`web/index.html` + `web/styles/main.css` + `web/src/app.js`):**
+  - **Escritorio autenticado (`>= 1024px`):** Sidebar izquierdo oscuro fijo (`248px`, `color-scheme: only dark`, gradiente `#061229 → #091834`, tarjeta promocional `Plan 360° · Mercado Pago`) + Topbar con buscador contextual (`#global-search-form`) y chip de rol (`#user-badge`).
+  - **Móvil (`<= 1023px`):** `<dialog id="mobile-drawer" class="Drawer">` siguiendo `modern-web-guidance: navigation-drawer` (`showModal()`, scroll-snap 2 paradas, `100svh`, animación `scroll-timeline` con `@supports` + fallback JS, `IntersectionObserver` y gesto swipe-to-close sin bloquear la vista).
+- **Motor Nativo de Gráficos Estadísticos SVG (`web/src/core/charts.js`):** Cero dependencias externas y 100 % CSP-safe (`style-src 'self'`): `createSparklineSvg`, `createAreaMultiChart` (multi-serie con tooltip `aria-live="polite"` y etiquetas X sin recorte), `createDonutChart` (anillo segmentado + leyenda porcentual) y `createBarChart` (barras doradas verticales y barras horizontales).
+- **Proyector 3D de Embeddings (`web/src/features/embeddingProjector.js`):** Implementación nativa inspirada en [TensorFlow Embedding Projector](https://projector.tensorflow.org/) con `<canvas width="402" height="515" class="embedding-projector-canvas">` (dimensiones exactas sin `style=""` inline), 112+ vectores 12D del dominio CNSC + aspirantes reales, transiciones suaves entre **PCA**, **t-SNE** y **UMAP**, órbita 3D, zoom, búsqueda, filtros por clúster, cálculo real de **K=6 vecinos más cercanos por similitud coseno**, pausa WCAG 2.2.2 y respeto estricto de `prefers-reduced-motion`.
+- **Tienda Oficial (`#tienda`), Mercado Pago e Informes por Usuario:** Botón `.btn-mp` (`#009ee3`, contraste AA), modal `<dialog id="mp-checkout-dialog">` y `<dialog id="user-report-dialog">` con `closedby="any"` + fallback de clic en backdrop (`modern-web-guidance: light-dismiss-a-dialog`), sincronización accesible de errores `:user-invalid` ↔ `aria-invalid` (`modern-web-guidance: accessible-error-announcement`) y estilos `@media print` limpios para impresión de reportes por usuario.
+
+## 8. Patrones de Control de Usuario, Notificaciones, Hábitos Duolingo y Psicología Social (v4.1)
+- **Interruptores Accesibles (`modern-web-guidance: switch`):** `<input type="checkbox" switch>` con `accent-color: var(--acc)`, `:focus-visible` (`outline: 3px solid var(--focus-ring); outline-offset: 4px;`) y mejora progresiva CSP-safe `enhanceAccessibleSwitches()` (`role="switch"` + `data-switch-fallback="1"` en Chrome/Edge/Firefox sin CDN externos).
+- **Campana Popover Adaptativa (`modern-web-guidance: viewport-aware-dropdowns`):** `#notif-trigger` (`popovertarget="notif-popover"`, sin `role="menu"` ni `aria-haspopup`) + `#notif-popover` (`popover="auto"`) con `position-area: block-end span-inline-start` y `position-try-fallbacks` protegidos dentro de `@supports (position-area: block-end)` y fallback `@supports not` fijo en esquina superior derecha.
+- **Notificaciones Toast Persistentes (`modern-web-guidance: persistent-toast-notifications`):** Contenedor permanente `#toast-region` (`role="region"`), toasts `popover="manual"` con cierre explícito `popovertargetaction="hide"`, supresión automática cuando hay `<dialog open>`, `ariaNotify()` con región `aria-live="polite"` preexistente, `transition-behavior: allow-discrete` independiente tras `transition`, pausa al recibir foco y apilado vertical sin solapamiento.
+- **Psicología Positiva en Mini Red Social (`#red-social`):** Efecto Zeigarnik (`<progress class="social-goal-progress">` *"Tu Círculo de Estudio: X de 5"*), Similitud-Atracción (tarjetas ordenadas por `% afinidad`), Reciprocidad (`+ Agregar`, `Ánimo`, `Retar 7 min`), tabla de constancia amable y ficha pública opt-in cero PII (Ley 1581).
 
 
 

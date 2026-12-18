@@ -1,17 +1,21 @@
 /**
- * Orquestador principal SPA de Tú Asesor (v2.2).
- * - Enrutamiento seguro preservando destino pre-login.
+ * Orquestador principal SPA de TuAsesorCM (v4.0 — Dashboard 180°, Proyector 3D, Tienda & Mercado Pago).
+ * - Enrutamiento seguro preservando destino pre-login (14 vistas data-view).
  * - Fix P0: botón Cerrar sesión ejecuta await api.logout() de forma atómica.
- * - Tema claro / oscuro / sistema con persistencia sin PII.
- * - Simulacro promocional de 7 minutos en portada + fallback de scroll progress y reveals
- *   cumpliendo modern-web-guidance (scroll-progress-indicator, scroll-entry-exit-effects, motion).
- * - Registro seguro de Service Worker PWA.
+ * - Drawer móvil accesible (modern-web-guidance: navigation-drawer con <dialog> + scroll-snap + IntersectionObserver).
+ * - Sincronización ARIA de errores de formulario (accessible-error-announcement).
+ * - Proyector 3D de Embeddings en Canvas (<canvas width="402" height="515">).
  */
 import { $, clear, el, runViewTransition } from './core/dom.js';
+import { closeTopLayer, enableDialogLightDismiss, initAccessibleFormValidation } from './core/formA11y.js';
 import { enhanceDeclarativeTabs } from './core/tabs.js';
 import { initChatbot } from './features/chatbot.js';
 import { initConsentBar } from './features/consent.js';
+import { destroyEmbeddingProjectors } from './features/embeddingProjector.js';
+import { refreshNotificationCenter, renderHabitosView, stopHabitScheduler } from './features/habitNotifier.js';
 import { destroyPromoSimulator, initPromoSimulator } from './features/promoSimulator.js';
+import { renderSocialNetworkView } from './features/socialNetwork.js';
+import { renderTiendaView } from './features/storePayments.js';
 import {
   destroyTrainingSubmodules,
   initLandingTrainingPreview,
@@ -25,6 +29,7 @@ import {
   renderInformesView,
   renderLoginView,
   renderMiPanelView,
+  renderNoticiasView,
   renderPerfilView,
   renderPruebasView,
 } from './features/views.js';
@@ -35,51 +40,93 @@ const PROTECTED_VIEWS = {
   mio: 'Mi panel',
   entrenamiento: 'Entrenamiento',
   pruebas: 'Pruebas',
-  perfil: 'Perfil',
-  encaje: 'Encaje',
-  agenda: 'Agenda',
+  tienda: 'Tienda y Pagos',
+  habitos: 'Hábitos & Alertas',
+  'red-social': 'Comunidad',
+  noticias: 'Postulaciones',
   informes: 'Informes',
-  noticias: 'Noticias',
-  panel: 'Centro de mando',
+  agenda: 'Agenda',
+  perfil: 'Perfil',
+  encaje: 'Encaje OPEC',
+  panel: 'Dashboard Ejecutivo',
 };
 
-const PUBLIC_VIEWS = new Set(['inicio', 'login', 'privacidad', 'eliminar-cuenta']);
-const LANDING_ANCHORS = new Set([
-  'servicios',
-  'simulacro-promocional',
-  'contacto',
-]);
+const PUBLIC_VIEWS = new Set(['inicio', 'privacidad', 'eliminar-cuenta']);
+const LANDING_ANCHORS = new Set(['servicios', 'simulacro-promocional', 'contacto']);
+
 const VIEW_SEO = {
   inicio: {
     title: 'TuAsesorCM | Portafolio de Servicios y Simuladores 7 Minutos — Concursos de Mérito',
     description:
       'Transforma tu futuro: gana tu concurso de mérito en Colombia con estrategia, no con suerte. Diagnóstico estratégico de perfil, preparación enfocada al manual de funciones, acompañamiento personalizado y 11 simuladores de prueba de 7 minutos.',
   },
+  tienda: {
+    title: 'Tienda Oficial y Mercado Pago | TuAsesorCM',
+    description:
+      'Adquiere acceso a 64 simulacros CNSC, auditoría SIMO, formación certificable (+10 pts HV) y acompañamiento 360° con Mercado Pago y registro de pagos.',
+  },
   login: {
-    title: 'Iniciar sesión | Tú Asesor CNSC',
-    description: 'Accede de forma segura a tu panel de seguimiento, simulacros CNSC, bienestar y agenda personalizada.',
+    title: 'Iniciar sesión | TuAsesorCM',
+    description: 'Accede de forma segura a tu panel de seguimiento, simulacros CNSC, bienestar, pagos y agenda personalizada.',
   },
   entrenamiento: {
-    title: 'Centro de Entrenamiento CNSC (64 Simulacros) | Tú Asesor',
+    title: 'Centro de Entrenamiento CNSC (64 Simulacros) | TuAsesorCM',
     description: 'Entrena con 64 simulacros (3.260 preguntas TRI), 6 cursos interactivos y 125 documentos normativos.',
   },
   pruebas: {
-    title: 'Portal de Pruebas Evaluadas en Servidor | Tú Asesor',
+    title: 'Portal de Pruebas Evaluadas en Servidor | TuAsesorCM',
     description: 'Presenta pruebas cronometradas CNSC con calificación segura en servidor y reporte inmediato.',
   },
   mio: {
-    title: 'Mi Panel y Bienestar Integral | Tú Asesor',
+    title: 'Mi Panel y Bienestar Integral | TuAsesorCM',
     description: 'Gestiona tu racha de estudio, tareas OPEC, apoyo emocional/motriz y análisis personalizado.',
   },
+  perfil: {
+    title: 'Mi Perfil y Seguridad | TuAsesorCM',
+    description: 'Actualiza tu perfil profesional CNSC, privacidad Ley 1581 y seguridad de cuenta.',
+  },
+  encaje: {
+    title: 'Simulador de Encaje OPEC | TuAsesorCM',
+    description: 'Calcula tu afinidad orientadora frente a niveles Asistencial, Técnico y Profesional CNSC.',
+  },
+  agenda: {
+    title: 'Agenda y Sesiones 1:1 | TuAsesorCM',
+    description: 'Programa asesorías, revisiones SIMO y sincroniza tus citas en Google Calendar.',
+  },
+  informes: {
+    title: 'Informes y Evaluaciones Analizadas | TuAsesorCM',
+    description: 'Consulta estadísticas de evaluaciones analizadas, mejora continua PDCA e informes individuales por usuario.',
+  },
+  habitos: {
+    title: 'Hábitos, Racha y Alertas CNSC | TuAsesorCM',
+    description: 'Programa tus alertas diarias estilo Duolingo con noticias de postulaciones, motivación y recordatorios del pódcast Hablemos de Mérito.',
+  },
+  'red-social': {
+    title: 'Comunidad y Círculo de Mérito | TuAsesorCM',
+    description: 'Conecta con aspirantes de tu misma convocatoria CNSC, envía ánimo, celebra rachas y crece en comunidad.',
+  },
+  noticias: {
+    title: 'Postulaciones Compatibles con tu Perfil | TuAsesorCM',
+    description: 'Radar actualizado de convocatorias y noticias CNSC donde puedes aplicar según tu formación y experiencia.',
+  },
+  noticias: {
+    title: 'Noticias y Convocatorias CNSC | TuAsesorCM',
+    description: 'Actualizaciones curadas de convocatorias y cronogramas del mérito público en Colombia.',
+  },
+  panel: {
+    title: 'Dashboard Ejecutivo y Centro de Mando | TuAsesorCM',
+    description: 'Analítica de clientes, evaluaciones, registros de pago Mercado Pago, Proyector 3D y bóveda AES-256.',
+  },
   privacidad: {
-    title: 'Política de Privacidad (Ley 1581 de 2012) | Tú Asesor',
-    description: 'Tratamiento transparente de datos personales, derechos ARCO y seguridad Zero-Trust en Tú Asesor.',
+    title: 'Política de Privacidad (Ley 1581 de 2012) | TuAsesorCM',
+    description: 'Tratamiento transparente de datos personales, derechos ARCO y seguridad Zero-Trust en TuAsesorCM.',
   },
   'eliminar-cuenta': {
-    title: 'Eliminación de Cuenta y Datos Personales | Tú Asesor',
+    title: 'Eliminación de Cuenta y Datos Personales | TuAsesorCM',
     description: 'Solicita el borrado inmediato y atómico de tu cuenta y registros conforme a Ley 1581 y Google Play.',
   },
 };
+
 const THEME_KEY = 'ta-theme';
 
 function updateSeoMeta(view) {
@@ -90,6 +137,85 @@ function updateSeoMeta(view) {
 }
 
 let destino = 'mio';
+let loginModalEl = null;
+let wasLogged = false;
+let loggingOut = false;
+
+function openLoginModal({ reason = '' } = {}) {
+  if (api.user && api.profile) {
+    const next = destino && PROTECTED_VIEWS[destino] ? destino : 'mio';
+    destino = 'mio';
+    navigateTo(next);
+    return;
+  }
+  const modal = loginModalEl || $('login-modal');
+  if (!modal) return;
+  loginModalEl = modal;
+
+  const sub = $('login-modal-subtitle');
+  if (sub) {
+    sub.textContent =
+      reason ||
+      'Ingresa con tu usuario o correo autorizado para acceder a tu panel, simulacros y acompañamiento.';
+  }
+
+  renderLoginView({
+    onLoginSuccess: async () => {
+      await closeTopLayer(modal, 'authenticated');
+      const next = destino && PROTECTED_VIEWS[destino] ? destino : 'mio';
+      destino = 'mio';
+      navigateTo(next);
+    },
+  });
+
+  if (!modal.open) {
+    modal.showModal();
+  }
+  requestAnimationFrame(() => {
+    const emailInput = $('login-email');
+    if (emailInput && document.activeElement !== emailInput) {
+      emailInput.focus();
+    }
+  });
+}
+
+function initLoginModal() {
+  const modal = $('login-modal');
+  if (!modal) return;
+  loginModalEl = modal;
+  enableDialogLightDismiss(modal);
+
+  const closeBtn = $('login-modal-close');
+  closeBtn?.addEventListener('click', () => {
+    closeTopLayer(modal, 'dismissed');
+  });
+
+  // Regla modern-web-guidance (dialog): leer y limpiar siempre dialog.returnValue al cerrar
+  modal.addEventListener('close', () => {
+    const rv = modal.returnValue;
+    modal.returnValue = '';
+    if (rv !== 'authenticated' && !(api.user && api.profile)) {
+      const currentRaw = location.hash.replace(/^#/, '');
+      if (currentRaw === 'login' || PROTECTED_VIEWS[currentRaw]) {
+        history.replaceState(null, '', '#inicio');
+      }
+    }
+  });
+
+  // Interceptar cualquier enlace a #login o [data-open-login] para abrir la ventana flotante sin perder la portada
+  document.addEventListener('click', (event) => {
+    const trigger = event.target?.closest?.('a[href="#login"], [data-open-login]');
+    if (!trigger) return;
+    event.preventDefault();
+    const drawer = $('mobile-drawer');
+    if (drawer?.open) {
+      drawer.close();
+      $('drawer-open')?.setAttribute('aria-expanded', 'false');
+    }
+    destino = 'mio';
+    openLoginModal();
+  });
+}
 
 function initThemeToggle() {
   const btn = $('theme-toggle');
@@ -101,6 +227,7 @@ function initThemeToggle() {
     }
     if (btn) {
       btn.textContent = mode === 'dark' ? 'Tema: Oscuro' : mode === 'light' ? 'Tema: Claro' : 'Tema: Auto';
+      btn.setAttribute('aria-label', `Cambiar tema visual (actual: ${mode})`);
     }
   };
   let saved = 'auto';
@@ -125,10 +252,119 @@ function initThemeToggle() {
 }
 
 /**
- * Fallback ligero para scroll-progress-indicator y scroll-entry-exit-effects
- * cuando el navegador aún no soporta CSS Scroll-Driven Animations.
- * En navegadores modernos el efecto corre 100 % en CSS compositor sin listeners JS.
+ * Drawer móvil nativo con <dialog> + scroll-snap + IntersectionObserver (modern-web-guidance: navigation-drawer).
  */
+function initMobileDrawer() {
+  const drawer = $('mobile-drawer');
+  const openBtn = $('drawer-open');
+  const closeBtn = $('drawer-close');
+  const scroller = drawer?.querySelector('.Drawer-scroller');
+  const sheet = drawer?.querySelector('.Drawer-sheet');
+  if (!drawer || !openBtn || !scroller || !sheet) return;
+
+  const openDrawer = async () => {
+    drawer.showModal();
+    if (!CSS.supports?.('scroll-initial-target', 'nearest')) {
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+    scroller.scrollTo({ left: 0, behavior: 'auto' });
+  };
+
+  const closeDrawer = () => {
+    scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+  };
+
+  if (!CSS.supports?.('animation-timeline: scroll()')) {
+    scroller.addEventListener(
+      'scroll',
+      () => {
+        const ratio = sheet.offsetWidth ? 1 - scroller.scrollLeft / sheet.offsetWidth : 0;
+        drawer.style.setProperty('--drawer-backdrop', String(Math.max(0, Math.min(1, ratio))));
+      },
+      { passive: true }
+    );
+  }
+
+  if ('IntersectionObserver' in window) {
+    const visibleThreshold = 1 / Math.max(320, window.innerWidth);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
+          drawer.close();
+          openBtn.setAttribute('aria-expanded', 'false');
+        } else if (entry.intersectionRatio === 1) {
+          openBtn.setAttribute('aria-expanded', 'true');
+        }
+      },
+      { root: drawer, threshold: [visibleThreshold, 1] }
+    );
+    observer.observe(sheet);
+  }
+
+  openBtn.addEventListener('click', openDrawer);
+  closeBtn?.addEventListener('click', closeDrawer);
+
+  drawer.addEventListener('click', (event) => {
+    if (!sheet.contains(event.target)) closeDrawer();
+  });
+
+  drawer.addEventListener('cancel', (event) => {
+    if (event.cancelable) {
+      event.preventDefault();
+      closeDrawer();
+    }
+  });
+
+  drawer.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (drawer.open) drawer.close();
+      openBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+}
+
+/**
+ * Buscador rápido contextual en la barra superior (estilo Quantro / ServiceFlow).
+ */
+function initGlobalSearch() {
+  const form = $('global-search-form');
+  const input = $('global-search-input');
+  if (!form || !input) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim().toLowerCase();
+    if (!q) return;
+    if (/pago|mercado|tienda|precio|pack|comprar|simo|hv/.test(q)) {
+      navigateTo('tienda');
+    } else if (/habito|racha|alerta|duolingo|podcast|spotify|recordatorio/.test(q) && api.user) {
+      navigateTo('habitos');
+    } else if (/comunidad|red|social|amigo|companero|circulo/.test(q) && api.user) {
+      navigateTo('red-social');
+    } else if (/noticia|postulac|convocatoria|vacante/.test(q) && api.user) {
+      navigateTo('noticias');
+    } else if (/informe|usuario|cliente|evaluaci|puntaje/.test(q) && api.user) {
+      navigateTo('informes');
+    } else if (/agenda|cita|calendar/.test(q) && api.user) {
+      navigateTo('agenda');
+    } else if (api.user) {
+      navigateTo('entrenamiento');
+      setTimeout(() => {
+        const trSearch = $('training-search');
+        if (trSearch) {
+          trSearch.value = input.value.trim();
+          trSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 220);
+    } else {
+      navigateTo('simulacro-promocional');
+    }
+  });
+}
+
 function initProgressiveScrollEffects() {
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const bar = $('scroll-progress');
@@ -143,7 +379,6 @@ function initProgressiveScrollEffects() {
     updateBar();
   }
 
-  // Fallback elevación de header al hacer scroll cuando scroll-driven animations no están soportadas
   const header = document.querySelector('.site-header[data-elevate-on-scroll]');
   if (
     header &&
@@ -154,7 +389,6 @@ function initProgressiveScrollEffects() {
     syncHeader();
   }
 
-  // Contadores animados progresivos ([data-counter]) respetando prefers-reduced-motion
   const counters = document.querySelectorAll('[data-counter]');
   if (counters.length && !reducedMotion && 'IntersectionObserver' in window) {
     const animateCounter = (node) => {
@@ -187,7 +421,6 @@ function initProgressiveScrollEffects() {
     counters.forEach((c) => counterObserver.observe(c));
   }
 
-  // Fallback IntersectionObserver para [data-reveal] solo cuando CSS view() no está soportado
   const revealNodes = document.querySelectorAll('[data-reveal]');
   if (
     revealNodes.length &&
@@ -224,7 +457,9 @@ function navigateTo(view) {
 
 function updateNavAndHeader(activeView) {
   const nav = $('nav');
+  const drawerLinks = $('drawer-links');
   const accesoBtn = $('acceso');
+  const userBadge = $('user-badge');
   const isLogged = Boolean(api.user && api.profile);
   const isAdmin = isLogged && (api.profile.rol === 'root' || api.profile.rol === 'admin');
 
@@ -240,35 +475,113 @@ function updateNavAndHeader(activeView) {
     }
   }
 
+  if (drawerLinks) {
+    clear(drawerLinks);
+    if (isLogged) {
+      el('a', 'Portada pública', drawerLinks, { href: '#inicio' });
+      for (const [key, label] of Object.entries(PROTECTED_VIEWS)) {
+        if (key === 'panel' && !isAdmin) continue;
+        el('a', label, drawerLinks, {
+          href: `#${key}`,
+          className: key === activeView ? 'on' : '',
+        });
+      }
+    } else {
+      [
+        ['#inicio', 'Inicio'],
+        ['#servicios', 'Portafolio de Servicios'],
+        ['#simulacro-promocional', 'Simuladores (7 min)'],
+        ['#contacto', 'Contacto César Montes'],
+        ['#login', 'Iniciar sesión'],
+      ].forEach(([href, txt]) =>
+        el('a', txt, drawerLinks, { href, dataset: href === '#login' ? { openLogin: '1' } : undefined })
+      );
+    }
+    drawerLinks.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => {
+        const d = $('mobile-drawer');
+        if (d?.open) d.close();
+        $('drawer-open')?.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
   const siteHeader = document.querySelector('.site-header');
   siteHeader?.classList.toggle('is-authenticated', isLogged);
+  document.body.classList.toggle('is-authenticated', isLogged);
+
+  if (userBadge) {
+    if (isLogged) {
+      const shortName = String(api.profile.nombre || api.profile.email || 'Usuario').split(' ')[0];
+      const rolTag = api.profile.rol === 'root' ? 'Root' : api.profile.rol === 'admin' ? 'Admin' : 'Aspirante';
+      userBadge.textContent = `${shortName} · ${rolTag}`;
+      userBadge.hidden = false;
+    } else {
+      userBadge.hidden = true;
+      userBadge.textContent = '';
+    }
+  }
 
   if (accesoBtn) {
     accesoBtn.textContent = isLogged ? 'Cerrar sesión' : 'Iniciar sesión';
     accesoBtn.dataset.mode = isLogged ? 'logout' : 'login';
+    accesoBtn.classList.toggle('btn-primary-glow', !isLogged);
+    accesoBtn.classList.toggle('btn-secondary', isLogged);
   }
 }
 
 async function renderRoute() {
-  const raw = location.hash.replace(/^#/, '') || 'inicio';
   const isLogged = Boolean(api.user && api.profile);
+  const justLoggedOut = (wasLogged && !isLogged) || loggingOut;
+  wasLogged = isLogged;
+
+  if (justLoggedOut) {
+    destino = 'mio';
+    if (location.hash && location.hash !== '#inicio') {
+      history.replaceState(null, '', '#inicio');
+    }
+    if (loginModalEl?.open) {
+      await closeTopLayer(loginModalEl, 'logout');
+    }
+  }
+
+  const raw = location.hash.replace(/^#/, '') || 'inicio';
   const isAdmin = isLogged && (api.profile.rol === 'root' || api.profile.rol === 'admin');
   const landingAnchor = LANDING_ANCHORS.has(raw) ? raw : null;
 
   let view = landingAnchor ? 'inicio' : raw;
-  if (PROTECTED_VIEWS[view] && !isLogged) {
-    destino = view;
-    view = 'login';
+  let shouldOpenLoginModal = false;
+  let loginReason = '';
+
+  if (view === 'login') {
+    if (isLogged) {
+      view = destino && PROTECTED_VIEWS[destino] ? destino : 'mio';
+      destino = 'mio';
+    } else if (!justLoggedOut) {
+      view = 'inicio';
+      shouldOpenLoginModal = true;
+    } else {
+      view = 'inicio';
+    }
+  } else if (PROTECTED_VIEWS[view] && !PUBLIC_VIEWS.has(view) && !isLogged) {
+    if (justLoggedOut) {
+      view = 'inicio';
+    } else {
+      destino = view;
+      loginReason = `Inicia sesión para continuar a ${PROTECTED_VIEWS[view]}.`;
+      view = 'inicio';
+      shouldOpenLoginModal = true;
+    }
   } else if (!PROTECTED_VIEWS[view] && !PUBLIC_VIEWS.has(view)) {
     view = 'inicio';
   }
 
-  if (view === 'login' && isLogged) {
-    view = destino && PROTECTED_VIEWS[destino] ? destino : 'mio';
-    destino = 'mio';
-  }
   if (view === 'panel' && !isAdmin) {
     view = 'mio';
+  }
+
+  if ((isLogged || !shouldOpenLoginModal) && loginModalEl?.open) {
+    closeTopLayer(loginModalEl, isLogged ? 'authenticated' : 'route-change');
   }
 
   if (view !== 'entrenamiento') {
@@ -276,6 +589,12 @@ async function renderRoute() {
   }
   if (view !== 'inicio') {
     destroyPromoSimulator();
+  }
+  if (view !== 'encaje') {
+    destroyEmbeddingProjectors('encaje-projector');
+  }
+  if (view !== 'panel') {
+    destroyEmbeddingProjectors('admin-projector');
   }
   if (view !== 'mio') {
     destroyWellnessTimers();
@@ -290,29 +609,28 @@ async function renderRoute() {
   updateSeoMeta(view);
 
   if (landingAnchor && view === 'inicio') {
-    if (landingAnchor === 'encaje-rapido') $('lab-tab-opec')?.click();
-    if (landingAnchor === 'simulacro-promocional') $('lab-tab-promo')?.click();
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     requestAnimationFrame(() => {
       $(landingAnchor)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
     });
-  } else {
+  } else if (!shouldOpenLoginModal) {
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   }
 
-  if (view === 'login') {
-    renderLoginView({
-      onLoginSuccess: () => {
-        const next = destino && PROTECTED_VIEWS[destino] ? destino : 'mio';
-        destino = 'mio';
-        navigateTo(next);
-      },
-    });
-  } else if (isLogged) {
+  if (shouldOpenLoginModal) {
+    openLoginModal({ reason: loginReason });
+    return;
+  }
+
+  if (isLogged) {
     if (view === 'mio') await renderMiPanelView();
+    if (view === 'tienda') await renderTiendaView();
+    if (view === 'habitos') await renderHabitosView();
+    if (view === 'red-social') await renderSocialNetworkView();
     if (view === 'entrenamiento') await renderEntrenamientoView();
     if (view === 'perfil') renderPerfilView({ onAccountDeleted: () => navigateTo('inicio') });
     if (view === 'encaje') renderEncajeView();
+    if (view === 'noticias') await renderNoticiasView();
     if (view === 'pruebas') await renderPruebasView();
     if (view === 'agenda') await renderAgendaView();
     if (view === 'informes') await renderInformesView();
@@ -330,6 +648,10 @@ function registerServiceWorker() {
 
 async function bootstrap() {
   initThemeToggle();
+  initMobileDrawer();
+  initLoginModal();
+  initGlobalSearch();
+  initAccessibleFormValidation();
   enhanceDeclarativeTabs();
   initLandingStatic();
   initPromoSimulator();
@@ -338,20 +660,26 @@ async function bootstrap() {
   initChatbot({ onNavigate: navigateTo });
   initProgressiveScrollEffects();
 
-  // FIX P0: Un único manejador atómico para Iniciar / Cerrar sesión (sin race condition con onclick)
+  // FIX P0: Un único manejador atómico para Iniciar (modal flotante) / Cerrar sesión
   const accesoBtn = $('acceso');
   accesoBtn?.addEventListener('click', async () => {
     if (accesoBtn.dataset.mode === 'logout') {
       accesoBtn.disabled = true;
+      loggingOut = true;
       try {
-        await api.logout();
         destino = 'mio';
-        navigateTo('inicio');
+        if (location.hash !== '#inicio') {
+          history.replaceState(null, '', '#inicio');
+        }
+        await api.logout();
       } finally {
+        loggingOut = false;
         accesoBtn.disabled = false;
       }
+      await renderRoute();
     } else {
-      navigateTo('login');
+      destino = 'mio';
+      openLoginModal();
     }
   });
 
@@ -359,7 +687,14 @@ async function bootstrap() {
     renderRoute();
   });
 
-  api.onAuthChange(() => {
+  api.onAuthChange(({ user }) => {
+    if (user) {
+      refreshNotificationCenter();
+    } else {
+      stopHabitScheduler();
+      const trigger = $('notif-trigger');
+      if (trigger) trigger.hidden = true;
+    }
     renderRoute();
   });
 

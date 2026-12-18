@@ -13,7 +13,7 @@ rules_version = '2';
 //
 // Collection: /perfiles/{uid}
 // Document ID: Firebase Auth UID (`request.auth.uid`)
-// Contains PII (nombre, ciudad, cargo, intereses) -> owner or admin/root only.
+// Contains PII (nombre, ciudad, cargo, intereses, notaSeguimiento, billing controls) -> owner or admin/root only.
 // Fields:
 //   - nombre: string (required, 0..120 chars)
 //   - ciudad: string (optional, 0..80 chars)
@@ -26,6 +26,18 @@ rules_version = '2';
 //                  immutable for owner and non-root admin; UI metadata only)
 //   - puedePruebas: bool (required; false on create, immutable for owner)
 //   - preferenciasWidget: map (optional, max 10 keys; tighten sub-keys once finalized)
+//   - visibleEnRed: bool (optional, owner-editable zero-PII social opt-in flag)
+//   - bioSocial: string (optional, 0..200 chars, owner-editable zero-PII study bio)
+//   - metaConvocatoria: string (optional, 0..100 chars, owner-editable target exam goal)
+//   - controlPagosActivo: bool (optional, ADMIN/ROOT ONLY, absent on owner create)
+//   - planMensualidad: string (optional, enum ['basico','pro_360','vip_1a1','beca','inactivo'], ADMIN/ROOT ONLY)
+//   - montoMensualidad: int|float (optional, 0..10000000, ADMIN/ROOT ONLY)
+//   - estadoMensualidad: string (optional, enum ['al_dia','por_vencer','pendiente','pausada','exento'], ADMIN/ROOT ONLY)
+//   - proximoVencimiento: string (optional, 0..32 chars; empty or ISO date string, ADMIN/ROOT ONLY)
+//   - accesoTienda: bool (optional, ADMIN/ROOT ONLY)
+//   - accesoComunidad: bool (optional, ADMIN/ROOT ONLY)
+//   - alertasHabitoActivas: bool (optional, ADMIN/ROOT ONLY)
+//   - notaSeguimiento: string (optional, 0..600 chars, ADMIN/ROOT ONLY)
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (required, == request.time on create & owner update)
 // Delete: DENIED on client (handled atomically by `eliminarCuentaYDatos` Cloud Function).
@@ -48,6 +60,24 @@ rules_version = '2';
 //   - nota: string (optional, 0..400 chars)
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 // Update: DENIED on client (append-only journal entries; owner may delete).
+//
+// Subcollection: /perfiles/{uid}/habitos/{habitoId}
+// Document ID: habit schedule ID (Duolingo-style habit & alert scheduler; owner or admin/root coaching)
+// Fields:
+//   - activo: bool (required)
+//   - horaRecordatorio: string (required, 5..5 chars, matches ^([01][0-9]|2[0-3]):[0-5][0-9]$)
+//   - diasSemana: string (required, 1..21 chars)
+//   - intensidad: string (required, enum ['suave','constante','intensivo'])
+//   - canalNoticias: bool (required)
+//   - canalMotivacion: bool (required)
+//   - canalPodcast: bool (required)
+//   - canalMensualidad: bool (required)
+//   - rachaDias: int (required, 0..3650)
+//   - xpMerito: int (required, 0..1000000)
+//   - metaDiariaMin: int (required, 5..120)
+//   - ultimoCheckin: string (optional, 0..32 chars; empty or ISO date string)
+//   - notificacionesLeidas: string (optional, 0..800 chars)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
 // Collection: /preguntas/{preguntaId}
 // Document ID: auto-generated ID (linked 1:1 with /claves/{preguntaId})
@@ -79,8 +109,8 @@ rules_version = '2';
 // Fields:
 //   - usuarioId: string (required, == request.auth.uid on create, 1..128 chars, immutable)
 //   - usuarioNombre: string (required, 1..120 chars, immutable for owner)
-//   - tipo: string (required, enum ['Asesoría','Simulacro de prueba','Revisión de hoja de vida SIMO'],
-//                   immutable for owner)
+//   - tipo: string (required, enum ['Asesoría','Simulacro de prueba','Revisión de hoja de vida SIMO',
+//                   'Acompañamiento emocional y estrategia'], immutable for owner)
 //   - inicio: timestamp (required, > request.time on create and when rescheduled by owner)
 //   - estado: string (required, 'programada' on create; owner may set ['programada','cancelada']
 //                     while not 'completada'; admin/root may set ['programada','cancelada','completada','reprogramada'])
@@ -88,7 +118,7 @@ rules_version = '2';
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 //
 // Collection: /noticias/{noticiaId}
-// Document ID: auto-generated ID (public CNSC merit news, zero PII)
+// Document ID: auto-generated ID (public CNSC merit news & job-postulation eligibility, zero PII)
 // Fields:
 //   - titulo: string (required, 3..200 chars)
 //   - fuente: string (required, 2..80 chars)
@@ -96,6 +126,12 @@ rules_version = '2';
 //   - resumen: string (optional, 0..500 chars)
 //   - fechaPublicacion: timestamp (optional)
 //   - activa: bool (optional)
+//   - entidad: string (optional, 0..120 chars)
+//   - nivelMinimo: int (optional, 0..3)
+//   - expMinima: int (optional, 0..20)
+//   - etiquetas: string (optional, 0..200 chars)
+//   - vacantes: int (optional, 0..100000)
+//   - cierreInscripcion: string (optional, 0..32 chars; empty or ISO date string)
 //   - creadoEn: timestamp (optional, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (optional, == request.time on create & when updated)
 //
@@ -129,8 +165,75 @@ rules_version = '2';
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
+// Collection: /pagos/{pagoId}
+// Document ID: auto-generated ID (Store & Mercado Pago payment records; PII/financial -> owner or admin/root read only)
+// Fields:
+//   - referencia: string (required, 4..64 chars, e.g. 'MP-TA-...', immutable)
+//   - usuarioId: string (required, 1..128 chars; == request.auth.uid on normal user create, immutable)
+//   - usuarioNombre: string (required, 1..120 chars)
+//   - usuarioEmail: string (optional, 0..160 chars; empty or valid email format)
+//   - productoId: string (required, 2..64 chars)
+//   - productoNombre: string (required, 2..160 chars)
+//   - categoria: string (required, 1..60 chars)
+//   - cantidad: int (required, 1..20)
+//   - monto: int|float (required, 1000..100000000)
+//   - moneda: string (required, literal 'COP')
+//   - pasarela: string (required, enum ['mercadopago','whatsapp_asistido','transferencia'])
+//   - metodo: string (required, enum ['mercadopago_checkout','pse','tarjeta','nequi','efecty','transferencia'])
+//   - estado: string (required, enum ['pendiente','en_proceso','aprobado','rechazado','reembolsado'];
+//                     'pendiente' only on normal user create)
+//   - mpPreferenceId: string (optional, 0..160 chars)
+//   - mpPaymentId: string (optional, 0..120 chars; absent or empty on normal user create)
+//   - notas: string (optional, 0..400 chars)
+//   - fecha: string (required, 8..32 chars, ISO date string)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
+// Update: Admin/Root ONLY. Delete: DENIED on client (immutable financial audit trail; Admin SDK only).
+//
 // Collections: /rate_limits/{uid} and /auditoria/{logId}
 // Access: DENIED for all clients (Firebase Admin SDK / Cloud Functions only).
+//
+// Collection: /comunidad_perfiles/{uid}
+// Document ID: Firebase Auth UID (Zero-PII opt-in public study card)
+// Read: authenticated users when `visible == true`, plus owner and admin/root.
+// Fields:
+//   - uid: string (required, == path uid, 1..128 chars, immutable)
+//   - alias: string (required, 2..60 chars)
+//   - ciudad: string (optional, 0..60 chars)
+//   - metaConvocatoria: string (optional, 0..100 chars)
+//   - nivelEtiqueta: string (optional, 0..40 chars)
+//   - bio: string (optional, 0..200 chars)
+//   - rachaDias: int (required, 0..3650)
+//   - evaluaciones: int (required, 0..10000)
+//   - visible: bool (required)
+//   - activoEn: timestamp (required, == request.time on create & update)
+//
+// Collection: /comunidad_conexiones/{connId}
+// Document ID: auto-generated ID (Friend connections, kudos & 7-min challenges)
+// Read/Delete: sender (`deUid`), recipient (`paraUid`), or admin/root only.
+// Fields:
+//   - deUid: string (required, == request.auth.uid on create, 1..128 chars, immutable)
+//   - deAlias: string (required, 2..60 chars, immutable)
+//   - paraUid: string (required, != request.auth.uid, 1..128 chars, immutable)
+//   - paraAlias: string (required, 2..60 chars, immutable)
+//   - tipo: string (required, enum ['conexion','animo','reto_7min'], immutable)
+//   - estado: string (required; 'pendiente' on create for 'conexion', 'enviado' for 'animo'|'reto_7min';
+//                     only recipient or admin/root may transition 'conexion' 'pendiente' -> 'aceptada')
+//   - mensaje: string (optional, 0..180 chars, immutable)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
+//
+// Collection: /comunidad_publicaciones/{postId}
+// Document ID: auto-generated ID (Zero-PII study milestone social feed)
+// Read: authenticated users. Delete: author (`usuarioId`) or admin/root.
+// Update: authenticated users ONLY to atomically increment `aplausos` by +1 (ceiling 100000).
+// Fields:
+//   - usuarioId: string (required, == request.auth.uid on create, 1..128 chars, immutable)
+//   - alias: string (required, 2..60 chars, immutable)
+//   - categoria: string (required, enum ['logro','racha','podcast','convocatoria','motivacion'], immutable)
+//   - contenido: string (required, 3..280 chars, immutable)
+//   - aplausos: int (required, 0..100000; 0 on create; +1 atomic increment only on update)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
 //
 // ===============================================================
 
@@ -246,9 +349,34 @@ service cloud.firestore {
         && (url.size() == 0 || url.matches('^https?://[^\\s]+$'));
     }
 
+    function isOptionalEmail(email, maxLen) {
+      return email is string
+        && email.size() <= maxLen
+        && (email.size() == 0
+            || email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$'));
+    }
+
     function isValidIsoDateString(dateStr) {
       return isStringLen(dateStr, 8, 32)
         && dateStr.matches('^\\d{4}-?\\d{2}-?\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,6})?)?(Z|[+-]\\d{2}:?\\d{2})?)?$');
+    }
+
+    function isOptionalIsoDateString(dateStr) {
+      return dateStr is string
+        && (dateStr.size() == 0 || isValidIsoDateString(dateStr));
+    }
+
+    function isValidTimeHHMM(val) {
+      return isStringLen(val, 5, 5)
+        && val.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    function perfilAdminControlFields() {
+      return [
+        'controlPagosActivo', 'planMensualidad', 'montoMensualidad',
+        'estadoMensualidad', 'proximoVencimiento', 'accesoTienda',
+        'accesoComunidad', 'alertasHabitoActivas', 'notaSeguimiento'
+      ];
     }
 
     function isBase64Len(val, minLen, maxLen) {
@@ -295,8 +423,9 @@ service cloud.firestore {
       return hasOnlyAllowedFields(data, [
           'nombre', 'ciudad', 'cargo', 'expAnios', 'intereses',
           'nivelEstudios', 'autoevaluacion', 'rol', 'puedePruebas',
-          'preferenciasWidget', 'creadoEn', 'actualizadoEn'
-        ])
+          'preferenciasWidget', 'visibleEnRed', 'bioSocial',
+          'metaConvocatoria', 'creadoEn', 'actualizadoEn'
+        ].concat(perfilAdminControlFields()))
         && hasRequiredFields(data, [
           'nombre', 'rol', 'puedePruebas', 'creadoEn', 'actualizadoEn'
         ])
@@ -308,10 +437,55 @@ service cloud.firestore {
         && (!('nivelEstudios' in data) || isIntRange(data.nivelEstudios, 0, 3))
         && (!('autoevaluacion' in data) || isValidAutoevaluacion(data.autoevaluacion))
         && (!('preferenciasWidget' in data) || isValidPreferenciasWidget(data.preferenciasWidget))
+        && (!('visibleEnRed' in data) || data.visibleEnRed is bool)
+        && (!('bioSocial' in data) || isStringLen(data.bioSocial, 0, 200))
+        && (!('metaConvocatoria' in data) || isStringLen(data.metaConvocatoria, 0, 100))
+        && (!('controlPagosActivo' in data) || data.controlPagosActivo is bool)
+        && (!('planMensualidad' in data)
+            || (data.planMensualidad is string
+                && data.planMensualidad in ['basico', 'pro_360', 'vip_1a1', 'beca', 'inactivo']))
+        && (!('montoMensualidad' in data) || isNumberRange(data.montoMensualidad, 0, 10000000))
+        && (!('estadoMensualidad' in data)
+            || (data.estadoMensualidad is string
+                && data.estadoMensualidad in ['al_dia', 'por_vencer', 'pendiente', 'pausada', 'exento']))
+        && (!('proximoVencimiento' in data) || isOptionalIsoDateString(data.proximoVencimiento))
+        && (!('accesoTienda' in data) || data.accesoTienda is bool)
+        && (!('accesoComunidad' in data) || data.accesoComunidad is bool)
+        && (!('alertasHabitoActivas' in data) || data.alertasHabitoActivas is bool)
+        && (!('notaSeguimiento' in data) || isStringLen(data.notaSeguimiento, 0, 600))
         && data.rol is string
         && data.rol in ['root', 'admin', 'usuario']
         && data.puedePruebas is bool
         && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    function isValidHabito(data) {
+      return hasOnlyAllowedFields(data, [
+          'activo', 'horaRecordatorio', 'diasSemana', 'intensidad',
+          'canalNoticias', 'canalMotivacion', 'canalPodcast', 'canalMensualidad',
+          'rachaDias', 'xpMerito', 'metaDiariaMin',
+          'ultimoCheckin', 'notificacionesLeidas', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'activo', 'horaRecordatorio', 'diasSemana', 'intensidad',
+          'canalNoticias', 'canalMotivacion', 'canalPodcast', 'canalMensualidad',
+          'rachaDias', 'xpMerito', 'metaDiariaMin', 'actualizadoEn'
+        ])
+        && data.activo is bool
+        && isValidTimeHHMM(data.horaRecordatorio)
+        && isStringLen(data.diasSemana, 1, 21)
+        && data.intensidad is string
+        && data.intensidad in ['suave', 'constante', 'intensivo']
+        && data.canalNoticias is bool
+        && data.canalMotivacion is bool
+        && data.canalPodcast is bool
+        && data.canalMensualidad is bool
+        && isIntRange(data.rachaDias, 0, 3650)
+        && isIntRange(data.xpMerito, 0, 1000000)
+        && isIntRange(data.metaDiariaMin, 5, 120)
+        && (!('ultimoCheckin' in data) || isOptionalIsoDateString(data.ultimoCheckin))
+        && (!('notificacionesLeidas' in data) || isStringLen(data.notificacionesLeidas, 0, 800))
         && data.actualizadoEn is timestamp;
     }
 
@@ -381,7 +555,8 @@ service cloud.firestore {
         && data.tipo in [
           'Asesoría',
           'Simulacro de prueba',
-          'Revisión de hoja de vida SIMO'
+          'Revisión de hoja de vida SIMO',
+          'Acompañamiento emocional y estrategia'
         ]
         && data.inicio is timestamp
         && data.estado is string
@@ -393,7 +568,10 @@ service cloud.firestore {
     function isValidNoticia(data) {
       return hasOnlyAllowedFields(data, [
           'titulo', 'fuente', 'url', 'resumen',
-          'fechaPublicacion', 'activa', 'creadoEn', 'actualizadoEn'
+          'fechaPublicacion', 'activa',
+          'entidad', 'nivelMinimo', 'expMinima',
+          'etiquetas', 'vacantes', 'cierreInscripcion',
+          'creadoEn', 'actualizadoEn'
         ])
         && hasRequiredFields(data, ['titulo', 'fuente', 'url'])
         && isStringLen(data.titulo, 3, 200)
@@ -402,6 +580,12 @@ service cloud.firestore {
         && (!('resumen' in data) || isStringLen(data.resumen, 0, 500))
         && (!('fechaPublicacion' in data) || data.fechaPublicacion is timestamp)
         && (!('activa' in data) || data.activa is bool)
+        && (!('entidad' in data) || isStringLen(data.entidad, 0, 120))
+        && (!('nivelMinimo' in data) || isIntRange(data.nivelMinimo, 0, 3))
+        && (!('expMinima' in data) || isIntRange(data.expMinima, 0, 20))
+        && (!('etiquetas' in data) || isStringLen(data.etiquetas, 0, 200))
+        && (!('vacantes' in data) || isIntRange(data.vacantes, 0, 100000))
+        && (!('cierreInscripcion' in data) || isOptionalIsoDateString(data.cierreInscripcion))
         && (!('creadoEn' in data) || data.creadoEn is timestamp)
         && (!('actualizadoEn' in data) || data.actualizadoEn is timestamp);
     }
@@ -473,6 +657,113 @@ service cloud.firestore {
         && data.actualizadoEn is timestamp;
     }
 
+    function isValidPago(data) {
+      return hasOnlyAllowedFields(data, [
+          'referencia', 'usuarioId', 'usuarioNombre', 'usuarioEmail',
+          'productoId', 'productoNombre', 'categoria', 'cantidad',
+          'monto', 'moneda', 'pasarela', 'metodo', 'estado',
+          'mpPreferenceId', 'mpPaymentId', 'notas', 'fecha',
+          'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'referencia', 'usuarioId', 'usuarioNombre',
+          'productoId', 'productoNombre', 'categoria', 'cantidad',
+          'monto', 'moneda', 'pasarela', 'metodo', 'estado',
+          'fecha', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.referencia, 4, 64)
+        && isStringLen(data.usuarioId, 1, 128)
+        && isStringLen(data.usuarioNombre, 1, 120)
+        && (!('usuarioEmail' in data) || isOptionalEmail(data.usuarioEmail, 160))
+        && isStringLen(data.productoId, 2, 64)
+        && isStringLen(data.productoNombre, 2, 160)
+        && isStringLen(data.categoria, 1, 60)
+        && isIntRange(data.cantidad, 1, 20)
+        && isNumberRange(data.monto, 1000, 100000000)
+        && data.moneda is string
+        && data.moneda == 'COP'
+        && data.pasarela is string
+        && data.pasarela in ['mercadopago', 'whatsapp_asistido', 'transferencia']
+        && data.metodo is string
+        && data.metodo in [
+          'mercadopago_checkout', 'pse', 'tarjeta', 'nequi', 'efecty', 'transferencia'
+        ]
+        && data.estado is string
+        && data.estado in [
+          'pendiente', 'en_proceso', 'aprobado', 'rechazado', 'reembolsado'
+        ]
+        && (!('mpPreferenceId' in data) || isStringLen(data.mpPreferenceId, 0, 160))
+        && (!('mpPaymentId' in data) || isStringLen(data.mpPaymentId, 0, 120))
+        && (!('notas' in data) || isStringLen(data.notas, 0, 400))
+        && isValidIsoDateString(data.fecha)
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    function isValidComunidadPerfil(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'uid', 'alias', 'ciudad', 'metaConvocatoria', 'nivelEtiqueta',
+          'bio', 'rachaDias', 'evaluaciones', 'visible', 'activoEn'
+        ])
+        && hasRequiredFields(data, [
+          'uid', 'alias', 'rachaDias', 'evaluaciones', 'visible', 'activoEn'
+        ])
+        && isStringLen(data.uid, 1, 128)
+        && data.uid == uid
+        && isStringLen(data.alias, 2, 60)
+        && (!('ciudad' in data) || isStringLen(data.ciudad, 0, 60))
+        && (!('metaConvocatoria' in data) || isStringLen(data.metaConvocatoria, 0, 100))
+        && (!('nivelEtiqueta' in data) || isStringLen(data.nivelEtiqueta, 0, 40))
+        && (!('bio' in data) || isStringLen(data.bio, 0, 200))
+        && isIntRange(data.rachaDias, 0, 3650)
+        && isIntRange(data.evaluaciones, 0, 10000)
+        && data.visible is bool
+        && data.activoEn is timestamp;
+    }
+
+    function isValidComunidadConexion(data) {
+      return hasOnlyAllowedFields(data, [
+          'deUid', 'deAlias', 'paraUid', 'paraAlias',
+          'tipo', 'estado', 'mensaje', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'deUid', 'deAlias', 'paraUid', 'paraAlias',
+          'tipo', 'estado', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.deUid, 1, 128)
+        && isStringLen(data.deAlias, 2, 60)
+        && isStringLen(data.paraUid, 1, 128)
+        && isStringLen(data.paraAlias, 2, 60)
+        && data.deUid != data.paraUid
+        && data.tipo is string
+        && data.tipo in ['conexion', 'animo', 'reto_7min']
+        && data.estado is string
+        && (
+          (data.tipo == 'conexion' && data.estado in ['pendiente', 'aceptada'])
+          ||
+          (data.tipo in ['animo', 'reto_7min'] && data.estado == 'enviado')
+        )
+        && (!('mensaje' in data) || isStringLen(data.mensaje, 0, 180))
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
+    function isValidComunidadPublicacion(data) {
+      return hasOnlyAllowedFields(data, [
+          'usuarioId', 'alias', 'categoria', 'contenido', 'aplausos', 'creadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'usuarioId', 'alias', 'categoria', 'contenido', 'aplausos', 'creadoEn'
+        ])
+        && isStringLen(data.usuarioId, 1, 128)
+        && isStringLen(data.alias, 2, 60)
+        && data.categoria is string
+        && data.categoria in ['logro', 'racha', 'podcast', 'convocatoria', 'motivacion']
+        && isStringLen(data.contenido, 3, 280)
+        && isIntRange(data.aplausos, 0, 100000)
+        && data.creadoEn is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -483,6 +774,7 @@ service cloud.firestore {
 
       allow create: if isOwner(uid)
         && isValidPerfil(request.resource.data)
+        && !request.resource.data.keys().hasAny(perfilAdminControlFields())
         && request.resource.data.rol == 'usuario'
         && request.resource.data.puedePruebas == false
         && request.resource.data.creadoEn == request.time
@@ -491,28 +783,35 @@ service cloud.firestore {
       allow update: if isValidPerfil(request.resource.data)
         && request.resource.data.creadoEn == resource.data.creadoEn
         && (
-          // Owner: non-privileged profile fields only; cannot alter rol, puedePruebas, or creadoEn
+          // Owner: non-privileged personal & social study fields only; cannot alter rol, puedePruebas, creadoEn, or admin-only controls
           (isOwner(uid)
             && affectedKeysOnly([
               'nombre', 'ciudad', 'cargo', 'expAnios', 'intereses',
-              'nivelEstudios', 'autoevaluacion', 'preferenciasWidget', 'actualizadoEn'
+              'nivelEstudios', 'autoevaluacion', 'preferenciasWidget',
+              'visibleEnRed', 'bioSocial', 'metaConvocatoria', 'actualizadoEn'
             ])
-            && areImmutableFieldsUnchanged(['rol', 'puedePruebas', 'creadoEn'])
+            && areImmutableFieldsUnchanged(
+              ['rol', 'puedePruebas', 'creadoEn'].concat(perfilAdminControlFields())
+            )
             && request.resource.data.rol == resource.data.rol
             && request.resource.data.puedePruebas == resource.data.puedePruebas
             && request.resource.data.actualizadoEn == request.time)
           ||
-          // Non-root Admin: may manage ONLY standard 'usuario' profiles (zero privilege escalation)
+          // Non-root Admin: may manage ONLY standard 'usuario' profiles (zero privilege escalation; cannot alter rol or touch root/admin)
           (isAdminOnly()
             && resource.data.get('rol', '') == 'usuario'
-            && affectedKeysOnly(['puedePruebas', 'nombre', 'actualizadoEn'])
+            && affectedKeysOnly(
+              ['puedePruebas', 'nombre', 'actualizadoEn'].concat(perfilAdminControlFields())
+            )
             && areImmutableFieldsUnchanged(['rol', 'creadoEn'])
             && request.resource.data.rol == 'usuario'
             && optionalActualizadoEnValid())
           ||
-          // Root: may manage exam access, profile role metadata, and display name
+          // Root: may manage exam access, profile role metadata, display name, and billing/access control fields
           (isRoot()
-            && affectedKeysOnly(['puedePruebas', 'rol', 'nombre', 'actualizadoEn'])
+            && affectedKeysOnly(
+              ['puedePruebas', 'rol', 'nombre', 'actualizadoEn'].concat(perfilAdminControlFields())
+            )
             && areImmutableFieldsUnchanged(['creadoEn'])
             && request.resource.data.rol in ['root', 'admin', 'usuario']
             && optionalActualizadoEnValid())
@@ -554,6 +853,22 @@ service cloud.firestore {
         allow update: if false;
 
         allow delete: if isOwner(uid);
+      }
+
+      // 2c. Per-User Habit & Alert Scheduler Subcollection (Duolingo-style streaks & notifications)
+      match /habitos/{habitoId} {
+        allow read: if isOwner(uid) || isAdminOrRoot();
+
+        allow create: if (isOwner(uid) || isAdminOrRoot())
+          && existsAfter(/databases/$(database)/documents/perfiles/$(uid))
+          && isValidHabito(request.resource.data)
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow update: if (isOwner(uid) || isAdminOrRoot())
+          && isValidHabito(request.resource.data)
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow delete: if isOwner(uid) || isAdminOrRoot();
       }
     }
 
@@ -707,7 +1022,139 @@ service cloud.firestore {
       allow delete: if isAdminOrRoot();
     }
 
-    // 12. Default Deny Catch-All
+    // 12. Store & Mercado Pago Payment Records (Zero-Trust; immutable financial audit trail)
+    match /pagos/{pagoId} {
+      allow read: if isAdminOrRoot()
+        || (isSignedIn() && resource.data.usuarioId == request.auth.uid);
+
+      allow create: if isValidPago(request.resource.data)
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time
+        && (
+          // Admin/Root: may record payments in any valid lifecycle state
+          isAdminOrRoot()
+          ||
+          // Normal authenticated user: own order ONLY, strictly 'pendiente', zero forged mpPaymentId
+          (isSignedIn()
+            && uidUnchanged()
+            && request.resource.data.estado == 'pendiente'
+            && (!('mpPaymentId' in request.resource.data)
+                || request.resource.data.mpPaymentId == ''))
+        );
+
+      // Exclusively Admin/Root may update payment status/metadata (students NEVER self-approve)
+      allow update: if isAdminOrRoot()
+        && isValidPago(request.resource.data)
+        && uidNotModified()
+        && affectedKeysOnly([
+          'usuarioNombre', 'usuarioEmail', 'productoId', 'productoNombre',
+          'categoria', 'cantidad', 'monto', 'moneda', 'pasarela', 'metodo',
+          'estado', 'mpPreferenceId', 'mpPaymentId', 'notas', 'fecha',
+          'actualizadoEn'
+        ])
+        && areImmutableFieldsUnchanged(['usuarioId', 'referencia', 'creadoEn'])
+        && request.resource.data.usuarioId == resource.data.usuarioId
+        && request.resource.data.referencia == resource.data.referencia
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time;
+
+      // Immutable financial traceability: client deletion forbidden (Admin SDK only)
+      allow delete: if false;
+    }
+
+    // 13. Community Public Study Cards (Zero-PII opt-in profile cards)
+    match /comunidad_perfiles/{uid} {
+      allow read: if isSignedIn()
+        && (isOwner(uid)
+            || isAdminOrRoot()
+            || resource.data.visible == true);
+
+      allow create: if (isOwner(uid) || isAdminOrRoot())
+        && isValidComunidadPerfil(request.resource.data, uid)
+        && request.resource.data.activoEn == request.time;
+
+      allow update: if (isOwner(uid) || isAdminOrRoot())
+        && isValidComunidadPerfil(request.resource.data, uid)
+        && areImmutableFieldsUnchanged(['uid'])
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.activoEn == request.time;
+
+      allow delete: if isOwner(uid) || isAdminOrRoot();
+    }
+
+    // 14. Community Friend Connections, Kudos & 7-Min Challenges
+    match /comunidad_conexiones/{connId} {
+      allow read: if isSignedIn()
+        && (isAdminOrRoot()
+            || resource.data.deUid == request.auth.uid
+            || resource.data.paraUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && isValidComunidadConexion(request.resource.data)
+        && request.resource.data.deUid == request.auth.uid
+        && request.resource.data.paraUid != request.auth.uid
+        && (
+          (request.resource.data.tipo == 'conexion'
+            && request.resource.data.estado == 'pendiente')
+          ||
+          (request.resource.data.tipo in ['animo', 'reto_7min']
+            && request.resource.data.estado == 'enviado')
+        )
+        && request.resource.data.creadoEn == request.time
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow update: if isSignedIn()
+        && (resource.data.paraUid == request.auth.uid || isAdminOrRoot())
+        && isValidComunidadConexion(request.resource.data)
+        && resource.data.tipo == 'conexion'
+        && resource.data.estado == 'pendiente'
+        && request.resource.data.estado == 'aceptada'
+        && affectedKeysOnly(['estado', 'actualizadoEn'])
+        && areImmutableFieldsUnchanged([
+          'deUid', 'deAlias', 'paraUid', 'paraAlias', 'tipo', 'mensaje', 'creadoEn'
+        ])
+        && request.resource.data.deUid == resource.data.deUid
+        && request.resource.data.deAlias == resource.data.deAlias
+        && request.resource.data.paraUid == resource.data.paraUid
+        && request.resource.data.paraAlias == resource.data.paraAlias
+        && request.resource.data.tipo == resource.data.tipo
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.actualizadoEn == request.time;
+
+      allow delete: if isSignedIn()
+        && (resource.data.deUid == request.auth.uid
+            || resource.data.paraUid == request.auth.uid
+            || isAdminOrRoot());
+    }
+
+    // 15. Community Study Milestone Social Feed (Zero-PII; atomic +1 applause only on update)
+    match /comunidad_publicaciones/{postId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && uidUnchanged()
+        && isValidComunidadPublicacion(request.resource.data)
+        && request.resource.data.aplausos == 0
+        && request.resource.data.creadoEn == request.time;
+
+      allow update: if isSignedIn()
+        && isValidComunidadPublicacion(request.resource.data)
+        && uidNotModified()
+        && affectedKeysOnly(['aplausos'])
+        && areImmutableFieldsUnchanged([
+          'usuarioId', 'alias', 'categoria', 'contenido', 'creadoEn'
+        ])
+        && request.resource.data.creadoEn == resource.data.creadoEn
+        && request.resource.data.aplausos is int
+        && resource.data.aplausos is int
+        && request.resource.data.aplausos == resource.data.aplausos + 1
+        && request.resource.data.aplausos <= 100000;
+
+      allow delete: if isSignedIn()
+        && (resource.data.usuarioId == request.auth.uid || isAdminOrRoot());
+    }
+
+    // 16. Default Deny Catch-All
     match /{document=**} {
       allow read, write: if false;
     }

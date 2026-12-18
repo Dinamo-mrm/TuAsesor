@@ -2,6 +2,7 @@
  * Renderizado seguro (100 % createElement / textContent) de todas las vistas de Tú Asesor.
  */
 import { CFG } from '../../config.js';
+import { createAreaMultiChart, createBarChart, createSparklineSvg } from '../core/charts.js';
 import {
   $,
   buildGoogleCalendarUrl,
@@ -12,12 +13,17 @@ import {
   formatShortDateCO,
   setStatus,
 } from '../core/dom.js';
+import { enableDialogLightDismiss, enhanceAccessibleSwitches, showToastNotification } from '../core/formA11y.js';
 import { validateAppointmentInput } from '../core/guardrails.js';
 import { api } from '../services/api.js';
 import { computeProfileCompleteness, renderDashboardWidgets } from '../widgets/dashboardWidgets.js';
-import { renderExecutiveAdminCenter } from './adminCenter.js';
+import { openUserReportDialog, renderExecutiveAdminCenter } from './adminCenter.js';
 import { getAnalyticsConsent, setAnalyticsConsent } from './consent.js';
-import { renderWellnessCoachSection } from './wellnessCoach.js';
+import { destroyEmbeddingProjectors, mountEmbeddingProjector } from './embeddingProjector.js';
+import { DEFAULT_HABIT_CONFIG, refreshNotificationCenter } from './habitNotifier.js';
+import { buildContinuousImprovementAnalysis, getMatchedPostulations, NIVELES_LABEL } from './postulationsEngine.js';
+import { formatCOP } from './storePayments.js';
+import { createProgressRing, renderWellnessCoachSection } from './wellnessCoach.js';
 
 const SERVICIOS = [
   [
@@ -233,6 +239,7 @@ export function renderLoginView({ onLoginSuccess }) {
     type: 'text',
     inputmode: 'email',
     required: true,
+    autofocus: true,
     autocomplete: 'username',
     autocorrect: 'off',
     autocapitalize: 'none',
@@ -269,7 +276,11 @@ export function renderLoginView({ onLoginSuccess }) {
   });
 
   const actions = el('div', null, form, { className: 'cta-row' });
-  const submitBtn = el('button', 'Entrar a mi cuenta', actions, { type: 'submit', id: 'login-submit' });
+  const submitBtn = el('button', 'Entrar a mi cuenta', actions, {
+    type: 'submit',
+    id: 'login-submit',
+    className: 'btn-primary-glow',
+  });
   const resetBtn = el('button', 'Recuperar contraseña', actions, {
     type: 'button',
     className: 'btn-secondary',
@@ -332,13 +343,17 @@ export async function renderMiPanelView() {
   clear(box);
   el('p', 'Cargando tus widgets y acompañamiento integral...', box, { className: 'hint' });
 
-  const [tasks, results, appointments, wellnessHistory] = await Promise.all([
+  const [tasks, results, appointments, wellnessHistory, habitRaw, liveNews] = await Promise.all([
     api.listTasks(),
     api.listResults(),
     api.listAppointments(),
     api.listWellness(),
+    api.getHabitConfig().catch(() => null),
+    api.listNews().catch(() => []),
   ]);
 
+  const habit = { ...DEFAULT_HABIT_CONFIG, ...(habitRaw || {}) };
+  const matchedOpps = getMatchedPostulations(api.profile, liveNews).filter((n) => n.match.eligible);
   const redraw = async () => renderMiPanelView();
 
   renderDashboardWidgets(box, {
@@ -361,6 +376,36 @@ export async function renderMiPanelView() {
     onSyncWidget: (summary) => api.syncAndroidWidget(summary),
   });
 
+  // Franja de Crecimiento: Hábito Duolingo + Postulaciones compatibles + Comunidad
+  const pulseStrip = el('section', null, box, {
+    className: 'growth-pulse-strip',
+    'aria-label': 'Resumen de hábito diario, postulaciones y comunidad',
+  });
+  const habitCard = el('article', null, pulseStrip, { className: 'card growth-pulse-card' });
+  el('span', `Racha ${habit.rachaDias} días · ${habit.xpMerito} XP`, habitCard, { className: 'status-pill is-ok' });
+  el('h3', 'Hábito diario y Pódcast Spotify', habitCard, { className: 'u-mt-8 u-mb-0' });
+  el('p', `Alerta programada a las ${habit.horaRecordatorio} (${habit.metaDiariaMin} min/día).`, habitCard, { className: 'hint' });
+  el('a', 'Programar hábitos →', habitCard, { href: '#habitos', className: 'btn btn-secondary btn-compact widget-foot-cta' });
+
+  const postCard = el('article', null, pulseStrip, { className: 'card growth-pulse-card' });
+  el('span', `${matchedOpps.length} aplican a tu perfil`, postCard, { className: 'status-pill is-info' });
+  el('h3', 'Postulaciones CNSC compatibles', postCard, { className: 'u-mt-8 u-mb-0' });
+  el(
+    'p',
+    matchedOpps[0]
+      ? `Destacada (${matchedOpps[0].match.score}% match): ${matchedOpps[0].entidad || matchedOpps[0].fuente}`
+      : 'Actualiza tu perfil para recibir alertas de postulaciones compatibles.',
+    postCard,
+    { className: 'hint' }
+  );
+  el('a', 'Ver postulaciones →', postCard, { href: '#noticias', className: 'btn btn-secondary btn-compact widget-foot-cta' });
+
+  const socCard = el('article', null, pulseStrip, { className: 'card growth-pulse-card' });
+  el('span', 'Círculo de Mérito', socCard, { className: 'status-pill is-warn' });
+  el('h3', 'Mini Red Social CNSC', socCard, { className: 'u-mt-8 u-mb-0' });
+  el('p', 'Conecta con aspirantes de tu misma convocatoria y multiplica tu constancia.', socCard, { className: 'hint' });
+  el('a', 'Abrir comunidad →', socCard, { href: '#red-social', className: 'btn btn-secondary btn-compact widget-foot-cta' });
+
   renderWellnessCoachSection(box, {
     profile: api.profile,
     results,
@@ -374,6 +419,64 @@ export async function renderMiPanelView() {
       await api.createTask(titulo, 'media');
       await redraw();
     },
+  });
+
+  // Ecosistema exclusivo del usuario autenticado (Formación +10 pts HV, Drive @gmail, Spotify y Tienda)
+  const ecoCard = el('section', null, box, {
+    className: 'card user-resources-band',
+    'aria-label': 'Recursos exclusivos para aspirantes',
+  });
+  const ecoHead = el('div', null, ecoCard, { className: 'widget-head' });
+  const ecoTitle = el('div', null, ecoHead);
+  el('span', 'Experiencia del Aspirante · Recursos Oficiales', ecoTitle, { className: 'card-tag u-mb-0' });
+  el('h3', 'Ecosistema de estudio y fortalecimiento de Hoja de Vida', ecoTitle, { className: 'u-mt-8 u-mb-0' });
+  el('a', 'Ir a Tienda & Mercado Pago →', ecoHead, { href: '#tienda', className: 'btn btn-mp btn-compact' });
+
+  const ecoGrid = el('div', null, ecoCard, { className: 'services-showcase u-mt-12' });
+
+  const cForm = el('article', null, ecoGrid, { className: 'card service-card card-prestige u-mb-0' });
+  const cFormBody = el('div', null, cForm);
+  el('div', 'Suma hasta +10 puntos en HV', cFormBody, { className: 'card-tag' });
+  el('h4', 'Acción de Formación Certificable', cFormBody);
+  el('p', 'Fortalece tu Hoja de Vida para Valoración de Antecedentes (15 %–20 % del concurso).', cFormBody, {
+    className: 'hint',
+  });
+  el('a', 'Inscribirme al formulario ↗', cForm, {
+    href: 'https://forms.gle/BqNCcMcSwnZzPkLMA',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    className: 'btn btn-primary-glow btn-compact',
+  });
+
+  const cDrive = el('article', null, ecoGrid, { className: 'card service-card u-mb-0' });
+  const cDriveBody = el('div', null, cDrive);
+  el('div', 'Repositorio Técnico · Solo Gmail', cDriveBody, { className: 'card-tag' });
+  el('h4', 'Carpeta de Material de Estudio', cDriveBody);
+  el(
+    'p',
+    'Guías normativas y ejes temáticos por convocatoria. Requisito: solicitar acceso únicamente desde una cuenta @gmail.com.',
+    cDriveBody,
+    { className: 'hint' }
+  );
+  el('a', 'Solicitar acceso con Gmail ↗', cDrive, {
+    href: 'https://drive.google.com/drive/folders/1zP4cDIKB9_a-hGzCkVzOCC0pR_m7Scss?usp=sharing',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    className: 'btn btn-navy btn-compact',
+  });
+
+  const cSpot = el('article', null, ecoGrid, { className: 'card service-card u-mb-0' });
+  const cSpotBody = el('div', null, cSpot);
+  el('div', 'Aprendizaje Auditivo · Spotify', cSpotBody, { className: 'card-tag is-spotify' });
+  el('h4', 'Podcast: Hablemos de Mérito', cSpotBody);
+  el('p', 'Cápsulas en audio sobre juicio situacional, SIMO, selección OPEC y estrategias CNSC.', cSpotBody, {
+    className: 'hint',
+  });
+  el('a', 'Escuchar en Spotify ↗', cSpot, {
+    href: 'https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    className: 'btn btn-spotify btn-compact',
   });
 }
 
@@ -392,6 +495,8 @@ export function renderPerfilView({ onAccountDeleted }) {
     ['cargo', 'Cargo actual o aspirado', 'text', p.cargo, 120],
     ['expAnios', 'Años de experiencia laboral', 'number', p.expAnios ?? 0, null],
     ['intereses', 'Convocatorias o áreas de interés', 'text', p.intereses, 300],
+    ['metaConvocatoria', 'Convocatoria objetivo (para alertas y afinidad social)', 'text', p.metaConvocatoria || '', 100],
+    ['bioSocial', 'Propósito público en la comunidad (sin datos privados)', 'text', p.bioSocial || '', 200],
   ];
 
   const refs = {};
@@ -436,30 +541,74 @@ export function renderPerfilView({ onAccountDeleted }) {
     return range;
   });
 
+  const visRow = el('label', null, form, { className: 'switch-row u-mb-12' });
+  el('span', 'Permitir que otros aspirantes vean mi ficha pública (sin correo ni teléfono) en Comunidad', visRow, {
+    className: 'switch-label-text',
+  });
+  const visSw = el('input', null, visRow, {
+    id: 'perfil-visible-red',
+    type: 'checkbox',
+    checked: p.visibleEnRed !== false,
+  });
+  visSw.setAttribute('switch', '');
+
   const saveBtn = el('button', 'Guardar perfil', form, { type: 'submit', id: 'perfil-save' });
   const msg = el('p', '', form, { className: 'status-msg', role: 'status', 'aria-live': 'polite' });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     saveBtn.disabled = true;
-    setStatus(msg, 'Guardando cambios en Firebase...');
+    setStatus(msg, 'Guardando cambios y actualizando alertas de postulaciones...');
     try {
-      await api.updateMyProfile({
+      const updated = await api.updateMyProfile({
         nombre: refs.nombre.value,
         ciudad: refs.ciudad.value,
         cargo: refs.cargo.value,
         expAnios: refs.expAnios.value,
         intereses: refs.intereses.value,
+        metaConvocatoria: refs.metaConvocatoria.value,
+        bioSocial: refs.bioSocial.value,
+        visibleEnRed: visSw.checked,
         nivelEstudios: estSelect.value,
         autoevaluacion: actInputs.map((i) => Number(i.value)),
       });
-      setStatus(msg, 'Perfil actualizado correctamente.', 'ok');
+      const liveNews = await api.listNews().catch(() => []);
+      const compat = getMatchedPostulations(updated, liveNews).filter((n) => n.match.eligible).length;
+      setStatus(
+        msg,
+        `Perfil actualizado correctamente. Detectamos ${compat} postulación(es) CNSC compatibles con tu perfil.`,
+        'ok'
+      );
+      await refreshNotificationCenter({ announceNewPostulations: true });
     } catch (err) {
       setStatus(msg, err.message || 'No se pudo actualizar el perfil.', 'error');
     } finally {
       saveBtn.disabled = false;
     }
   });
+
+  // Tarjeta de Estado de Cuenta, Mensualidad y Módulos Habilitados (Control de Usuario)
+  const ctrlCard = el('article', null, box, { className: 'card' });
+  el('h3', 'Estado de accesos y control de mensualidad', ctrlCard);
+  const ctrlBadges = el('div', null, ctrlCard, { className: 'badge-row' });
+  el('span', p.puedePruebas || p.rol !== 'usuario' ? 'Evaluaciones: Activas' : 'Evaluaciones: Pendiente', ctrlBadges, {
+    className: `status-pill ${p.puedePruebas || p.rol !== 'usuario' ? 'is-ok' : 'is-warn'}`,
+  });
+  el(
+    'span',
+    p.controlPagosActivo
+      ? `Mensualidad: ${p.planMensualidad || 'basico'} (${formatCOP(p.montoMensualidad || 0)} · ${(p.estadoMensualidad || 'al_dia').replace('_', ' ')})`
+      : 'Mensualidad: Sin cobro recurrente',
+    ctrlBadges,
+    { className: `status-pill ${p.controlPagosActivo && p.estadoMensualidad !== 'al_dia' ? 'is-warn' : 'is-info'}` }
+  );
+  el('span', p.accesoComunidad !== false ? 'Comunidad: Activa' : 'Comunidad: Pausada', ctrlBadges, {
+    className: 'widget-badge',
+  });
+  if (p.notaSeguimiento) {
+    el('p', `Nota de mejora continua de tu asesor: ${p.notaSeguimiento}`, ctrlCard, { className: 'coach-alert is-info u-mt-12' });
+  }
+  enhanceAccessibleSwitches(box);
 
   // Tarjeta de Seguridad de Cuenta, Privacidad y Eliminación (Google Play Store + Ley 1581)
   const secCard = el('article', null, box, { className: 'card' });
@@ -490,8 +639,13 @@ export function renderPerfilView({ onAccountDeleted }) {
       className: 'btn-danger btn-compact',
     });
 
-    const dialog = el('dialog', null, secCard, { className: 'app-dialog', id: 'delete-account-dialog' });
-    el('h3', 'Confirmar eliminación definitiva de cuenta', dialog);
+    const dialog = el('dialog', null, secCard, {
+      className: 'app-dialog',
+      id: 'delete-account-dialog',
+      'aria-labelledby': 'delete-dialog-title',
+    });
+    enableDialogLightDismiss(dialog);
+    el('h3', 'Confirmar eliminación definitiva de cuenta', dialog, { id: 'delete-dialog-title' });
     el(
       'p',
       'Esta acción elimina permanentemente tu perfil, tareas, citas y resultados en Firebase Auth y Firestore. Escribe ELIMINAR para confirmar.',
@@ -518,8 +672,16 @@ export function renderPerfilView({ onAccountDeleted }) {
       className: 'btn-secondary btn-compact',
     });
 
-    delOpenBtn.addEventListener('click', () => dialog.showModal());
+    delOpenBtn.addEventListener('click', () => {
+      confirmInput.value = '';
+      setStatus(delMsg, '');
+      dialog.showModal();
+    });
     cancelBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      confirmInput.value = '';
+      setStatus(delMsg, '');
+    });
     delForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (confirmInput.value.trim().toUpperCase() !== 'ELIMINAR') {
@@ -559,9 +721,9 @@ export function renderEncajeView() {
     const actNorm = act.reduce((a, v) => a + (Number(v) || 3), 0) / 15;
 
     const perfiles = [
-      ['Profesional TIC', 3, 2],
-      ['Técnico TIC', 2, 1],
-      ['Asistencial administrativo', 1, 0],
+      ['Profesional Universitario (DIAN / ESE / Territorial)', 3, 2],
+      ['Técnico Administrativo / Operativo / TIC', 2, 1],
+      ['Nivel Asistencial sin Experiencia (ej. CVC Cód. 4178)', 1, 0],
     ];
     for (const [nombre, reqEst, reqExp] of perfiles) {
       const vec = [
@@ -597,6 +759,21 @@ export function renderEncajeView() {
 
   el('small', 'Simulador orientador basado en tu perfil real. No reemplaza la verificación oficial OPEC de la CNSC.', box);
   renderBars();
+
+  // Mapa Vectorial 3D interactivo CNSC dentro de la experiencia del aspirante
+  destroyEmbeddingProjectors('encaje-projector');
+  const projWrap = el('article', null, box, { className: 'card exec-projector-card u-mt-16' });
+  const projHost = el('div', null, projWrap, { id: 'encaje-embedding-host' });
+  mountEmbeddingProjector(projHost, {
+    id: 'encaje-projector',
+    canvasId: 'encaje-embedding-canvas',
+    title: 'Proyector 3D de Competencias y Normativa CNSC',
+    subtitle: 'Explora en 3D (PCA / t-SNE / UMAP) la cercanía entre tu perfil, las leyes clave y las convocatorias CNSC.',
+    liveUsers: [api.profile],
+    onNavigate: (view) => {
+      if (view) location.hash = `#${view}`;
+    },
+  });
 }
 
 export async function renderPruebasView() {
@@ -637,7 +814,7 @@ export async function renderPruebasView() {
   const form = el('form', null, box, { id: 'quiz-form' });
   preguntas.forEach((q, idx) => {
     const fs = el('fieldset', null, form, { className: 'card' });
-    el('legend', `${idx + 1}. ${q.enunciado}`, fs, { style: 'font-weight:700;padding:0 6px' });
+    el('legend', `${idx + 1}. ${q.enunciado}`, fs, { className: 'quiz-legend' });
     (q.opciones || []).forEach((opt, optIdx) => {
       const label = el('label', null, fs, { className: 'field-inline' });
       el('input', null, label, {
@@ -767,13 +944,217 @@ export async function renderInformesView() {
   const box = $('rep-box');
   if (!box || !api.profile) return;
   clear(box);
+  el('p', 'Cargando evaluaciones analizadas e informes por usuario...', box, { className: 'hint' });
 
-  const [results, tasks] = await Promise.all([api.listResults(), api.listTasks()]);
   const isAdmin = api.profile.rol === 'root' || api.profile.rol === 'admin';
+  const [results, tasks, appointments, payments, users] = await Promise.all([
+    api.listResults(),
+    api.listTasks(),
+    api.listAppointments(),
+    api.listPayments(),
+    isAdmin ? api.listAdminUsers() : Promise.resolve([api.profile]),
+  ]);
 
+  clear(box);
+
+  const avgNum = results.length
+    ? Math.round(results.reduce((acc, r) => acc + (r.total ? (r.puntaje / r.total) * 100 : 0), 0) / results.length)
+    : 0;
+  const bestPct = results.length
+    ? Math.max(...results.map((r) => (r.total ? Math.round((r.puntaje / r.total) * 100) : 0)))
+    : 0;
+  const competitiveCount = results.filter((r) => r.total && (r.puntaje / r.total) * 100 >= 70).length;
+
+  // 1. KPIs estadísticos superiores con Sparklines
+  const kpiGrid = el('div', null, box, { className: 'exec-kpi-grid' });
+  const cardsData = [
+    {
+      prestige: true,
+      label: 'Evaluaciones Analizadas',
+      value: String(results.length),
+      delta: `${competitiveCount} en nivel competitivo (≥70%)`,
+      trend: results.length >= 2 ? results.slice(0, 6).reverse().map((r, i) => i + 1) : [1, 2, 2, 3, Math.max(1, results.length)],
+      stroke: '#f0b94a',
+    },
+    {
+      prestige: false,
+      label: 'Promedio General',
+      value: `${avgNum} %`,
+      delta: `Mejor puntaje: ${bestPct} %`,
+      trend: results.length >= 2
+        ? results.slice(0, 6).reverse().map((r) => (r.total ? Math.round((r.puntaje / r.total) * 100) : 0))
+        : [52, 58, 63, avgNum || 67],
+      stroke: '#3ee08f',
+    },
+    {
+      prestige: false,
+      label: isAdmin ? 'Cantidad de Clientes' : 'Avance del Perfil',
+      value: isAdmin ? String(users.length) : `${computeProfileCompleteness(api.profile)} %`,
+      delta: isAdmin ? `${appointments.length} sesiones registradas` : `${tasks.filter((t) => t.completada).length}/${tasks.length} tareas completadas`,
+      trend: [2, 3, 4, 5, Math.max(2, isAdmin ? users.length : Math.round(computeProfileCompleteness(api.profile) / 15))],
+      stroke: '#38bdf8',
+    },
+    {
+      prestige: false,
+      label: 'Órdenes / Pagos Registrados',
+      value: String(payments.length),
+      delta: `${payments.filter((p) => p.estado === 'aprobado').length} aprobados Mercado Pago`,
+      trend: [1, 2, 2, 3, Math.max(1, payments.length)],
+      stroke: '#a78bfa',
+    },
+  ];
+
+  for (const k of cardsData) {
+    const card = el('article', null, kpiGrid, {
+      className: `exec-kpi-card${k.prestige ? ' is-prestige' : ''}`,
+    });
+    el('span', k.label, card, { className: 'exec-kpi-label' });
+    const row = el('div', null, card, { className: 'exec-kpi-main' });
+    const left = el('div', null, row);
+    el('strong', k.value, left, { className: 'exec-kpi-val' });
+    el('span', k.delta, left, { className: 'exec-kpi-delta is-up' });
+    row.appendChild(createSparklineSvg(k.trend, { stroke: k.stroke, width: 82, height: 32, ariaLabel: k.label }));
+  }
+
+  // 2. Gráficos de evolución y rendimiento por simulacro
+  if (results.length) {
+    const chartsRow = el('div', null, box, { className: 'exec-analytics-grid' });
+    const evoCard = el('article', null, chartsRow, { className: 'card' });
+    el('h3', 'Evolución de Evaluaciones Analizadas', evoCard);
+    const ordered = [...results].slice(0, 8).reverse();
+    const chartLabels = ordered.map((r, i) => formatShortDateCO(r.creadoEn) || `Eval ${i + 1}`);
+    const chartVals = ordered.map((r) => (r.total ? Math.round((r.puntaje / r.total) * 100) : 0));
+    evoCard.appendChild(
+      createAreaMultiChart({
+        labels: chartLabels.length >= 2 ? chartLabels : ['Inicio', ...chartLabels],
+        series: [
+          {
+            name: 'Puntaje (%)',
+            values: chartVals.length >= 2 ? chartVals : [0, ...chartVals],
+            color: '#f0b94a',
+            format: (v) => `${v}%`,
+          },
+        ],
+        height: 205,
+        ariaLabel: 'Curva de evolución de evaluaciones',
+      })
+    );
+
+    const bySimCard = el('article', null, chartsRow, { className: 'card' });
+    el('h3', 'Desempeño por Simulacro', bySimCard);
+    const barItems = ordered.slice(-5).map((r) => ({
+      label: String(r.simulacroTitulo || 'Simulacro CNSC Base').slice(0, 32),
+      value: r.total ? Math.round((r.puntaje / r.total) * 100) : 0,
+      display: `${r.puntaje}/${r.total} (${r.total ? Math.round((r.puntaje / r.total) * 100) : 0}%)`,
+    }));
+    bySimCard.appendChild(
+      createBarChart({
+        orientation: 'horizontal',
+        items: barItems,
+        ariaLabel: 'Rendimiento por simulacro',
+      })
+    );
+  }
+
+  // 2.5 Análisis Previo de Mejora Continua (PDCA) por usuario
+  const myHabit = await api.getHabitConfig().catch(() => null);
+  const pdca = buildContinuousImprovementAnalysis({
+    profile: api.profile,
+    results,
+    tasks,
+    appointments,
+    payments,
+    habit: myHabit,
+  });
+  const pdcaCard = el('article', null, box, { className: 'card', id: 'informes-mejora-continua' });
+  const pdcaHead = el('div', null, pdcaCard, { className: 'widget-head' });
+  el('h3', 'Análisis Previo y Mejora Continua (Ciclo PDCA)', pdcaHead, { className: 'u-mb-0' });
+  el('span', `Índice de madurez: ${pdca.maturityIndex}/100`, pdcaHead, { className: `status-pill is-${pdca.trendTone}` });
+  el('p', `${pdca.trendLabel} · Línea base: ${pdca.baselinePct} % → Actual: ${pdca.latestPct} %`, pdcaCard, {
+    className: 'hint u-mt-8',
+  });
+  const pdcaGrid = el('div', null, pdcaCard, { className: 'pdca-grid' });
+  for (const s of pdca.pdca) {
+    const tile = el('div', null, pdcaGrid, { className: `pdca-step is-${s.status}` });
+    el('strong', s.step, tile);
+    el('p', s.detail, tile, { className: 'hint u-mt-0 u-mb-0' });
+  }
+
+  // 3. Módulo de Informe Individual por Usuario
+  const perUserCard = el('article', null, box, { className: 'card', id: 'informes-por-usuario' });
+  const puHead = el('div', null, perUserCard, { className: 'widget-head' });
+  el('h3', isAdmin ? 'Informe Individual por Usuario / Cliente' : 'Tu Informe Personalizado Integral', puHead, {
+    className: 'u-mb-0',
+  });
+  const printMine = el('button', 'Imprimir informe', puHead, {
+    type: 'button',
+    className: 'btn-secondary btn-compact',
+  });
+  printMine.addEventListener('click', () => window.print());
+
+  if (isAdmin) {
+    const uWrap = el('div', null, perUserCard, { className: 'table-wrapper u-mt-12', tabIndex: 0 });
+    const uTable = el('table', null, uWrap);
+    el('caption', 'Resumen estadístico e informe individual por cliente', uTable);
+    const uThead = el('thead', null, uTable);
+    const uHr = el('tr', null, uThead);
+    ['Cliente', 'Rol', 'Evaluaciones', 'Promedio', 'Pagos', 'Informe'].forEach((c) => el('th', c, uHr, { scope: 'col' }));
+    const uBody = el('tbody', null, uTable);
+
+    for (const u of users) {
+      const uRes = results.filter((r) => r.usuarioId === u.uid);
+      const uPay = payments.filter((p) => p.usuarioId === u.uid);
+      const uAvg = uRes.length
+        ? Math.round(uRes.reduce((a, r) => a + (r.total ? (r.puntaje / r.total) * 100 : 0), 0) / uRes.length)
+        : 0;
+      const tr = el('tr', null, uBody);
+      el('td', u.nombre || u.email || u.uid, tr, { dataset: { label: 'Cliente' } });
+      el('td', (u.rol || 'usuario').toUpperCase(), tr, { dataset: { label: 'Rol' } });
+      el('td', String(uRes.length), tr, { dataset: { label: 'Evaluaciones' }, className: 'num-cell' });
+      el('td', uRes.length ? `${uAvg} %` : 'Sin pruebas', tr, { dataset: { label: 'Promedio' }, className: 'num-cell' });
+      el('td', String(uPay.length), tr, { dataset: { label: 'Pagos' }, className: 'num-cell' });
+      const actTd = el('td', null, tr, { dataset: { label: 'Informe' } });
+      const btn = el('button', 'Ver informe', actTd, {
+        type: 'button',
+        className: 'btn-compact',
+        dataset: { openUserReport: u.uid },
+      });
+      btn.addEventListener('click', () => {
+        openUserReportDialog({ user: u, results, appointments, payments });
+      });
+    }
+  } else {
+    const personalWrap = el('div', null, perUserCard, { className: 'user-report-hero u-mt-12' });
+    personalWrap.appendChild(
+      createProgressRing(avgNum, 'Tu promedio en evaluaciones CNSC', {
+        size: '112px',
+        thickness: '12px',
+        sublabel: `${results.length} eval.`,
+      })
+    );
+    const infoCol = el('div', null, personalWrap);
+    el('strong', `${api.profile.nombre || api.profile.email} · ${api.profile.cargo || 'Aspirante CNSC'}`, infoCol);
+    el(
+      'p',
+      `Perfil completado: ${computeProfileCompleteness(api.profile)} % · Tareas completadas: ${
+        tasks.filter((t) => t.completada).length
+      }/${tasks.length} · Evaluaciones analizadas: ${results.length}.`,
+      infoCol,
+      { className: 'hint u-mt-8' }
+    );
+    const openFullBtn = el('button', 'Abrir ficha completa del informe', infoCol, {
+      type: 'button',
+      className: 'btn-compact u-mt-8',
+    });
+    openFullBtn.addEventListener('click', () => {
+      openUserReportDialog({ user: api.profile, results, appointments, payments });
+    });
+  }
+
+  // 4. Tabla Semántica Completa de Evaluaciones Analizadas (preservando selectores E2E)
   if (!results.length) {
     const empty = el('div', null, box, { className: 'card' });
-    el('p', 'Aún no hay resultados registrados. Presenta una prueba en el portal para ver tus informes.', empty);
+    el('p', 'Aún no hay resultados registrados. Presenta una prueba en el portal o Centro de Entrenamiento para ver tu historial analizado.', empty);
   } else {
     const card = el('article', null, box, { className: 'card' });
     const wrap = el('div', null, card, {
@@ -810,9 +1191,9 @@ export async function renderInformesView() {
     const avg = (
       results.reduce((acc, r) => acc + (r.total ? (r.puntaje / r.total) * 100 : 0), 0) / results.length
     ).toFixed(1);
-    el('p', `Promedio general: ${avg} % (${results.length} pruebas)`, card, { style: 'margin-top:12px;font-weight:700' });
+    el('p', `Promedio general: ${avg} % (${results.length} pruebas analizadas)`, card, { className: 'u-mt-12 u-bold' });
 
-    const csvBtn = el('button', 'Copiar CSV seguro', card, { type: 'button', id: 'csv-export-btn' });
+    const csvBtn = el('button', 'Copiar CSV seguro', card, { type: 'button', id: 'csv-export-btn', className: 'btn-compact' });
     csvBtn.addEventListener('click', async () => {
       const lines = [
         'usuario_id,aspirante,simulacro,puntaje,total,fecha',
@@ -835,16 +1216,228 @@ export async function renderInformesView() {
       }
     });
   }
+}
 
-  // Resumen personal o administrativo
-  const summaryCard = el('article', null, box, { className: 'card' });
-  el('h3', isAdmin ? 'Resumen de seguimiento' : 'Tu progreso integral', summaryCard);
+export async function renderNoticiasView() {
+  const box = $('d-noticias');
+  if (!box) return;
+  clear(box);
+
+  const isAdmin = api.profile?.rol === 'root' || api.profile?.rol === 'admin';
+  const liveNews = await api.listNews().catch(() => []);
+  const matchedAll = getMatchedPostulations(api.profile || {}, [...liveNews, ...NOTICIAS_CURADAS]);
+  const eligibleCount = matchedAll.filter((n) => n.match.eligible).length;
+
+  // Cabecera de Emparejamiento Personalizado por Perfil
+  const summaryCard = el('article', null, box, { className: 'card news-match-banner' });
+  const sHead = el('div', null, summaryCard, { className: 'widget-head' });
+  const sLeft = el('div', null, sHead);
+  el('span', 'Radar de Postulaciones Personalizado por Perfil', sLeft, { className: 'card-tag' });
+  el('h3', `${eligibleCount} postulación(es) compatibles con tu perfil hoy`, sLeft, { className: 'u-mt-8 u-mb-0' });
   el(
     'p',
-    `Perfil completado: ${computeProfileCompleteness(api.profile)} % · Tareas completadas: ${
-      tasks.filter((t) => t.completada).length
-    }/${tasks.length}`,
-    summaryCard
+    `Calculado según tu perfil actual: ${NIVELES_LABEL[Number(api.profile?.nivelEstudios) || 0]} · ${
+      api.profile?.expAnios ?? 0
+    } año(s) de experiencia · ${api.profile?.ciudad || 'Colombia'}. Al actualizar tu perfil o publicarse nuevas convocatorias, recibirás alerta automática.`,
+    summaryCard,
+    { className: 'hint' }
+  );
+  const sActions = el('div', null, summaryCard, { className: 'cta-row' });
+  el('a', 'Afinar mi perfil CNSC', sActions, { href: '#perfil', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Programar alertas diarias', sActions, { href: '#habitos', className: 'btn btn-compact' });
+
+  const statusMsg = el('p', '', box, { className: 'status-msg', role: 'status', 'aria-live': 'polite' });
+
+  if (isAdmin) {
+    const pubCard = el('article', null, box, { className: 'card' });
+    el('h3', 'Publicar nueva postulación o noticia CNSC (notifica perfiles compatibles)', pubCard);
+    const form = el('form', null, pubCard, { id: 'news-publish-form' });
+    const grid = el('div', null, form, { className: 'filter-bar' });
+
+    const tF = el('div', null, grid, { className: 'field' });
+    el('label', 'Título oficial de la postulación', tF, { for: 'news-titulo' });
+    const tIn = el('input', null, tF, {
+      id: 'news-titulo',
+      type: 'text',
+      required: true,
+      maxLength: 200,
+      placeholder: 'Ej. Apertura inscripciones DIAN / Territorial',
+    });
+
+    const eF = el('div', null, grid, { className: 'field' });
+    el('label', 'Entidad', eF, { for: 'news-entidad' });
+    const eIn = el('input', null, eF, {
+      id: 'news-entidad',
+      type: 'text',
+      maxLength: 120,
+      value: 'CNSC · Territorial',
+    });
+
+    const fF = el('div', null, grid, { className: 'field' });
+    el('label', 'Fuente', fF, { for: 'news-fuente' });
+    const fIn = el('input', null, fF, { id: 'news-fuente', type: 'text', required: true, maxLength: 80, value: 'CNSC Oficial' });
+
+    const uF = el('div', null, grid, { className: 'field' });
+    el('label', 'URL oficial (https://)', uF, { for: 'news-url' });
+    const uIn = el('input', null, uF, {
+      id: 'news-url',
+      type: 'url',
+      required: true,
+      maxLength: 1000,
+      placeholder: 'https://www.cnsc.gov.co/...',
+    });
+
+    const nF = el('div', null, grid, { className: 'field' });
+    el('label', 'Nivel mínimo requerido', nF, { for: 'news-nivel' });
+    const nSel = el('select', null, nF, { id: 'news-nivel' });
+    NIVELES_LABEL.forEach((lbl, idx) => el('option', lbl, nSel, { value: String(idx) }));
+
+    const expF = el('div', null, grid, { className: 'field' });
+    el('label', 'Experiencia mínima (años)', expF, { for: 'news-exp' });
+    const expIn = el('input', null, expF, { id: 'news-exp', type: 'number', min: 0, max: 20, value: 0 });
+
+    const vacF = el('div', null, grid, { className: 'field' });
+    el('label', 'Vacantes aprox.', vacF, { for: 'news-vacantes' });
+    const vacIn = el('input', null, vacF, { id: 'news-vacantes', type: 'number', min: 0, max: 100000, value: 250 });
+
+    const tagF = el('div', null, grid, { className: 'field' });
+    el('label', 'Etiquetas de afinidad (ciudad, sector)', tagF, { for: 'news-etiquetas' });
+    const tagIn = el('input', null, tagF, {
+      id: 'news-etiquetas',
+      type: 'text',
+      maxLength: 200,
+      placeholder: 'asistencial, cali, bogota, sin experiencia',
+    });
+
+    const msg = el('p', '', form, { className: 'status-msg', role: 'status', 'aria-live': 'polite' });
+    const btn = el('button', 'Publicar postulación y notificar', form, { type: 'submit', className: 'btn-compact' });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      try {
+        await api.createNews({
+          titulo: tIn.value,
+          entidad: eIn.value,
+          fuente: fIn.value,
+          url: uIn.value,
+          nivelMinimo: Number(nSel.value) || 0,
+          expMinima: Number(expIn.value) || 0,
+          vacantes: Number(vacIn.value) || 0,
+          etiquetas: tagIn.value,
+        });
+        await refreshNotificationCenter({ announceNewPostulations: true });
+        await renderNoticiasView();
+      } catch (err) {
+        setStatus(msg, err.message || 'No se pudo publicar la postulación.', 'error');
+        btn.disabled = false;
+      }
+    });
+  }
+
+  // Filtros rápidos de postulaciones
+  const filterWrap = el('div', null, box, { className: 'conv-pill-strip', role: 'group', 'aria-label': 'Filtrar postulaciones' });
+  let currentFilter = 'compatibles';
+  const listHost = el('div', null, box);
+
+  const filterBtns = [];
+  const paintNewsList = () => {
+    clear(listHost);
+    const items = matchedAll.filter((n) => {
+      if (currentFilter === 'compatibles') return n.match.eligible;
+      if (currentFilter === 'sin_exp') return Number(n.expMinima || 0) === 0;
+      return true;
+    });
+
+    if (!items.length) {
+      el('p', 'No hay postulaciones bajo este filtro. Prueba "Todas" o completa tu perfil.', listHost, { className: 'hint' });
+      return;
+    }
+
+    for (const n of items) {
+      const card = el('article', null, listHost, {
+        className: `card news-postulation-card${n.match.eligible ? ' is-eligible' : ''}`,
+      });
+      const head = el('div', null, card, { className: 'widget-head' });
+      const badges = el('div', null, head, { className: 'badge-row' });
+      el(
+        'span',
+        n.match.eligible ? `✓ Aplica a tu perfil (${n.match.score}% match)` : `Requisitos superiores (${n.match.score}%)`,
+        badges,
+        { className: `status-pill ${n.match.eligible ? 'is-ok' : 'is-warn'}` }
+      );
+      if (n.entidad) el('span', n.entidad, badges, { className: 'widget-badge' });
+      if (n.vacantes) el('span', `${Number(n.vacantes).toLocaleString('es-CO')} vacantes`, badges, { className: 'widget-badge' });
+      if (n.cierreInscripcion) el('span', `Cierre: ${n.cierreInscripcion}`, badges, { className: 'widget-badge' });
+
+      el('a', n.titulo, card, {
+        href: n.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        className: 'news-title-link u-mt-8',
+      });
+      if (n.resumen) el('p', n.resumen, card, { className: 'hint u-mt-8 u-mb-8' });
+
+      const reasonsText = n.match.eligible
+        ? n.match.reasons.join(' · ')
+        : [...n.match.missing, ...n.match.reasons].join(' · ');
+      el('div', `Fuente: ${n.fuente} · ${reasonsText}`, card, { className: 'hint u-mt-0' });
+
+      const actions = el('div', null, card, { className: 'cta-row u-mt-8' });
+      el('a', 'Abrir convocatoria oficial ↗', actions, {
+        href: n.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        className: 'btn btn-secondary btn-compact',
+      });
+      const addPlanBtn = el('button', '+ Agregar a mi Plan de Estudio', actions, {
+        type: 'button',
+        className: 'btn-compact',
+        dataset: { trackPostulation: n.id },
+      });
+      addPlanBtn.addEventListener('click', async () => {
+        addPlanBtn.disabled = true;
+        try {
+          await api.createTask(`Postulación CNSC: ${String(n.titulo).slice(0, 140)}`, 'alta');
+          addPlanBtn.textContent = 'En tu Plan de Estudio ✓';
+          showToastNotification({
+            title: 'Postulación agregada a tu Plan',
+            body: `Guardamos "${String(n.entidad || n.titulo).slice(0, 80)}" en tus tareas prioritarias.`,
+            tone: 'ok',
+            actionHref: '#mio',
+            actionLabel: 'Ir a Mi Panel',
+          });
+          setStatus(statusMsg, 'Convocatoria añadida a tu Plan de Estudio en Mi Panel.', 'ok');
+        } catch (err) {
+          setStatus(statusMsg, err.message || 'No se pudo agregar a tareas.', 'error');
+          addPlanBtn.disabled = false;
+        }
+      });
+    }
+  };
+
+  [
+    ['compatibles', `Donde puedo aplicar (${eligibleCount})`],
+    ['todas', `Todas las noticias (${matchedAll.length})`],
+    ['sin_exp', 'Sin experiencia (0 años)'],
+  ].forEach(([key, lbl]) => {
+    const b = el('button', lbl, filterWrap, {
+      type: 'button',
+      className: `proj-pill${key === currentFilter ? ' is-active' : ''}`,
+    });
+    b.addEventListener('click', () => {
+      currentFilter = key;
+      filterBtns.forEach((n) => n.classList.toggle('is-active', n === b));
+      paintNewsList();
+    });
+    filterBtns.push(b);
+  });
+  paintNewsList();
+
+  el(
+    'p',
+    'Radar inteligente de postulaciones CNSC/SIMO. Confirma siempre acuerdos, vacantes OPEC y cronogramas oficiales en cnsc.gov.co.',
+    box,
+    { className: 'hint' }
   );
 }
 

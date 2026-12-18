@@ -444,8 +444,10 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
         taskBtn.disabled = true;
         setStatus(taskStatus, 'Agregando metas de refuerzo a Mi Panel...');
         try {
+          const shortTitle =
+            sim.titulo.length > 52 ? `${sim.titulo.slice(0, 52).replace(/\s+\S*$/, '')}…` : sim.titulo;
           for (const wt of weakTopics) {
-            await api.createTask(`Reforzar: ${wt.subtema} (${sim.titulo.slice(0, 60)})`, 'alta');
+            await api.createTask(`Reforzar: ${wt.subtema} (${shortTitle})`, 'alta');
           }
           setStatus(taskStatus, 'Temas agregados a tu Plan de Estudio en Mi Panel.', 'ok');
           if (typeof callbacks.onTaskCreated === 'function') callbacks.onTaskCreated();

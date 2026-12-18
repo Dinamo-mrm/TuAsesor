@@ -19,9 +19,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   answerDeterministicFAQ,
+  isValidPaymentStatus,
   scoreDetailedQuizAnswers,
   scoreQuizAnswers,
   scrubPII,
+  validatePaymentOrderPayload,
   validateQuizPayload,
   validateRoleChange,
 } from '../functions/src/guardrails.js';
@@ -142,9 +144,114 @@ function defaultState() {
         categoria: 'Plan Simulacros',
         concepto: 'Acceso Centro de Entrenamiento (64 simulacros)',
         cliente: studentName,
-        monto: 90000,
+        monto: 95000,
         estado: 'pendiente',
         fecha: new Date().toISOString().slice(0, 10),
+      },
+    ],
+    pagos: [
+      {
+        id: 'pay-init-1',
+        referencia: 'MP-TA-2026A1',
+        usuarioId: studentUid,
+        usuarioNombre: studentName,
+        usuarioEmail: firstStudent?.email || '',
+        productoId: 'pack-simulacros-64',
+        productoNombre: 'Acceso Total 64 Simulacros CNSC + 6 Cursos',
+        categoria: 'Entrenamiento',
+        cantidad: 1,
+        monto: 95000,
+        moneda: 'COP',
+        pasarela: 'mercadopago',
+        metodo: 'pse',
+        estado: 'aprobado',
+        mpPreferenceId: 'pref-local-001',
+        mpPaymentId: '9842100412',
+        notas: 'Acceso activado automáticamente',
+        fecha: new Date().toISOString().slice(0, 10),
+        creadoEn: new Date().toISOString(),
+      },
+      {
+        id: 'pay-init-2',
+        referencia: 'MP-TA-2026B2',
+        usuarioId: studentUid,
+        usuarioNombre: studentName,
+        usuarioEmail: firstStudent?.email || '',
+        productoId: 'auditoria-simo-vrm',
+        productoNombre: 'Blindaje y Optimización Hoja de Vida SIMO',
+        categoria: 'SIMO / VRM',
+        cantidad: 1,
+        monto: 120000,
+        moneda: 'COP',
+        pasarela: 'mercadopago',
+        metodo: 'mercadopago_checkout',
+        estado: 'pendiente',
+        mpPreferenceId: 'pref-local-002',
+        mpPaymentId: '',
+        notas: 'Pendiente confirmación de pago',
+        fecha: new Date().toISOString().slice(0, 10),
+        creadoEn: new Date().toISOString(),
+      },
+    ],
+    noticias: [],
+    habitos: {},
+    comunidadPerfiles: [
+      {
+        uid: 'peer-laura-cvc',
+        alias: 'Laura M. · CVC',
+        ciudad: 'Cali',
+        metaConvocatoria: 'CVC Asistencial Cód. 4178',
+        nivelEtiqueta: 'Nivel Asistencial',
+        bio: 'Bachiller sin experiencia preparándome con simulacros de 7 min y el pódcast Hablemos de Mérito.',
+        rachaDias: 12,
+        evaluaciones: 9,
+        visible: true,
+        activoEn: new Date().toISOString(),
+      },
+      {
+        uid: 'peer-andres-dian',
+        alias: 'Andrés R. · DIAN',
+        ciudad: 'Bogotá',
+        metaConvocatoria: 'DIAN — Gestión Tributaria',
+        nivelEtiqueta: 'Profesional',
+        bio: 'En el Día 14 del Plan Entrenador DIAN 21 días. ¡Abierto a retos de Ley 909!',
+        rachaDias: 18,
+        evaluaciones: 14,
+        visible: true,
+        activoEn: new Date().toISOString(),
+      },
+      {
+        uid: 'peer-camila-ese',
+        alias: 'Camila V. · Salud ESE',
+        ciudad: 'Medellín',
+        metaConvocatoria: 'ESE Hospitales · Técnico',
+        nivelEtiqueta: 'Técnico / Tecnólogo',
+        bio: 'Reforzando SGSSS y carga SIMO para sumar +10 pts en Valoración de Antecedentes.',
+        rachaDias: 8,
+        evaluaciones: 6,
+        visible: true,
+        activoEn: new Date().toISOString(),
+      },
+    ],
+    comunidadConexiones: [],
+    comunidadPublicaciones: [
+      {
+        id: 'post-init-1',
+        usuarioId: 'peer-laura-cvc',
+        alias: 'Laura M. · CVC',
+        categoria: 'racha',
+        contenido: '¡12 días seguidos practicando! Hoy subí a 83 % en Gestión Documental y escuché el pódcast camino a casa.',
+        aplausos: 7,
+        creadoEn: new Date(Date.now() - 3600 * 1000 * 3).toISOString(),
+      },
+      {
+        id: 'post-init-2',
+        usuarioId: 'peer-andres-dian',
+        alias: 'Andrés R. · DIAN',
+        categoria: 'logro',
+        contenido: 'Completé mi auditoría de funciones SIMO y 20 preguntas de Ley 909 en 18 minutos. ¡Vamos por lista de elegibles!',
+        aplausos: 11,
+        creadoEn: new Date(Date.now() - 3600 * 1000 * 8).toISOString(),
       },
     ],
     boveda: [],
@@ -332,6 +439,9 @@ async function handleLocalApi(req, res, pathname) {
       autoevaluacion: Array.isArray(body.autoevaluacion)
         ? body.autoevaluacion.slice(0, 3).map((v) => Math.max(1, Math.min(5, Number(v) || 3)))
         : users[idx].autoevaluacion || [3, 3, 3],
+      visibleEnRed: body.visibleEnRed !== undefined ? Boolean(body.visibleEnRed) : users[idx].visibleEnRed ?? true,
+      bioSocial: String(body.bioSocial ?? users[idx].bioSocial ?? '').trim().slice(0, 200),
+      metaConvocatoria: String(body.metaConvocatoria ?? users[idx].metaConvocatoria ?? '').trim().slice(0, 100),
     };
     users[idx] = { ...users[idx], ...allowedPatch };
     writeLocalUsers(users);
@@ -518,6 +628,247 @@ async function handleLocalApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true });
   }
 
+  // Registros de Pago y Mercado Pago (Zero-Trust local)
+  if (pathname === '/api/local/payments' && req.method === 'GET') {
+    const st = readLocalState();
+    const all = st.pagos || [];
+    return sendJson(res, 200, { items: isAdmin ? all : all.filter((p) => p.usuarioId === user.uid) });
+  }
+  if ((pathname === '/api/local/payments' || pathname === '/api/pagos/mercadopago/preferencia') && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const valid = validatePaymentOrderPayload(body);
+    if (!valid.ok) return sendJson(res, 400, { error: valid.error });
+    const st = readLocalState();
+    st.pagos = st.pagos || [];
+    const order = valid.order;
+    const referencia = `MP-TA-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const nextEstado = isAdmin && isValidPaymentStatus(body.estado) ? body.estado : 'pendiente';
+    const item = {
+      id: `pay-${Date.now()}`,
+      referencia,
+      usuarioId: isAdmin && body.usuarioId ? String(body.usuarioId).slice(0, 128) : user.uid,
+      usuarioNombre: String((isAdmin && body.usuarioNombre) || user.nombre || user.username).slice(0, 120),
+      usuarioEmail: String((isAdmin && body.usuarioEmail) || user.email || '').slice(0, 160),
+      ...order,
+      estado: nextEstado,
+      mpPreferenceId: `pref-local-${Date.now().toString(36)}`,
+      mpPaymentId: isAdmin ? String(body.mpPaymentId || '').slice(0, 120) : '',
+      fecha: new Date().toISOString().slice(0, 10),
+      creadoEn: new Date().toISOString(),
+    };
+    st.pagos.unshift(item);
+    if (nextEstado === 'aprobado') {
+      st.contabilidad = st.contabilidad || [];
+      st.contabilidad.unshift({
+        id: `acc-${Date.now()}`,
+        tipo: 'ingreso',
+        categoria: item.categoria,
+        concepto: `${item.productoNombre} (${item.referencia})`,
+        cliente: item.usuarioNombre,
+        monto: item.monto,
+        estado: 'pagado',
+        fecha: item.fecha,
+      });
+    }
+    writeLocalState(st);
+    return sendJson(res, 200, { item, id: item.id, referencia, estado: nextEstado, initPoint: null, checkoutLive: false });
+  }
+  if (pathname.startsWith('/api/local/payments/') && req.method === 'PATCH') {
+    if (!isAdmin) return sendJson(res, 403, { error: 'Solo administración puede actualizar estados de pago.' });
+    const id = decodeURIComponent(pathname.slice('/api/local/payments/'.length));
+    const body = await readJsonBody(req);
+    if (!isValidPaymentStatus(body.estado)) return sendJson(res, 400, { error: 'Estado de pago inválido.' });
+    const st = readLocalState();
+    const found = (st.pagos || []).find((p) => p.id === id);
+    if (!found) return sendJson(res, 404, { error: 'Registro de pago no encontrado.' });
+    const prevEstado = found.estado;
+    found.estado = body.estado;
+    if (body.mpPaymentId !== undefined) found.mpPaymentId = String(body.mpPaymentId).slice(0, 120);
+    if (prevEstado !== 'aprobado' && body.estado === 'aprobado') {
+      st.contabilidad = st.contabilidad || [];
+      st.contabilidad.unshift({
+        id: `acc-${Date.now()}`,
+        tipo: 'ingreso',
+        categoria: found.categoria || 'Tienda',
+        concepto: `${found.productoNombre} (${found.referencia})`,
+        cliente: found.usuarioNombre || 'Cliente',
+        monto: Number(found.monto) || 0,
+        estado: 'pagado',
+        fecha: new Date().toISOString().slice(0, 10),
+      });
+    }
+    writeLocalState(st);
+    return sendJson(res, 200, { ok: true, item: found });
+  }
+
+  // Noticias CNSC locales
+  if (pathname === '/api/local/news' && req.method === 'GET') {
+    return sendJson(res, 200, { items: readLocalState().noticias || [] });
+  }
+  if (pathname === '/api/local/news' && req.method === 'POST') {
+    if (!isAdmin) return sendJson(res, 403, { error: 'Solo administración puede publicar noticias.' });
+    const body = await readJsonBody(req);
+    const titulo = String(body.titulo || '').trim().slice(0, 200);
+    const fuente = String(body.fuente || 'CNSC').trim().slice(0, 80);
+    const url = String(body.url || '').trim().slice(0, 1000);
+    if (titulo.length < 3 || !/^https:\/\/[^\s]+$/.test(url)) {
+      return sendJson(res, 400, { error: 'Título (>=3) y URL https:// válidos requeridos.' });
+    }
+    const st = readLocalState();
+    st.noticias = st.noticias || [];
+    const item = {
+      id: `n-${Date.now()}`,
+      titulo,
+      fuente,
+      url,
+      resumen: String(body.resumen || '').slice(0, 500),
+      entidad: String(body.entidad || fuente || 'CNSC').trim().slice(0, 120),
+      nivelMinimo: Math.max(0, Math.min(3, Number.parseInt(body.nivelMinimo, 10) || 0)),
+      expMinima: Math.max(0, Math.min(20, Number.parseInt(body.expMinima, 10) || 0)),
+      etiquetas: String(body.etiquetas || '').trim().slice(0, 200),
+      vacantes: Math.max(0, Math.min(100000, Number.parseInt(body.vacantes, 10) || 0)),
+      cierreInscripcion: String(body.cierreInscripcion || '').trim().slice(0, 32),
+      activa: true,
+      creadoEn: new Date().toISOString(),
+    };
+    st.noticias.unshift(item);
+    writeLocalState(st);
+    return sendJson(res, 200, { item });
+  }
+
+  // Hábitos y Programador de Alertas estilo Duolingo
+  if (pathname === '/api/local/habits' && req.method === 'GET') {
+    const st = readLocalState();
+    const cur = st.habitos?.[user.uid] || null;
+    return sendJson(res, 200, { item: cur });
+  }
+  if (pathname === '/api/local/habits' && req.method === 'PUT') {
+    const body = await readJsonBody(req);
+    const st = readLocalState();
+    st.habitos = st.habitos || {};
+    st.habitos[user.uid] = {
+      activo: Boolean(body.activo ?? true),
+      horaRecordatorio: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.horaRecordatorio || '')) ? body.horaRecordatorio : '08:00',
+      diasSemana: String(body.diasSemana || 'L,M,X,J,V,S').slice(0, 21),
+      intensidad: ['suave', 'constante', 'intensivo'].includes(body.intensidad) ? body.intensidad : 'constante',
+      canalNoticias: Boolean(body.canalNoticias ?? true),
+      canalMotivacion: Boolean(body.canalMotivacion ?? true),
+      canalPodcast: Boolean(body.canalPodcast ?? true),
+      canalMensualidad: Boolean(body.canalMensualidad ?? true),
+      rachaDias: Math.max(0, Math.min(3650, Number.parseInt(body.rachaDias, 10) || 0)),
+      xpMerito: Math.max(0, Math.min(1000000, Number.parseInt(body.xpMerito, 10) || 0)),
+      metaDiariaMin: Math.max(5, Math.min(120, Number.parseInt(body.metaDiariaMin, 10) || 15)),
+      ultimoCheckin: String(body.ultimoCheckin || '').slice(0, 32),
+      notificacionesLeidas: String(body.notificacionesLeidas || '').slice(0, 800),
+      actualizadoEn: new Date().toISOString(),
+    };
+    writeLocalState(st);
+    return sendJson(res, 200, { item: st.habitos[user.uid] });
+  }
+
+  // Mini Red Social (Cero PII privada: solo perfiles públicos opt-in, conexiones y muro)
+  if (pathname === '/api/local/social/profiles' && req.method === 'GET') {
+    const st = readLocalState();
+    const list = (st.comunidadPerfiles || []).filter((p) => p.visible || p.uid === user.uid || isAdmin);
+    return sendJson(res, 200, { items: list });
+  }
+  if (pathname === '/api/local/social/profile' && req.method === 'PUT') {
+    const body = await readJsonBody(req);
+    const st = readLocalState();
+    st.comunidadPerfiles = st.comunidadPerfiles || [];
+    const card = {
+      uid: user.uid,
+      alias: String(body.alias || user.nombre || 'Aspirante').trim().slice(0, 60),
+      ciudad: String(body.ciudad || user.ciudad || '').trim().slice(0, 60),
+      metaConvocatoria: String(body.metaConvocatoria || user.metaConvocatoria || user.intereses || 'CNSC General').trim().slice(0, 100),
+      nivelEtiqueta: String(body.nivelEtiqueta || 'Aspirante CNSC').trim().slice(0, 40),
+      bio: String(body.bio || '').trim().slice(0, 200),
+      rachaDias: Math.max(0, Math.min(3650, Number.parseInt(body.rachaDias, 10) || 0)),
+      evaluaciones: Math.max(0, Math.min(10000, Number.parseInt(body.evaluaciones, 10) || 0)),
+      visible: Boolean(body.visible ?? true),
+      activoEn: new Date().toISOString(),
+    };
+    const idx = st.comunidadPerfiles.findIndex((p) => p.uid === user.uid);
+    if (idx >= 0) st.comunidadPerfiles[idx] = card;
+    else st.comunidadPerfiles.unshift(card);
+    writeLocalState(st);
+    return sendJson(res, 200, { item: card });
+  }
+  if (pathname === '/api/local/social/connections' && req.method === 'GET') {
+    const st = readLocalState();
+    const all = st.comunidadConexiones || [];
+    const items = isAdmin ? all : all.filter((c) => c.deUid === user.uid || c.paraUid === user.uid);
+    return sendJson(res, 200, { items });
+  }
+  if (pathname === '/api/local/social/connections' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const paraUid = String(body.paraUid || '').trim().slice(0, 128);
+    if (!paraUid || paraUid === user.uid) return sendJson(res, 400, { error: 'Destino de conexión inválido.' });
+    const tipo = ['conexion', 'animo', 'reto_7min'].includes(body.tipo) ? body.tipo : 'conexion';
+    const st = readLocalState();
+    st.comunidadConexiones = st.comunidadConexiones || [];
+    const item = {
+      id: `conn-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+      deUid: user.uid,
+      deAlias: String(body.deAlias || user.nombre || 'Aspirante').trim().slice(0, 60),
+      paraUid,
+      paraAlias: String(body.paraAlias || 'Compañero').trim().slice(0, 60),
+      tipo,
+      estado: tipo === 'conexion' ? 'pendiente' : 'enviado',
+      mensaje: String(body.mensaje || '').trim().slice(0, 180),
+      creadoEn: new Date().toISOString(),
+      actualizadoEn: new Date().toISOString(),
+    };
+    st.comunidadConexiones.unshift(item);
+    writeLocalState(st);
+    return sendJson(res, 200, { item });
+  }
+  if (pathname.startsWith('/api/local/social/connections/') && req.method === 'PATCH') {
+    const id = decodeURIComponent(pathname.slice('/api/local/social/connections/'.length));
+    const st = readLocalState();
+    const found = (st.comunidadConexiones || []).find((c) => c.id === id);
+    if (!found) return sendJson(res, 404, { error: 'Conexión no encontrada.' });
+    if (found.paraUid !== user.uid && !isAdmin) return sendJson(res, 403, { error: 'Solo el destinatario puede aceptar.' });
+    found.estado = 'aceptada';
+    found.actualizadoEn = new Date().toISOString();
+    writeLocalState(st);
+    return sendJson(res, 200, { item: found });
+  }
+  if (pathname === '/api/local/social/posts' && req.method === 'GET') {
+    return sendJson(res, 200, { items: readLocalState().comunidadPublicaciones || [] });
+  }
+  if (pathname === '/api/local/social/posts' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const contenido = String(body.contenido || '').trim().slice(0, 280);
+    if (contenido.length < 3) return sendJson(res, 400, { error: 'Escribe al menos 3 caracteres para compartir.' });
+    const categoria = ['logro', 'racha', 'podcast', 'convocatoria', 'motivacion'].includes(body.categoria)
+      ? body.categoria
+      : 'logro';
+    const st = readLocalState();
+    st.comunidadPublicaciones = st.comunidadPublicaciones || [];
+    const item = {
+      id: `post-${Date.now()}`,
+      usuarioId: user.uid,
+      alias: String(body.alias || user.nombre || 'Aspirante').trim().slice(0, 60),
+      categoria,
+      contenido: scrubPII(contenido),
+      aplausos: 0,
+      creadoEn: new Date().toISOString(),
+    };
+    st.comunidadPublicaciones.unshift(item);
+    writeLocalState(st);
+    return sendJson(res, 200, { item });
+  }
+  if (pathname.startsWith('/api/local/social/posts/') && req.method === 'PATCH') {
+    const id = decodeURIComponent(pathname.slice('/api/local/social/posts/'.length));
+    const st = readLocalState();
+    const found = (st.comunidadPublicaciones || []).find((p) => p.id === id);
+    if (!found) return sendJson(res, 404, { error: 'Publicación no encontrada.' });
+    found.aplausos = Math.min(100000, (Number(found.aplausos) || 0) + 1);
+    writeLocalState(st);
+    return sendJson(res, 200, { item: found });
+  }
+
   // APIs homólogas a Cloud Functions v2 (100 % Zero-Trust server-side)
   if (pathname === '/api/calificar' && req.method === 'POST') {
     if (!isAdmin && !user.puedePruebas) {
@@ -596,6 +947,15 @@ async function handleLocalApi(req, res, pathname) {
     if (!check.allowed) return sendJson(res, 403, { error: check.reason });
     if (body.rol !== undefined) target.rol = nextRol;
     if (body.puedePruebas !== undefined) target.puedePruebas = Boolean(body.puedePruebas);
+    if (body.controlPagosActivo !== undefined) target.controlPagosActivo = Boolean(body.controlPagosActivo);
+    if (body.planMensualidad !== undefined) target.planMensualidad = String(body.planMensualidad).slice(0, 30);
+    if (body.montoMensualidad !== undefined) target.montoMensualidad = Math.max(0, Math.min(10000000, Number(body.montoMensualidad) || 0));
+    if (body.estadoMensualidad !== undefined) target.estadoMensualidad = String(body.estadoMensualidad).slice(0, 30);
+    if (body.proximoVencimiento !== undefined) target.proximoVencimiento = String(body.proximoVencimiento).slice(0, 32);
+    if (body.accesoTienda !== undefined) target.accesoTienda = Boolean(body.accesoTienda);
+    if (body.accesoComunidad !== undefined) target.accesoComunidad = Boolean(body.accesoComunidad);
+    if (body.alertasHabitoActivas !== undefined) target.alertasHabitoActivas = Boolean(body.alertasHabitoActivas);
+    if (body.notaSeguimiento !== undefined) target.notaSeguimiento = String(body.notaSeguimiento).trim().slice(0, 600);
     writeLocalUsers(users);
     return sendJson(res, 200, { ok: true, targetUid });
   }

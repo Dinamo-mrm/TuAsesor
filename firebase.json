@@ -109,6 +109,20 @@
         }
       },
       {
+        "source": "/api/pagos/mercadopago/preferencia",
+        "function": {
+          "functionId": "crearPreferenciaMercadoPago",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/pagos/mercadopago/webhook",
+        "function": {
+          "functionId": "webhookMercadoPago",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

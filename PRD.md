@@ -1,7 +1,7 @@
-# PRD — Tú Asesor (Plataforma Web SPA, PWA & Android v2.2)
+# PRD — TuAsesorCM (Plataforma Web SPA, PWA & Android v4.1)
 
 > [!IMPORTANT]
-> **Fuente única de verdad de producto (verificada contra el código real v2.2).**  
+> **Fuente única de verdad de producto (verificada contra el código real v4.1).**  
 > Este documento consolida la visión, enlaces oficiales, módulos, contrato de IDs de `web/src/app.js` y reglas no negociables. Se mantiene sincronizado con [AGENTS.md](./AGENTS.md), [PLAN.md](./PLAN.md), [DESIGN.md](./DESIGN.md), [SECURITY.md](./SECURITY.md) y [README.md](./README.md).
 
 ---
@@ -24,12 +24,12 @@
 
 ## 2. Arquitectura y Stack Verificado
 
-- **Frontend (`web/`):** HTML5 semántico (`web/index.html`), CSS3 moderno (`web/styles/main.css` con `light-dark()`, CSS Scroll-Driven Animations y Bento Grid), ES Modules vanilla (`web/src/app.js` + `core/`, `services/`, `widgets/`, `features/`), PWA (`web/manifest.webmanifest`, `web/sw.js`). Cero frameworks pesados, cero inline JS, cero `innerHTML`, CSP estricto (`style-src 'self'`).
+- **Frontend (`web/`):** HTML5 semántico (`web/index.html`), CSS3 moderno (`web/styles/main.css` con `light-dark()`, App Shell Sidebar oscuro + `<dialog class="Drawer">` móvil, CSS Scroll-Driven Animations y Bento Grid), gráficos estadísticos SVG nativos (`web/src/core/charts.js`), **Proyector 3D de Embeddings (`web/src/features/embeddingProjector.js`, `<canvas width="402" height="515">`)**, Tienda y Checkout Mercado Pago (`web/src/features/storePayments.js`), ES Modules vanilla (`web/src/app.js`), PWA (`web/manifest.webmanifest`, `web/sw.js` `v14`). Cero frameworks pesados, cero inline JS, cero `innerHTML`, CSP estricto (`style-src 'self'`).
 - **Backend y Seguridad Zero-Trust:**
   - Proyecto Firebase `studio-5397446431-138d8` (*Hosting en vivo:* `https://studio-5397446431-138d8.web.app`).
   - Firebase Auth sin registro público + cierre de sesión atómico (`await api.logout()`).
-  - Firestore Zero-Trust (`firestore.rules` sobre **13 colecciones** + `firestore.indexes.json`) y Cloud Storage Zero-Trust (`storage.rules` para `/material-concursos/**`).
-  - Cloud Functions v2 (`functions/index.js` + `functions/src/guardrails.js`): `calificarPrueba` (64 simulacros con claves exclusivas en `functions/data/simulacros-claves/`), `chatbotAsesor`, `eliminarCuentaYDatos` y `gestionarUsuarioAdmin`.
+  - Firestore Zero-Trust (`firestore.rules` sobre **14 colecciones**, incluyendo `/pagos/{pagoId}` + `firestore.indexes.json`) y Cloud Storage Zero-Trust (`storage.rules` para `/material-concursos/**`).
+  - Cloud Functions v2 (`functions/index.js` + `functions/src/guardrails.js`): `calificarPrueba` (64 simulacros con claves exclusivas en `functions/data/simulacros-claves/`), `chatbotAsesor`, `eliminarCuentaYDatos`, `gestionarUsuarioAdmin`, `crearPreferenciaMercadoPago` y `webhookMercadoPago` (HMAC `x-signature`).
   - Entorno local de desarrollo (`scripts/dev_server.mjs`) con montaje seguro `/material-local/` (bloqueo `403` a `.html`) y 3 cuentas locales con hash `scrypt` en `.local-dev/` (ignorado por Git).
 - **Móvil Android (`android/` + `android-widget-template/`):** Capacitor Android (`v2.2.0`) con `allowBackup="false"`, `google-services.json` y Widget nativo (`TuAsesorWidgetProvider.java`).
 - **Cumplimiento Legal:** Ley 1581 de 2012 (Habeas Data), derechos ARCO, barra no modal de consentimiento analítico (`#consent-bar`, GA4 `G-EZBLSYYNF9` opt-in) y flujo público de eliminación de cuenta (`#privacidad`, `#eliminar-cuenta`) exigido por Google Play Console.
@@ -52,31 +52,34 @@
 
 > [!CAUTION]
 > **Contrato estricto con `web/src/app.js` y módulos `web/src/features/`:**  
-> Prohibido eliminar o renombrar cualquiera de las **13 vistas `data-view`** o los **IDs críticos** listados abajo sin actualizar simultáneamente los módulos JS y la suite `tests/e2e_verify.py`.
+> Prohibido eliminar o renombrar cualquiera de las **14 vistas `data-view`** o los **IDs críticos** listados abajo sin actualizar simultáneamente los módulos JS y la suite `tests/e2e_verify.py`.
 
-### 4.1 Las 13 Vistas SPA (`section[data-view]`)
+### 4.1 Las 14 Vistas SPA (`section[data-view]`)
 
 | # | Ruta / `id` | `data-view` | Acceso | Contenedor / Responsabilidad Real |
 | --- | --- | --- | --- | --- |
-| 1 | `#inicio` | `inicio` | Pública | Landing de conversión: Hero + métricas (`+10 pts`, `15%–20%`, `64` simulacros, `360°`), `#simulacro-promocional` (`#promo-simulator-box`, 7 min), `#encaje-rapido` (`#landing-opec-preview`), `#publicos`, portafolio WhatsApp, `#aprendizaje` (Formación, Drive `@gmail.com`, Spotify), escaparate `#landing-training-preview`, ruta `#serv-list`, `#comunidad`, testimonios, FAQ y compartir. |
-| 2 | `#login` | `login` | Pública | Autenticación segura Firebase Auth / local `scrypt` (`#login-box`), preservando destino pre-login. |
-| 3 | `#mio` | `mio` | Protegida | Panel del aspirante (`#d-mio`): 5 Widgets Bento + Agente Coach + Apoyo Psicológico (check-in y respiración 4-4-4-4 con pausa WCAG) + Apoyo Motriz (pausas 3 min). |
-| 4 | `#perfil` | `perfil` | Protegida | Perfil profesional, seguridad de cuenta y flujo de eliminación definitiva (`#d-perfil`). |
-| 5 | `#encaje` | `encaje` | Protegida | Simulador completo de encaje a perfiles OPEC (`#d-encaje`). |
-| 6 | `#noticias` | `noticias` | Protegida | Noticias y actualizaciones de convocatorias CNSC (`#d-noticias`). |
-| 7 | `#entrenamiento` | `entrenamiento` | Protegida | **Centro de Entrenamiento CNSC (`#d-entrenamiento`):** `64` simulacros (`3.260` ítems Zero-Trust), `6` cursos interactivos nativos, `9` convocatorias y `125` documentos normativos. |
-| 8 | `#pruebas` | `pruebas` | Protegida | Portal de pruebas evaluadas 100 % en servidor (`#quiz-box`). |
-| 9 | `#agenda` | `agenda` | Protegida | Programación de actividades (`#agenda-form`, `#agenda-tipo`, `#agenda-cuando`, `#agenda-notas`, `#agenda-submit`, `#agenda-msg`, `#citas-list`). |
-| 10 | `#informes` | `informes` | Protegida | Informes y resultados históricos con diagnósticos (`#rep-box`). |
-| 11 | `#panel` | `panel` | Solo `admin` / `root` | **Centro de Mando Ejecutivo (`#admin-box`):** 6 pestañas (Usuarios RBAC, Alertas IA, Contabilidad COP + CSV seguro, Grafo Red Neuronal SVG, Agenda `.ics` Google Calendar y Bóveda Cifrada Zero-Knowledge `AES-GCM-256 + PBKDF2`). |
-| 12 | `#privacidad` | `privacidad` | Pública | Política de Privacidad y Protección de Datos (Ley 1581 de 2012 + derechos ARCO). |
-| 13 | `#eliminar-cuenta` | `eliminar-cuenta` | Pública | Procedimiento público de eliminación de cuenta y datos (requisito obligatorio Google Play Console). |
+| 1 | `#inicio` | `inicio` | Pública | Landing inmersiva 180° TuAsesorCM v4.0: Hero Azul Medianoche + **Proyector 3D de Embeddings (`#hero-embedding-canvas`, `402×515`, PCA/t-SNE/UMAP)** + puente 4 KPIs + portafolio 3 pasos + escaparate Tienda/Mercado Pago (`#landing-store-preview`) + recursos oficiales (Formación `+10 pts`, Drive `@gmail.com`, Spotify) + **11 Simuladores Oficiales de 7 min (`#promo-simulator-box`)** + cierre ejecutivo y footer 4 columnas. |
+| 2 | `#tienda` | `tienda` | Pública / Autenticada | **Tienda Oficial, Checkout Mercado Pago y Registros de Pago (`#d-tienda`):** catálogo de 6 servicios en COP con filtros por categoría, carrito en memoria, modal `<dialog id="mp-checkout-dialog">` y tabla de **Registros de Pago** (`/pagos`) con exportación CSV segura. |
+| 3 | `#login` | `login` | Pública | Autenticación segura Firebase Auth / local `scrypt` (`#login-box`), preservando destino pre-login. |
+| 4 | `#mio` | `mio` | Protegida | Panel del aspirante (`#d-mio`): 5 Widgets Bento de altura equilibrada + sparkline + Agente Coach + Apoyo Psicológico (check-in y respiración 4-4-4-4 con pausa WCAG) + Apoyo Motriz (pausas 3 min). |
+| 5 | `#perfil` | `perfil` | Protegida | Perfil profesional, seguridad de cuenta y flujo de eliminación definitiva (`#d-perfil`, `<dialog id="delete-account-dialog">` accesible con light-dismiss). |
+| 6 | `#encaje` | `encaje` | Protegida | Simulador de encaje a perfiles reales CNSC (`#d-encaje`: Nivel Asistencial CVC Cód. 4178, Técnico/VRM, Profesional DIAN/ESE). |
+| 7 | `#noticias` | `noticias` | Protegida | **Radar de Postulaciones Compatibles con tu Perfil (`#d-noticias`):** cruza escolaridad, experiencia, ciudad e intereses contra convocatorias CNSC, notifica en `#notif-popover` y permite añadir oportunidades al Plan de Estudio + publicador admin con criterios de elegibilidad. |
+| 8 | `#habitos` | `habitos` | Protegida | **Hábitos, Racha y Alertas estilo Duolingo (`#d-habitos`):** racha diaria, XP de Mérito, horario/días, switches de canales (postulaciones, motivación, pódcast Spotify *Hablemos de Mérito*, mensualidad), toasts accesibles (`popover="manual"`) y exportación `.ics` recurrente (`RRULE`). |
+| 9 | `#red-social` | `red-social` | Protegida | **Mini Red Social Zero-PII (`#d-red-social`):** Círculo de Estudio (efecto Zeigarnik X/5), afinidad por convocatoria/ciudad, modal `<dialog id="social-profile-dialog">`, `+ Agregar`, `Ánimo`, `Retar 7 min`, muro de logros y tabla de constancia semanal (opt-in Ley 1581). |
+| 10 | `#entrenamiento` | `entrenamiento` | Protegida | **Centro de Entrenamiento CNSC (`#d-entrenamiento`):** `64` simulacros (`3.260` ítems Zero-Trust), `6` cursos interactivos nativos, `9` convocatorias y `125` documentos normativos. |
+| 11 | `#pruebas` | `pruebas` | Protegida | Portal de pruebas evaluadas 100 % en servidor (`#quiz-box`). |
+| 12 | `#agenda` | `agenda` | Protegida | Programación de actividades (`#agenda-form`, `#agenda-tipo`, `#agenda-cuando`, `#agenda-notas`, `#agenda-submit`, `#agenda-msg`, `#citas-list`). |
+| 13 | `#informes` | `informes` | Protegida | **Informes, Evaluaciones Analizadas, Mejora Continua PDCA y Reporte por Usuario (`#rep-box`):** 4 tarjetas KPI con sparklines, gráfico de evolución, barras horizontales, ciclo PDCA, tarjeta individual imprimible y tabla semántica con CSV seguro. |
+| 14 | `#panel` | `panel` | Solo `admin` / `root` | **Dashboard Ejecutivo y Centro de Mando (`#admin-box`):** suite estadística superior + **Control de Usuario** (switches de pagos/mensualidades, evaluaciones, tienda, comunidad, alertas + análisis previo PDCA y modal `<dialog id="user-report-dialog">`) + 7 pestañas. |
+| 15 | `#privacidad` | `privacidad` | Pública | Política de Privacidad y Protección de Datos (Ley 1581 de 2012 + derechos ARCO). |
+| 16 | `#eliminar-cuenta` | `eliminar-cuenta` | Pública | Procedimiento público de eliminación de cuenta y datos (requisito obligatorio Google Play Console). |
 
 ### 4.2 Otros IDs Protegidos en `web/index.html` (referenciados en `web/src/`)
 
-- **Navegación y tema:** `#scroll-progress`, `#theme-toggle`, `#acceso`, `#nav`.
-- **Landing dinámica:** `#promo-simulator-box`, `#landing-opec-preview`, `#landing-training-preview`, `#serv-list`, `#share-wa`, `#share-fb`, `#share-x`, `#share-li`, `#share-native`, `#share-msg`.
-- **Asistente virtual:** `#bot`, `#chat-log`, `#chat-chips`, `#chat-form`, `#chat-input`, `#chat-send`.
+- **App Shell, Navegación, Notificaciones y Tema:** `#scroll-progress`, `#drawer-open`, `#mobile-drawer`, `#drawer-close`, `#drawer-links`, `#global-search-form`, `#global-search-input`, `#user-badge`, `#notif-trigger`, `#notif-count`, `#notif-popover`, `#toast-region`, `#toast-live-announcer`, `#theme-toggle`, `#acceso`, `#app-sidebar`, `#nav`, `#login-modal`.
+- **Landing, Proyector 3D y Tienda:** `#hero-projector-host`, `#hero-embedding-canvas`, `#landing-store-preview`, `#promo-simulator-box`, `#share-wa`, `#share-fb`, `#share-x`, `#share-li`, `#share-native`, `#share-msg`.
+- **Asistente Virtual:** `#bot`, `#chat-log`, `#chat-chips`, `#chat-form`, `#chat-input`, `#chat-send`.
 - **Consentimiento Ley 1581:** `#consent-bar`, `#consent-reject`, `#consent-accept`, `#footer-consent-btn`.
 
 ---
@@ -85,13 +88,14 @@
 
 - **Arquitectura en 2 capas:** Capa 1 determinista en cliente (`web/src/features/chatbot.js` + `web/src/core/guardrails.js`) y Capa 2 en servidor (`chatbotAsesor` + `functions/src/guardrails.js`) con defensa anti-Prompt Injection, filtrado de PII y enlaces CTA validados exclusivamente bajo `https://`.
 - **Estructura accesible:** `<details id="bot" class="chatbot-shell">`, `#chat-log` (`role="log"`, `aria-live="polite"`), `#chat-chips` (`role="group"`), `#chat-form`, `#chat-input` y `#chat-send`.
-- **Atajos rápidos (*chips*) activos en v2.2:**
-  1. `+10 pts HV (Formación)` → recomienda la Acción de Formación Certificable (`forms.gle`).
-  2. `Material Drive (Gmail)` → comparte el Drive con advertencia obligatoria de acceso únicamente con `@gmail.com`.
-  3. `Audios Spotify` → enlaza al pódcast *Hablemos de Mérito*.
-  4. `Catálogo y Tarifas` → dirige al catálogo oficial de WhatsApp (`wa.me/c/573176871395`).
-  5. `DIAN — Día 1` → activa el **Modo Entrenador 21 Días** con progresión paso a paso.
-  6. `Revisión SIMO` → orienta sobre auditoría de requisitos mínimos (VRM) y carga de documentos.
+- **Atajos rápidos (*chips*) activos en v4.0:**
+  1. `Tienda y Mercado Pago` → dirige a la Tienda Oficial (`#tienda`) y explica el flujo de pagos seguros.
+  2. `+10 pts HV (Formación)` → recomienda la Acción de Formación Certificable (`forms.gle`).
+  3. `Material Drive (Gmail)` → comparte el Drive con advertencia obligatoria de acceso únicamente con `@gmail.com`.
+  4. `Audios Spotify` → enlaza al pódcast *Hablemos de Mérito*.
+  5. `Catálogo y Tarifas` → dirige al catálogo oficial de WhatsApp (`wa.me/c/573176871395`).
+  6. `DIAN — Día 1` → activa el **Modo Entrenador 21 Días** con progresión paso a paso.
+  7. `Revisión SIMO` → orienta sobre auditoría de requisitos mínimos (VRM) y carga de documentos.
 
 ---
 
@@ -102,4 +106,4 @@
 3. **Cierre de sesión atómico:** `#acceso` invoca `await api.logout()` antes de redirigir a `#inicio` y se valida que la sesión no reviva tras recargar (`F5`).
 4. **Accesibilidad y rendimiento:** `skip-link`, `aria-live="polite"`, `role="status"`, targets táctiles `>= 48 px` (`52 px` en `pointer: coarse`), `prefers-reduced-motion` respetado en todas las animaciones y `0` errores de consola/red en Playwright E2E.
 5. **Copy orientado al aspirante en portada:** traducir arquitectura técnica a beneficios claros en `#inicio` (*"+10 pts potencial en HV"*, *"Evita inadmisiones en VRM"*, *"Solicita acceso Drive solo con @gmail.com"*) sin saturar la portada con jerga de infraestructura.
-6. **Criterio Reality-Checker antes de cada entrega:** `npm run check`, `npm run test:unit` (`11/11 PASS`), `npm run test:stress`, `npm run test:e2e` (`0 console.error`, `0 pageerror`, `0 HTTP>=400`) y actualización de los `.md` raíz y bitácoras.
+6. **Criterio Reality-Checker antes de cada entrega:** `npm run check`, `npm run test:unit` (`13/13 PASS`), `npm run test:stress`, `npm run test:e2e` (`0 console.error`, `0 pageerror`, `0 HTTP>=400`) y actualización de los `.md` raíz y bitácoras.

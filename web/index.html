@@ -125,322 +125,362 @@
 
   <header class="site-header" data-elevate-on-scroll>
     <div class="header-inner">
-      <a class="brand-link" href="#inicio" aria-label="TuAsesorCM — Inicio">
-        <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
-        <span class="brand-text">
-          <span class="brand-name">TuAsesorCM</span>
-          <span class="brand-tag">Concursos de Mérito · Colombia</span>
-        </span>
-      </a>
+      <div class="header-left-group">
+        <button id="drawer-open" type="button" class="btn-secondary btn-compact drawer-trigger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-drawer">
+          ☰
+        </button>
+        <a class="brand-link" href="#inicio" aria-label="TuAsesorCM — Inicio">
+          <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
+          <span class="brand-text">
+            <span class="brand-name">TuAsesorCM</span>
+            <span class="brand-tag">Concursos de Mérito · Colombia</span>
+          </span>
+        </a>
+      </div>
+
       <nav class="header-jump-nav" aria-label="Secciones de portada">
         <a href="#servicios">Portafolio</a>
         <a href="#simulacro-promocional">Simuladores (7 min)</a>
         <a href="#contacto">Contacto</a>
       </nav>
+
+      <form id="global-search-form" class="header-search-form" role="search" aria-label="Búsqueda rápida en plataforma">
+        <label for="global-search-input" class="visually-hidden">Buscar simulacros, tienda o clientes</label>
+        <input id="global-search-input" type="search" placeholder="Buscar simulacros, tienda, pagos..." autocomplete="off">
+      </form>
+
       <div class="header-actions">
-        <a class="btn btn-secondary btn-compact hide-mobile" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395">
-          WhatsApp
-        </a>
+        <span id="user-badge" class="user-identity-chip" hidden></span>
+        <button id="notif-trigger" type="button" popovertarget="notif-popover" class="btn-secondary btn-compact notif-bell-btn" aria-label="Notificaciones" hidden>
+          <span aria-hidden="true">🔔</span>
+          <span id="notif-count" class="notif-badge" hidden>0</span>
+        </button>
+        <a class="btn btn-secondary btn-compact hide-mobile" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395">WhatsApp</a>
         <button id="theme-toggle" type="button" class="btn-secondary btn-compact" aria-label="Cambiar tema visual">Tema: Auto</button>
         <button id="acceso" type="button" class="btn-compact btn-primary-glow" data-mode="login">Iniciar sesión</button>
       </div>
     </div>
-    <nav id="nav" class="app-nav" aria-label="Navegación principal"></nav>
   </header>
 
-  <main id="main-content">
-    <!-- Inicio / Portada Oficial alineada 100 % con TuAsesorCM (https://tuasesorcm.blogspot.com/) -->
-    <section id="inicio" data-view="inicio" class="on">
+  <div class="app-workspace">
+    <!-- Sidebar Ejecutivo Oscuro (Estilo Quantro / Luxury Store / ServiceFlow — visible al autenticar) -->
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Menú lateral de la plataforma">
+      <div class="sidebar-section-label">Navegación</div>
+      <nav id="nav" class="app-nav" aria-label="Navegación principal"></nav>
+      <div class="sidebar-cta-card">
+        <span class="sidebar-cta-tag">Plan 360° · Mercado Pago</span>
+        <strong>Potencia tu carrera pública</strong>
+        <p>Accede a 64 simulacros, auditoría SIMO y asesoría 1:1.</p>
+        <a href="#tienda" class="btn btn-primary-glow btn-compact">Ir a la Tienda →</a>
+      </div>
+    </aside>
 
-      <!-- 1. HERO EJECUTIVO TUASESORCM -->
-      <div class="hero-stage">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <div class="badge-pill">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>Portafolio de Servicios · TuAsesorCM</span>
+    <main id="main-content">
+      <!-- Inicio / Portada Oficial alineada 100 % con TuAsesorCM (https://tuasesorcm.blogspot.com/) -->
+      <section id="inicio" data-view="inicio" class="on">
+
+        <!-- 1. HERO EJECUTIVO TUASESORCM -->
+        <div class="hero-stage">
+          <div class="hero-grid">
+            <div class="hero-content">
+              <div class="badge-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>Portafolio de Servicios · TuAsesorCM</span>
+              </div>
+              <h1>Transforma tu futuro: gana tu concurso de mérito <em class="headline-accent">con estrategia, no con suerte</em></h1>
+              <p class="lead">
+                En Colombia, miles de profesionales se presentan cada año a concursos de mérito con la esperanza de alcanzar estabilidad laboral, crecimiento profesional y reconocimiento en el sector público. Sin embargo, pocos logran su objetivo. ¿La razón? <strong>No basta con estudiar… hay que saber cómo prepararse estratégicamente.</strong> Ahí es donde entro yo.
+              </p>
+
+              <div class="cta-row">
+                <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20comenzar%20mi%20preparaci%C3%B3n%20estrat%C3%A9gica%20para%20un%20concurso%20de%20m%C3%A9rito">
+                  <span>WhatsApp 317 687 1395</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <a class="btn btn-hero-glass" href="#simulacro-promocional">Simuladores de prueba (7 min)</a>
+              </div>
+
+              <div class="hero-secondary-link">
+                <a href="mailto:tuasesorcm@gmail.com" class="catalog-link">tuasesorcm@gmail.com</a>
+                <span class="hero-sep" aria-hidden="true">·</span>
+                <a href="#login" class="catalog-link is-muted" data-open-login>Ingresar a mi panel</a>
+              </div>
+
+              <div class="hero-trust-strip" aria-label="Pilares TuAsesorCM">
+                <span>✓ Enfoque práctico y estratégico</span>
+                <span>✓ Lista de elegibles y nombramiento</span>
+                <span>✓ 11 simuladores prueba 7 min</span>
+              </div>
             </div>
-            <h1>Transforma tu futuro: gana tu concurso de mérito <em class="headline-accent">con estrategia, no con suerte</em></h1>
-            <p class="lead">
-              En Colombia, miles de profesionales se presentan cada año a concursos de mérito con la esperanza de alcanzar estabilidad laboral, crecimiento profesional y reconocimiento en el sector público. Sin embargo, pocos logran su objetivo. ¿La razón? <strong>No basta con estudiar… hay que saber cómo prepararse estratégicamente.</strong> Ahí es donde entro yo.
-            </p>
 
-            <div class="cta-row">
-              <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20comenzar%20mi%20preparaci%C3%B3n%20estrat%C3%A9gica%20para%20un%20concurso%20de%20m%C3%A9rito">
-                <span>WhatsApp 317 687 1395</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <a class="btn btn-hero-glass" href="#simulacro-promocional">Simuladores de prueba (7 min)</a>
+            <div class="hero-visual">
+              <div class="visual-frame">
+                <img
+                  src="assets/hero-editorial.webp"
+                  alt="TuAsesorCM — Ruta estratégica hacia la lista de elegibles y el nombramiento en concursos de mérito en Colombia"
+                  fetchpriority="high"
+                  decoding="async"
+                  width="1280"
+                  height="720">
+                <div class="floating-status-card" aria-hidden="true">
+                  <span class="status-badge-ok">✓ TuAsesorCM · Asesoría Especializada</span>
+                  <p>Llevarte a ocupar un puesto en lista de elegibles y a lograr tu nombramiento.</p>
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
 
-            <div class="hero-secondary-link">
-              <a href="mailto:tuasesorcm@gmail.com" class="catalog-link">tuasesorcm@gmail.com</a>
-              <span class="hero-sep" aria-hidden="true">·</span>
-              <a href="#login" class="catalog-link is-muted">Ingresar a mi panel</a>
+        <!-- Puente Flotante de Indicadores TuAsesorCM -->
+        <div class="trust-metrics kpi-bridge" aria-label="Resumen del portafolio TuAsesorCM">
+          <div class="metric-item">
+            <strong data-counter="11">11</strong>
+            <span>Simuladores de prueba (7 min)</span>
+          </div>
+          <div class="metric-item">
+            <strong>3 Fases</strong>
+            <span>Diagnóstico · Estudio · Cierre</span>
+          </div>
+          <div class="metric-item">
+            <strong>100 %</strong>
+            <span>Según manual de funciones</span>
+          </div>
+          <div class="metric-item">
+            <strong>1 a 1</strong>
+            <span>Acompañamiento personalizado</span>
+          </div>
+        </div>
+
+        <!-- 2. PORTAFOLIO DE SERVICIOS TUASESORCM (Exacto del blog oficial) -->
+        <div class="section-block" id="servicios" data-reveal>
+          <div class="section-header">
+            <span class="kicker">¿Qué hago y cómo puedo ayudarte?</span>
+            <h2>Asesoría estratégica hasta tu <em class="headline-accent is-inline">lista de elegibles y nombramiento</em></h2>
+            <p class="hint">Soy asesor especializado en concursos de mérito con enfoque práctico, estratégico y personalizado. Mi objetivo es claro: <strong>llevarte a ocupar un puesto en lista de elegibles, y más allá, a lograr tu nombramiento</strong>. Mis servicios están diseñados para acompañarte en todo el proceso:</p>
+          </div>
+
+          <div class="services-showcase">
+            <article class="card service-card">
+              <div>
+                <div class="card-top-row">
+                  <span class="card-icon-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  </span>
+                  <div class="card-tag u-mb-0">Paso 1</div>
+                </div>
+                <h3>1. Diagnóstico estratégico de tu perfil</h3>
+                <p class="hint">Análisis detallado de tu Hoja de Vida y selección estratégica de vacante conforme a tu formación y experiencia.</p>
+              </div>
+              <a class="btn btn-navy btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20me%20interesa%20el%20Diagn%C3%B3stico%20estrat%C3%A9gico%20de%20mi%20perfil">Solicitar diagnóstico →</a>
+            </article>
+
+            <article class="card service-card card-prestige">
+              <div>
+                <div class="card-top-row">
+                  <span class="card-icon-badge is-gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  </span>
+                  <div class="card-tag u-mb-0">Paso 2</div>
+                </div>
+                <h3>2. Preparación enfocada</h3>
+                <p class="hint">Material de estudio estructurado de acuerdo al manual de funciones y práctica dirigida con simuladores temáticos.</p>
+              </div>
+              <a class="btn btn-primary-glow btn-compact" href="#simulacro-promocional">Probar simuladores (7 min) →</a>
+            </article>
+
+            <article class="card service-card">
+              <div>
+                <div class="card-top-row">
+                  <span class="card-icon-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  </span>
+                  <div class="card-tag u-mb-0">Paso 3</div>
+                </div>
+                <h3>3. Acompañamiento personalizado hasta el final</h3>
+                <p class="hint">Te acompaño de forma personalizada en la ejecución de todas las fases del concurso hasta alcanzar tu nombramiento.</p>
+              </div>
+              <a class="btn btn-navy btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20acompa%C3%B1amiento%20personalizado%20hasta%20el%20final%20del%20concurso">Hablar con tu asesor →</a>
+            </article>
+          </div>
+        </div>
+
+        <!-- 3. LOS 11 SIMULADORES OFICIALES DE TUASESORCM EN MODALIDAD PRUEBA DE 7 MINUTOS -->
+        <div class="section-block surface-band" id="simulacro-promocional" data-reveal>
+          <div class="section-header">
+            <span class="kicker">Simuladores Oficiales TuAsesorCM · Prueba Gratis de 7 Minutos</span>
+            <h2>Pon a prueba tus conocimientos en <em class="headline-accent is-inline">7 minutos</em></h2>
+            <p class="hint">Estos son los <strong>11 simuladores oficiales publicados en TuAsesorCM</strong> habilitados en versión promocional cronometrada de 7 minutos (6 casos reales por tema con retroalimentación normativa). Para presentar bancos completos e informes históricos, inicia sesión en tu cuenta.</p>
+          </div>
+
+          <article class="card promo-sim-card u-mb-0" id="promo-simulator-box">
+            <p class="hint">Cargando los 11 simuladores promocionales de 7 minutos de TuAsesorCM...</p>
+          </article>
+        </div>
+
+        <!-- 4. CIERRE EJECUTIVO & PERFIL DEL ASESOR (Exacto de TuAsesorCM) -->
+        <article class="executive-closing" id="contacto" data-reveal>
+          <div class="executive-closing-top">
+            <div>
+              <span class="closing-kicker">Es momento de dejar de intentar… y empezar a lograr</span>
+              <h2>Construyamos tu camino hacia el éxito en el concurso de mérito</h2>
+              <p class="closing-sub">Escríbeme directamente por WhatsApp o correo electrónico para evaluar tu perfil y definir tu plan estratégico.</p>
             </div>
-
-            <div class="hero-trust-strip" aria-label="Pilares TuAsesorCM">
-              <span>✓ Enfoque práctico y estratégico</span>
-              <span>✓ Lista de elegibles y nombramiento</span>
-              <span>✓ 11 simuladores prueba 7 min</span>
+            <div class="advisor-card">
+              <span class="advisor-monogram" aria-hidden="true">CM</span>
+              <div>
+                <strong>César Augusto Montes Camino</strong>
+                <span class="advisor-role">Ingeniero de Sistemas · Esp. en Ciencia de Datos y Analítica</span>
+                <span class="advisor-brand">TuAsesorCM · WhatsApp 317 687 1395</span>
+              </div>
             </div>
           </div>
 
-          <div class="hero-visual">
-            <div class="visual-frame">
-              <img
-                src="assets/hero-editorial.webp"
-                alt="TuAsesorCM — Ruta estratégica hacia la lista de elegibles y el nombramiento en concursos de mérito en Colombia"
-                fetchpriority="high"
-                decoding="async"
-                width="1280"
-                height="720">
-              <div class="floating-status-card" aria-hidden="true">
-                <span class="status-badge-ok">✓ TuAsesorCM · Asesoría Especializada</span>
-                <p>Llevarte a ocupar un puesto en lista de elegibles y a lograr tu nombramiento.</p>
-              </div>
-            </div>
+          <div class="cta-row u-mt-16">
+            <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20empezar%20mi%20camino%20hacia%20el%20%C3%A9xito%20en%20el%20concurso%20de%20m%C3%A9rito">Escribir por WhatsApp →</a>
+            <a class="btn btn-closing-outline" href="mailto:tuasesorcm@gmail.com">tuasesorcm@gmail.com</a>
+            <a class="btn btn-closing-outline" target="_blank" rel="noopener noreferrer" href="https://tuasesorcm.blogspot.com/">Ver blog TuAsesorCM ↗</a>
+            <a class="btn btn-closing-outline" href="#login" data-open-login>Ingresar a mi panel</a>
           </div>
-        </div>
-      </div>
 
-      <!-- Puente Flotante de Indicadores TuAsesorCM -->
-      <div class="trust-metrics kpi-bridge" aria-label="Resumen del portafolio TuAsesorCM">
-        <div class="metric-item">
-          <strong data-counter="11">11</strong>
-          <span>Simuladores de prueba (7 min)</span>
-        </div>
-        <div class="metric-item">
-          <strong>3 Fases</strong>
-          <span>Diagnóstico · Estudio · Cierre</span>
-        </div>
-        <div class="metric-item">
-          <strong>100 %</strong>
-          <span>Según manual de funciones</span>
-        </div>
-        <div class="metric-item">
-          <strong>1 a 1</strong>
-          <span>Acompañamiento personalizado</span>
-        </div>
-      </div>
-
-      <!-- 2. PORTAFOLIO DE SERVICIOS TUASESORCM (Exacto del blog oficial) -->
-      <div class="section-block" id="servicios" data-reveal>
-        <div class="section-header">
-          <span class="kicker">¿Qué hago y cómo puedo ayudarte?</span>
-          <h2>Asesoría estratégica hasta tu <em class="headline-accent is-inline">lista de elegibles y nombramiento</em></h2>
-          <p class="hint">Soy asesor especializado en concursos de mérito con enfoque práctico, estratégico y personalizado. Mi objetivo es claro: <strong>llevarte a ocupar un puesto en lista de elegibles, y más allá, a lograr tu nombramiento</strong>. Mis servicios están diseñados para acompañarte en todo el proceso:</p>
-        </div>
-
-        <div class="services-showcase">
-          <article class="card service-card">
-            <div>
-              <div class="card-top-row">
-                <span class="card-icon-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </span>
-                <div class="card-tag u-mb-0">Paso 1</div>
-              </div>
-              <h3>1. Diagnóstico estratégico de tu perfil</h3>
-              <p class="hint">Análisis detallado de tu Hoja de Vida y selección estratégica de vacante conforme a tu formación y experiencia.</p>
+          <div class="executive-share-row">
+            <span class="closing-share-label">Comparte TuAsesorCM sin rastreadores:</span>
+            <div class="social-strip">
+              <button id="share-native" type="button" class="btn-compact">Compartir</button>
+              <a id="share-wa" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a id="share-fb" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a id="share-x" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">X</a>
+              <a id="share-li" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </div>
-            <a class="btn btn-navy btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20me%20interesa%20el%20Diagn%C3%B3stico%20estrat%C3%A9gico%20de%20mi%20perfil">Solicitar diagnóstico →</a>
-          </article>
-
-          <article class="card service-card card-prestige">
-            <div>
-              <div class="card-top-row">
-                <span class="card-icon-badge is-gold" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </span>
-                <div class="card-tag u-mb-0">Paso 2</div>
-              </div>
-              <h3>2. Preparación enfocada</h3>
-              <p class="hint">Material de estudio estructurado de acuerdo al manual de funciones y práctica dirigida con simuladores temáticos.</p>
-            </div>
-            <a class="btn btn-primary-glow btn-compact" href="#simulacro-promocional">Probar simuladores (7 min) →</a>
-          </article>
-
-          <article class="card service-card">
-            <div>
-              <div class="card-top-row">
-                <span class="card-icon-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-                </span>
-                <div class="card-tag u-mb-0">Paso 3</div>
-              </div>
-              <h3>3. Acompañamiento personalizado hasta el final</h3>
-              <p class="hint">Te acompaño de forma personalizada en la ejecución de todas las fases del concurso hasta alcanzar tu nombramiento.</p>
-            </div>
-            <a class="btn btn-navy btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20acompa%C3%B1amiento%20personalizado%20hasta%20el%20final%20del%20concurso">Hablar con tu asesor →</a>
-          </article>
-        </div>
-      </div>
-
-      <!-- 3. LOS 11 SIMULADORES DE TUASESORCM EN MODALIDAD PRUEBA DE 7 MINUTOS -->
-      <div class="section-block surface-band" id="simulacro-promocional" data-reveal>
-        <div class="section-header">
-          <span class="kicker">Simuladores Oficiales TuAsesorCM · Prueba Gratis de 7 Minutos</span>
-          <h2>Pon a prueba tus conocimientos en <em class="headline-accent is-inline">7 minutos</em></h2>
-          <p class="hint">Estos son los <strong>11 simuladores oficiales publicados en TuAsesorCM</strong> habilitados en versión promocional cronometrada de 7 minutos (6 casos reales por tema con retroalimentación normativa). Para presentar bancos completos e informes históricos, inicia sesión en tu cuenta.</p>
-        </div>
-
-        <article class="card promo-sim-card u-mb-0" id="promo-simulator-box">
-          <p class="hint">Cargando los 11 simuladores promocionales de 7 minutos de TuAsesorCM...</p>
+            <p id="share-msg" class="status-msg u-mb-0" role="status" aria-live="polite"></p>
+          </div>
         </article>
-      </div>
+      </section>
 
-      <!-- 4. CIERRE EJECUTIVO & PERFIL DEL ASESOR (Exacto de TuAsesorCM) -->
-      <article class="executive-closing" id="contacto" data-reveal>
-        <div class="executive-closing-top">
-          <div>
-            <span class="closing-kicker">Es momento de dejar de intentar… y empezar a lograr</span>
-            <h2>Construyamos tu camino hacia el éxito en el concurso de mérito</h2>
-            <p class="closing-sub">Escríbeme directamente por WhatsApp o correo electrónico para evaluar tu perfil y definir tu plan estratégico.</p>
-          </div>
-          <div class="advisor-card">
-            <span class="advisor-monogram" aria-hidden="true">CM</span>
-            <div>
-              <strong>César Augusto Montes Camino</strong>
-              <span class="advisor-role">Ingeniero de Sistemas · Esp. en Ciencia de Datos y Analítica</span>
-              <span class="advisor-brand">TuAsesorCM · WhatsApp 317 687 1395</span>
+      <!-- Tienda Oficial + Mercado Pago + Registros de Pago (Experiencia del Usuario Autenticado) -->
+      <section id="tienda" data-view="tienda">
+        <h2>Tienda Oficial y Registros de Pago (Mercado Pago)</h2>
+        <div id="d-tienda"></div>
+      </section>
+
+      <!-- Mi Panel (Bento Widgets + Bienestar Integral y Agente Coach) -->
+      <section id="mio" data-view="mio">
+        <h2>Mi panel de seguimiento y bienestar</h2>
+        <div id="d-mio"></div>
+      </section>
+
+      <!-- Mi Perfil & Seguridad de Cuenta -->
+      <section id="perfil" data-view="perfil">
+        <h2>Mi perfil y seguridad de cuenta</h2>
+        <div id="d-perfil"></div>
+      </section>
+
+      <!-- Simulador de Encaje -->
+      <section id="encaje" data-view="encaje">
+        <h2>Simulador de encaje a perfiles</h2>
+        <div id="d-encaje"></div>
+      </section>
+
+      <!-- Noticias y Postulaciones Compatibles CNSC -->
+      <section id="noticias" data-view="noticias">
+        <h2>Noticias y postulaciones compatibles con tu perfil</h2>
+        <div id="d-noticias"></div>
+      </section>
+
+      <!-- Hábitos, Racha y Alertas estilo Duolingo + Pódcast Spotify -->
+      <section id="habitos" data-view="habitos">
+        <h2>Hábitos, racha y alertas inteligentes</h2>
+        <div id="d-habitos"></div>
+      </section>
+
+      <!-- Mini Red Social de Crecimiento (Círculo de Mérito CNSC) -->
+      <section id="red-social" data-view="red-social">
+        <h2>Comunidad y círculo de mérito</h2>
+        <div id="d-red-social"></div>
+      </section>
+
+      <!-- Centro de Entrenamiento CNSC (Material Concursos — 64 simulacros / 3.260 ítems) -->
+      <section id="entrenamiento" data-view="entrenamiento">
+        <h2>Centro de entrenamiento y simulacros CNSC</h2>
+        <div id="d-entrenamiento"></div>
+      </section>
+
+      <!-- Portal de Pruebas -->
+      <section id="pruebas" data-view="pruebas">
+        <h2>Portal de pruebas evaluadas en servidor</h2>
+        <div id="quiz-box"></div>
+      </section>
+
+      <!-- Agenda -->
+      <section id="agenda" data-view="agenda">
+        <h2>Programar actividad</h2>
+        <div class="card">
+          <form id="agenda-form">
+            <div class="field">
+              <label for="agenda-tipo">Tipo de actividad</label>
+              <select id="agenda-tipo" name="tipo" required>
+                <option value="Asesoría">Asesoría</option>
+                <option value="Simulacro de prueba">Simulacro de prueba</option>
+                <option value="Revisión de hoja de vida SIMO">Revisión de hoja de vida SIMO</option>
+                <option value="Acompañamiento emocional y estrategia">Acompañamiento emocional y estrategia</option>
+              </select>
             </div>
-          </div>
+            <div class="field">
+              <label for="agenda-cuando">Fecha y hora (futuras)</label>
+              <input id="agenda-cuando" name="inicio" type="datetime-local" required>
+            </div>
+            <div class="field">
+              <label for="agenda-notas">Número OPEC o notas (opcional)</label>
+              <input id="agenda-notas" name="notas" type="text" maxlength="400" placeholder="Ej. Convocatoria Territorial · OPEC 123456">
+            </div>
+            <button id="agenda-submit" type="submit">Programar actividad</button>
+            <p id="agenda-msg" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
         </div>
+        <div id="citas-list"></div>
+      </section>
 
-        <div class="cta-row u-mt-16">
-          <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20empezar%20mi%20camino%20hacia%20el%20%C3%A9xito%20en%20el%20concurso%20de%20m%C3%A9rito">Escribir por WhatsApp →</a>
-          <a class="btn btn-closing-outline" href="mailto:tuasesorcm@gmail.com">tuasesorcm@gmail.com</a>
-          <a class="btn btn-closing-outline" target="_blank" rel="noopener noreferrer" href="https://tuasesorcm.blogspot.com/">Ver blog TuAsesorCM ↗</a>
-          <a class="btn btn-closing-outline" href="#login">Ingresar a mi panel</a>
-        </div>
+      <!-- Informes y Evaluaciones Analizadas por Usuario -->
+      <section id="informes" data-view="informes">
+        <h2>Informes, evaluaciones analizadas y reporte por usuario</h2>
+        <div id="rep-box"></div>
+      </section>
 
-        <div class="executive-share-row">
-          <span class="closing-share-label">Comparte TuAsesorCM sin rastreadores:</span>
-          <div class="social-strip">
-            <button id="share-native" type="button" class="btn-compact">Compartir</button>
-            <a id="share-wa" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a id="share-fb" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">Facebook</a>
-            <a id="share-x" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">X</a>
-            <a id="share-li" class="btn btn-closing-outline btn-compact" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          </div>
-          <p id="share-msg" class="status-msg u-mb-0" role="status" aria-live="polite"></p>
-        </div>
-      </article>
-    </section>
+      <!-- Centro de Mando Ejecutivo Administrador -->
+      <section id="panel" data-view="panel">
+        <h2>Dashboard Ejecutivo y Centro de Mando</h2>
+        <div id="admin-box"></div>
+      </section>
 
-    <!-- Login Seguro -->
-    <section id="login" data-view="login">
-      <h2>Iniciar sesión</h2>
-      <div id="login-box" class="card"></div>
-    </section>
+      <!-- Política de Privacidad Pública (Requisito Google Play + Ley 1581) -->
+      <section id="privacidad" data-view="privacidad">
+        <h2>Política de Privacidad y Protección de Datos (Ley 1581 de 2012)</h2>
+        <article class="card">
+          <h3>1. Datos que recopilamos</h3>
+          <p class="hint">Correo electrónico institucional/personal de acceso, perfil profesional voluntario (ciudad, cargo, experiencia, nivel de estudios), tareas de estudio, registros opcionales de bienestar, citas agendadas, órdenes de servicio y puntajes de simulacros.</p>
+          <h3>2. Finalidad y seguridad</h3>
+          <p class="hint">Los datos se utilizan exclusivamente para brindar acompañamiento en concursos de mérito, gestionar tus órdenes de Mercado Pago, proteger el acceso por roles (Firebase Auth + Firestore Zero-Trust) y mostrar tu progreso. No vendemos datos a terceros ni almacenamos PII en el almacenamiento local inseguro del navegador.</p>
+          <h3>3. Derechos ARCO y eliminación de cuenta</h3>
+          <p class="hint">Puedes actualizar tu información en cualquier momento desde <strong>Perfil</strong> o eliminar definitivamente tu cuenta y todos tus datos desde <a href="#eliminar-cuenta">Solicitud de eliminación de cuenta</a>.</p>
+        </article>
+      </section>
 
-    <!-- Mi Panel (Bento Widgets + Bienestar Integral y Agente Coach) -->
-    <section id="mio" data-view="mio">
-      <h2>Mi panel de seguimiento y bienestar</h2>
-      <div id="d-mio"></div>
-    </section>
+      <!-- Página Pública de Eliminación de Cuenta (Requisito obligatorio Google Play Console) -->
+      <section id="eliminar-cuenta" data-view="eliminar-cuenta">
+        <h2>Eliminación de cuenta y datos personales</h2>
+        <article class="card">
+          <p>En cumplimiento de las políticas de <strong>Google Play</strong> y la <strong>Ley 1581 de 2012</strong>, puedes eliminar tu cuenta de TuAsesorCM y todos los datos asociados de forma inmediata:</p>
+          <ol>
+            <li>Inicia sesión en <a href="#login">Tu Cuenta</a> y entra a <strong>Perfil → Seguridad de la cuenta y privacidad</strong>.</li>
+            <li>Pulsa <strong>Eliminar mi cuenta y datos</strong> y escribe <code>ELIMINAR</code> para confirmar.</li>
+            <li>El servidor borra atómicamente tu usuario de Firebase Auth, tu perfil, tareas, citas y resultados históricos.</li>
+          </ol>
+          <p class="hint">Si no puedes acceder a tu cuenta, solicita la eliminación verificada escribiendo desde tu correo registrado o por WhatsApp oficial (+57 317 687 1395).</p>
+        </article>
+      </section>
+    </main>
+  </div>
 
-    <!-- Mi Perfil & Seguridad de Cuenta -->
-    <section id="perfil" data-view="perfil">
-      <h2>Mi perfil y seguridad de cuenta</h2>
-      <div id="d-perfil"></div>
-    </section>
-
-    <!-- Simulador de Encaje -->
-    <section id="encaje" data-view="encaje">
-      <h2>Simulador de encaje a perfiles</h2>
-      <div id="d-encaje"></div>
-    </section>
-
-    <!-- Noticias CNSC -->
-    <section id="noticias" data-view="noticias">
-      <h2>Noticias de interés CNSC</h2>
-      <div id="d-noticias"></div>
-    </section>
-
-    <!-- Centro de Entrenamiento CNSC (Material Concursos — 64 simulacros / 3.260 ítems) -->
-    <section id="entrenamiento" data-view="entrenamiento">
-      <h2>Centro de entrenamiento y simulacros CNSC</h2>
-      <div id="d-entrenamiento"></div>
-    </section>
-
-    <!-- Portal de Pruebas -->
-    <section id="pruebas" data-view="pruebas">
-      <h2>Portal de pruebas evaluadas en servidor</h2>
-      <div id="quiz-box"></div>
-    </section>
-
-    <!-- Agenda -->
-    <section id="agenda" data-view="agenda">
-      <h2>Programar actividad</h2>
-      <div class="card">
-        <form id="agenda-form">
-          <div class="field">
-            <label for="agenda-tipo">Tipo de actividad</label>
-            <select id="agenda-tipo" name="tipo" required>
-              <option value="Asesoría">Asesoría</option>
-              <option value="Simulacro de prueba">Simulacro de prueba</option>
-              <option value="Revisión de hoja de vida SIMO">Revisión de hoja de vida SIMO</option>
-              <option value="Acompañamiento emocional y estrategia">Acompañamiento emocional y estrategia</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="agenda-cuando">Fecha y hora (futuras)</label>
-            <input id="agenda-cuando" name="inicio" type="datetime-local" required>
-          </div>
-          <div class="field">
-            <label for="agenda-notas">Número OPEC o notas (opcional)</label>
-            <input id="agenda-notas" name="notas" type="text" maxlength="400" placeholder="Ej. Convocatoria Territorial · OPEC 123456">
-          </div>
-          <button id="agenda-submit" type="submit">Programar actividad</button>
-          <p id="agenda-msg" class="status-msg" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-      <div id="citas-list"></div>
-    </section>
-
-    <!-- Informes -->
-    <section id="informes" data-view="informes">
-      <h2>Informes y resultados</h2>
-      <div id="rep-box"></div>
-    </section>
-
-    <!-- Centro de Mando Ejecutivo Administrador -->
-    <section id="panel" data-view="panel">
-      <h2>Centro de mando ejecutivo</h2>
-      <div id="admin-box"></div>
-    </section>
-
-    <!-- Política de Privacidad Pública (Requisito Google Play + Ley 1581) -->
-    <section id="privacidad" data-view="privacidad">
-      <h2>Política de Privacidad y Protección de Datos (Ley 1581 de 2012)</h2>
-      <article class="card">
-        <h3>1. Datos que recopilamos</h3>
-        <p class="hint">Correo electrónico institucional/personal de acceso, perfil profesional voluntario (ciudad, cargo, experiencia, nivel de estudios), tareas de estudio, registros opcionales de bienestar, citas agendadas y puntajes de simulacros.</p>
-        <h3>2. Finalidad y seguridad</h3>
-        <p class="hint">Los datos se utilizan exclusivamente para brindar acompañamiento en concursos de mérito, proteger el acceso por roles (Firebase Auth + Firestore Zero-Trust) y mostrar tu progreso. No vendemos datos a terceros ni almacenamos información personal en el almacenamiento local inseguro del navegador.</p>
-        <h3>3. Derechos ARCO y eliminación de cuenta</h3>
-        <p class="hint">Puedes actualizar tu información en cualquier momento desde <strong>Perfil</strong> o eliminar definitivamente tu cuenta y todos tus datos desde <a href="#eliminar-cuenta">Solicitud de eliminación de cuenta</a>.</p>
-      </article>
-    </section>
-
-    <!-- Página Pública de Eliminación de Cuenta (Requisito obligatorio Google Play Console) -->
-    <section id="eliminar-cuenta" data-view="eliminar-cuenta">
-      <h2>Eliminación de cuenta y datos personales</h2>
-      <article class="card">
-        <p>En cumplimiento de las políticas de <strong>Google Play</strong> y la <strong>Ley 1581 de 2012</strong>, puedes eliminar tu cuenta de Tú Asesor y todos los datos asociados de forma inmediata:</p>
-        <ol>
-          <li>Inicia sesión en <a href="#login">Tu Cuenta</a> y entra a <strong>Perfil → Seguridad de la cuenta y privacidad</strong>.</li>
-          <li>Pulsa <strong>Eliminar mi cuenta y datos</strong> y escribe <code>ELIMINAR</code> para confirmar.</li>
-          <li>El servidor borra atómicamente tu usuario de Firebase Auth, tu perfil, tareas, citas y resultados históricos.</li>
-        </ol>
-        <p class="hint">Si no puedes acceder a tu cuenta, solicita la eliminación verificada escribiendo desde tu correo registrado o por WhatsApp oficial (+57 317 687 1395).</p>
-      </article>
-    </section>
-  </main>
-
-  <!-- Asistente Híbrido Accesible con indicador de disponibilidad -->
+  <!-- Asistente Híbrido Accesible con botón fijo abajo y botón de cierre explícito -->
   <details id="bot" class="chatbot-shell">
     <summary class="chatbot-trigger">
       <span class="pulse-dot" aria-hidden="true"></span>
@@ -448,22 +488,25 @@
     </summary>
     <div class="card chatbot-panel">
       <div class="chatbot-header">
-        <strong>Orientación Virtual TuAsesorCM</strong>
-        <span class="hint">SIMO · OPEC · Drive · +10 pts</span>
+        <div>
+          <strong>Orientación Virtual TuAsesorCM</strong>
+          <span class="hint u-block">Tienda MP · SIMO · Drive · +10 pts</span>
+        </div>
+        <button id="chat-close-btn" type="button" class="btn-secondary btn-compact icon-close-btn" aria-label="Cerrar asistente">✕</button>
       </div>
       <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
       <div id="chat-chips" class="chat-chips" role="group" aria-label="Consultas frecuentes"></div>
       <form id="chat-form" class="chat-form">
         <label for="chat-input" class="visually-hidden">Escribe tu consulta</label>
-        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Ej. ¿Cómo accedo al Drive o al formulario?" enterkeyhint="send">
+        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Ej. Tienda Mercado Pago, Drive o DIAN Día 1" enterkeyhint="send">
         <button id="chat-send" type="submit" class="btn-compact">Enviar</button>
       </form>
     </div>
   </details>
 
-  <!-- Barra No Modal de Consentimiento Analítico -->
+  <!-- Barra No Modal Ultra-Compacta de Consentimiento Analítico (<10 % viewport, sin tapar CTAs) -->
   <aside id="consent-bar" class="consent-bar" aria-label="Preferencias de analítica" hidden>
-    <p>¿Permites analítica anónima para mejorar TuAsesorCM? Puedes cambiar esta opción en cualquier momento.</p>
+    <p>Analítica anónima para mejorar TuAsesorCM (Ley 1581).</p>
     <div class="consent-actions">
       <button id="consent-reject" type="button" class="btn-secondary btn-compact">Rechazar</button>
       <button id="consent-accept" type="button" class="btn-compact">Aceptar</button>
@@ -489,7 +532,7 @@
           <li><a href="#servicios">Diagnóstico estratégico</a></li>
           <li><a href="#servicios">Preparación enfocada</a></li>
           <li><a href="#simulacro-promocional">Simuladores (7 min)</a></li>
-          <li><a href="#login">Ingresar a mi panel</a></li>
+          <li><a href="#login" data-open-login>Ingresar a mi panel</a></li>
         </ul>
       </div>
 
@@ -516,9 +559,55 @@
 
     <div class="footer-bottom">
       <span><strong>TuAsesorCM</strong> · © 2026 Desarrollado por DinamoDev</span>
-      <span>Cumplimiento Ley 1581 de 2012 (Habeas Data) · Google Play Compliant</span>
+      <span>Cumplimiento Ley 1581 de 2012 (Habeas Data) · Mercado Pago · Google Play Compliant</span>
     </div>
   </footer>
+
+  <!-- Drawer Móvil Accesible (modern-web-guidance: navigation-drawer con scroll-snap + <dialog>) -->
+  <dialog class="Drawer" id="mobile-drawer" aria-label="Menú de navegación TuAsesorCM">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="Navegación rápida móvil">
+        <div class="drawer-head">
+          <span class="drawer-brand">TuAsesorCM</span>
+          <button id="drawer-close" type="button" class="btn-secondary btn-compact icon-close-btn" aria-label="Cerrar menú" autofocus>✕</button>
+        </div>
+        <div id="drawer-links" class="drawer-links">
+          <a href="#inicio">Inicio</a>
+          <a href="#servicios">Portafolio de Servicios</a>
+          <a href="#simulacro-promocional">Simuladores (7 min)</a>
+          <a href="#contacto">Contacto César Montes</a>
+          <a href="#login" data-open-login>Iniciar sesión</a>
+        </div>
+        <div class="drawer-foot">
+          <a class="btn btn-primary-glow btn-compact" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395">WhatsApp 317 687 1395 →</a>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Ventana Flotante Nativa de Inicio de Sesión (modern-web-guidance: dialog + light-dismiss + animate-to-from-top-layer) -->
+  <dialog id="login-modal" class="app-dialog login-dialog" closedby="any" aria-labelledby="login-modal-title">
+    <div class="login-modal-head">
+      <div class="login-modal-brand">
+        <img class="brand-icon" src="assets/icon.svg" alt="" width="34" height="34">
+        <div>
+          <span class="login-modal-kicker">Acceso Seguro · TuAsesorCM</span>
+          <h1 id="login-modal-title" class="login-modal-title">Iniciar sesión</h1>
+        </div>
+      </div>
+      <button id="login-modal-close" type="button" class="btn-secondary btn-compact icon-close-btn login-modal-close" aria-label="Cerrar ventana de inicio de sesión">✕</button>
+    </div>
+    <p id="login-modal-subtitle" class="login-modal-subtitle">Ingresa con tu usuario o correo autorizado para acceder a tu panel, simulacros y acompañamiento.</p>
+    <div id="login-box" class="login-modal-body"></div>
+  </dialog>
+
+  <!-- Panel Popover de Notificaciones (anclado implícitamente a #notif-trigger vía popovertarget) -->
+  <div id="notif-popover" popover="auto" class="notif-popover"></div>
+
+  <!-- Contenedor persistente de Toasts accesibles (modern-web-guidance: persistent-toast-notifications) -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notificaciones de hábito y postulaciones"></div>
+  <p class="visually-hidden">Anuncios de notificaciones</p>
+  <div id="toast-live-announcer" class="visually-hidden" aria-live="polite"></div>
 
   <script type="module" src="src/app.js"></script>
 </body>

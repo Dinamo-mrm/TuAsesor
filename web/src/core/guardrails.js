@@ -37,6 +37,12 @@ const LOCAL_FAQ = [
     externalLabel: 'Escuchar en Spotify ↗',
   },
   {
+    rx: /mercado\s*pago|\bpse\b|\bnequi\b|efecty|tienda|comprar|pagar|pago/,
+    reply:
+      'Puedes adquirir nuestros planes y asesorías directamente en la Tienda oficial de TuAsesorCM con Mercado Pago (tarjeta, PSE, Nequi, Efecty) y consultar tu comprobante en Registros de Pago.',
+    action: 'tienda',
+  },
+  {
     rx: /precio|costo|cuesta|valor|tarifa|cat[aá]logo|paquete|whatsapp/,
     reply:
       'Puedes consultar todos nuestros servicios individuales (auditoría OPEC/SIMO, simulacros, reclamaciones y mentoría) con tarifas actualizadas en nuestro catálogo oficial de WhatsApp (+57 317 687 1395).',

@@ -21,6 +21,18 @@ const DEFAULT_PROFILE = (user) => ({
   autoevaluacion: [3, 3, 3],
   rol: 'usuario',
   puedePruebas: false,
+  controlPagosActivo: false,
+  planMensualidad: 'basico',
+  montoMensualidad: 95000,
+  estadoMensualidad: 'exento',
+  proximoVencimiento: '',
+  accesoTienda: true,
+  accesoComunidad: true,
+  alertasHabitoActivas: true,
+  notaSeguimiento: '',
+  visibleEnRed: true,
+  bioSocial: '',
+  metaConvocatoria: '',
   preferenciasWidget: {},
 });
 
@@ -189,15 +201,20 @@ class TuAsesorApi {
   async updateMyProfile(patch) {
     if (!this.user) throw new Error('Sesión requerida.');
     const safePatch = {
-      nombre: String(patch.nombre ?? '').trim().slice(0, 120),
-      ciudad: String(patch.ciudad ?? '').trim().slice(0, 80),
-      cargo: String(patch.cargo ?? '').trim().slice(0, 120),
-      expAnios: Math.max(0, Math.min(70, Number.parseInt(patch.expAnios, 10) || 0)),
-      intereses: String(patch.intereses ?? '').trim().slice(0, 300),
-      nivelEstudios: Math.max(0, Math.min(3, Number.parseInt(patch.nivelEstudios, 10) || 0)),
+      nombre: String(patch.nombre ?? this.profile?.nombre ?? '').trim().slice(0, 120),
+      ciudad: String(patch.ciudad ?? this.profile?.ciudad ?? '').trim().slice(0, 80),
+      cargo: String(patch.cargo ?? this.profile?.cargo ?? '').trim().slice(0, 120),
+      expAnios: Math.max(0, Math.min(70, Number.parseInt(patch.expAnios ?? this.profile?.expAnios ?? 0, 10) || 0)),
+      intereses: String(patch.intereses ?? this.profile?.intereses ?? '').trim().slice(0, 300),
+      nivelEstudios: Math.max(0, Math.min(3, Number.parseInt(patch.nivelEstudios ?? this.profile?.nivelEstudios ?? 0, 10) || 0)),
       autoevaluacion: Array.isArray(patch.autoevaluacion)
         ? patch.autoevaluacion.slice(0, 3).map((v) => Math.max(1, Math.min(5, Number(v) || 3)))
-        : [3, 3, 3],
+        : Array.isArray(this.profile?.autoevaluacion)
+          ? this.profile.autoevaluacion
+          : [3, 3, 3],
+      visibleEnRed: patch.visibleEnRed !== undefined ? Boolean(patch.visibleEnRed) : Boolean(this.profile?.visibleEnRed ?? true),
+      bioSocial: String(patch.bioSocial ?? this.profile?.bioSocial ?? '').trim().slice(0, 200),
+      metaConvocatoria: String(patch.metaConvocatoria ?? this.profile?.metaConvocatoria ?? '').trim().slice(0, 100),
     };
 
     if (this.runtime?.mode === 'injected') {
@@ -385,7 +402,7 @@ class TuAsesorApi {
       url: null,
       source: 'pending-cloud',
       message:
-        'Este documento PDF/ZIP está indexado y listo para sincronizarse con Firebase Cloud Storage (npm run training:upload) o consultarse en servidor local (npm run dev).',
+        'Este documento normativo forma parte del repositorio oficial de TuAsesorCM. Solicita acceso directo desde la Carpeta Drive (@gmail.com) o por WhatsApp (+57 317 687 1395).',
     };
   }
 
@@ -487,16 +504,34 @@ class TuAsesorApi {
   }
 
   async updateAdminUser(targetUid, patch) {
-    // En Firebase Spark (sin Cloud Functions/Blaze), la habilitación de `puedePruebas`
+    // En Firebase Spark (sin Cloud Functions/Blaze), la gestión de permisos y control de pagos/módulos
     // está autorizada y validada por `firestore.rules` Zero-Trust (solo admin/root).
     // Cualquier cambio de `rol` exige siempre Cloud Function `/api/admin/usuario` + Custom Claims.
-    if (this.runtime?.mode === 'firebase' && typeof patch?.puedePruebas === 'boolean' && !patch?.rol) {
+    if (this.runtime?.mode === 'firebase' && !patch?.rol) {
       const { db, fsMod } = this.runtime;
-      await fsMod.updateDoc(fsMod.doc(db, 'perfiles', targetUid), {
-        puedePruebas: Boolean(patch.puedePruebas),
-        actualizadoEn: fsMod.serverTimestamp(),
-      });
-      return { ok: true, targetUid, puedePruebas: Boolean(patch.puedePruebas), mode: 'firestore-spark' };
+      const safe = { actualizadoEn: fsMod.serverTimestamp() };
+      const allowedPlans = new Set(['basico', 'pro_360', 'vip_1a1', 'beca', 'inactivo']);
+      const allowedBillingStates = new Set(['al_dia', 'por_vencer', 'pendiente', 'pausada', 'exento']);
+      if (typeof patch?.puedePruebas === 'boolean') safe.puedePruebas = patch.puedePruebas;
+      if (typeof patch?.controlPagosActivo === 'boolean') safe.controlPagosActivo = patch.controlPagosActivo;
+      if (typeof patch?.planMensualidad === 'string' && allowedPlans.has(patch.planMensualidad)) {
+        safe.planMensualidad = patch.planMensualidad;
+      }
+      if (patch?.montoMensualidad !== undefined) {
+        safe.montoMensualidad = Math.max(0, Math.min(10000000, Math.round(Number(patch.montoMensualidad) || 0)));
+      }
+      if (typeof patch?.estadoMensualidad === 'string' && allowedBillingStates.has(patch.estadoMensualidad)) {
+        safe.estadoMensualidad = patch.estadoMensualidad;
+      }
+      if (typeof patch?.proximoVencimiento === 'string') {
+        safe.proximoVencimiento = patch.proximoVencimiento.trim().slice(0, 32);
+      }
+      if (typeof patch?.accesoTienda === 'boolean') safe.accesoTienda = patch.accesoTienda;
+      if (typeof patch?.accesoComunidad === 'boolean') safe.accesoComunidad = patch.accesoComunidad;
+      if (typeof patch?.alertasHabitoActivas === 'boolean') safe.alertasHabitoActivas = patch.alertasHabitoActivas;
+      if (typeof patch?.notaSeguimiento === 'string') safe.notaSeguimiento = patch.notaSeguimiento.trim().slice(0, 600);
+      await fsMod.updateDoc(fsMod.doc(db, 'perfiles', targetUid), safe);
+      return { ok: true, targetUid, ...safe, mode: 'firestore-spark' };
     }
     return this._postProtected(`${CFG.apiBase}/admin/usuario`, { targetUid, ...patch });
   }
@@ -654,6 +689,387 @@ class TuAsesorApi {
     await fsMod.deleteDoc(fsMod.doc(db, 'boveda_admin', id));
   }
 
+  async listPayments() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listPayments?.(this.user.uid, this.profile?.rol)) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const isAdmin = this.profile?.rol === 'root' || this.profile?.rol === 'admin';
+      const baseCol = fsMod.collection(db, 'pagos');
+      const q = isAdmin
+        ? fsMod.query(baseCol, fsMod.orderBy('creadoEn', 'desc'), fsMod.limit(120))
+        : fsMod.query(
+            baseCol,
+            fsMod.where('usuarioId', '==', this.user.uid),
+            fsMod.orderBy('creadoEn', 'desc'),
+            fsMod.limit(50)
+          );
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          ...data,
+          creadoEn: data.creadoEn?.toDate ? data.creadoEn.toDate().toISOString() : data.creadoEn,
+        };
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  async createPaymentOrder(order) {
+    if (!this.user) throw new Error('Inicia sesión para registrar tu orden de pago en tu cuenta.');
+    const isAdmin = this.profile?.rol === 'root' || this.profile?.rol === 'admin';
+    const allowedGateways = new Set(['mercadopago', 'whatsapp_asistido', 'transferencia']);
+    const allowedMethods = new Set(['mercadopago_checkout', 'pse', 'tarjeta', 'nequi', 'efecty', 'transferencia']);
+    const allowedStates = new Set(['pendiente', 'en_proceso', 'aprobado', 'rechazado', 'reembolsado']);
+
+    const randHex = Math.floor(Math.random() * 0xffff)
+      .toString(16)
+      .padStart(4, '0')
+      .toUpperCase();
+    const referencia = String(
+      order.referencia || `MP-TA-${Date.now().toString(36).toUpperCase()}-${randHex}`
+    ).slice(0, 64);
+
+    const payload = {
+      referencia,
+      usuarioId: isAdmin && order.usuarioId ? String(order.usuarioId).slice(0, 128) : this.user.uid,
+      usuarioNombre: String((isAdmin && order.usuarioNombre) || this.profile?.nombre || this.user.email || 'Aspirante')
+        .trim()
+        .slice(0, 120),
+      usuarioEmail: String((isAdmin && order.usuarioEmail) || this.user.email || '').trim().slice(0, 160),
+      productoId: String(order.productoId || 'servicio-cnsc').trim().slice(0, 64),
+      productoNombre: String(order.productoNombre || 'Servicio TuAsesorCM').trim().slice(0, 160),
+      categoria: String(order.categoria || 'Servicios').trim().slice(0, 60),
+      cantidad: Math.max(1, Math.min(20, Number.parseInt(order.cantidad, 10) || 1)),
+      monto: Math.max(1000, Math.min(100000000, Math.round(Number(order.monto) || 1000))),
+      moneda: 'COP',
+      pasarela: allowedGateways.has(order.pasarela) ? order.pasarela : 'mercadopago',
+      metodo: allowedMethods.has(order.metodo) ? order.metodo : 'mercadopago_checkout',
+      estado: isAdmin && allowedStates.has(order.estado) ? order.estado : 'pendiente',
+      mpPreferenceId: String(order.mpPreferenceId || '').slice(0, 160),
+      mpPaymentId: isAdmin ? String(order.mpPaymentId || '').slice(0, 120) : '',
+      notas: String(order.notas || '').trim().slice(0, 400),
+      fecha: String(order.fecha || new Date().toISOString().slice(0, 10)).slice(0, 32),
+    };
+
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.createPayment?.(payload);
+    }
+
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'pagos'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload, creadoEn: new Date().toISOString() };
+  }
+
+  async createMercadoPagoCheckout(order) {
+    // Si hay sesión, intenta generar preferencia en servidor (/api/pagos/mercadopago/preferencia);
+    // si opera en modo Spark sin Functions desplegadas, registra la orden segura en Firestore /pagos.
+    if (this.user) {
+      try {
+        const res = await this._postProtected(CFG.mercadoPago?.checkoutEndpoint || `${CFG.apiBase}/pagos/mercadopago/preferencia`, order);
+        return { ...res, source: res.checkoutLive ? 'mercadopago-api' : 'server-order' };
+      } catch {
+        const created = await this.createPaymentOrder(order);
+        return {
+          id: created.id,
+          referencia: created.referencia,
+          estado: created.estado,
+          initPoint: order.mpLink || null,
+          checkoutLive: Boolean(order.mpLink),
+          source: 'firestore-order',
+        };
+      }
+    }
+    const randHex = Math.floor(Math.random() * 0xffff)
+      .toString(16)
+      .padStart(4, '0')
+      .toUpperCase();
+    const referencia = `MP-TA-${Date.now().toString(36).toUpperCase()}-${randHex}`;
+    return {
+      id: null,
+      referencia,
+      estado: 'pendiente',
+      initPoint: order.mpLink || null,
+      checkoutLive: Boolean(order.mpLink),
+      source: 'guest-checkout',
+    };
+  }
+
+  async updatePaymentStatus(id, estado, mpPaymentId = '') {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Solo administración puede actualizar el estado de un pago.');
+    }
+    const allowedStates = new Set(['pendiente', 'en_proceso', 'aprobado', 'rechazado', 'reembolsado']);
+    if (!allowedStates.has(estado)) throw new Error('Estado de pago inválido.');
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.updatePaymentStatus?.(id, estado, mpPaymentId);
+    }
+    const { db, fsMod } = this.runtime;
+    const patch = { estado, actualizadoEn: fsMod.serverTimestamp() };
+    if (mpPaymentId !== undefined && mpPaymentId !== null) {
+      patch.mpPaymentId = String(mpPaymentId).slice(0, 120);
+    }
+    await fsMod.updateDoc(fsMod.doc(db, 'pagos', id), patch);
+  }
+
+  async listNews() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listNews?.()) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(fsMod.collection(db, 'noticias'), fsMod.limit(30));
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async createNews(item) {
+    if (!this.user || (this.profile?.rol !== 'root' && this.profile?.rol !== 'admin')) {
+      throw new Error('Acceso restringido a administradores.');
+    }
+    const payload = {
+      titulo: String(item.titulo || '').trim().slice(0, 200),
+      fuente: String(item.fuente || 'CNSC').trim().slice(0, 80),
+      url: String(item.url || '').trim().slice(0, 1000),
+      resumen: String(item.resumen || '').trim().slice(0, 500),
+      entidad: String(item.entidad || item.fuente || 'CNSC').trim().slice(0, 120),
+      nivelMinimo: Math.max(0, Math.min(3, Number.parseInt(item.nivelMinimo, 10) || 0)),
+      expMinima: Math.max(0, Math.min(20, Number.parseInt(item.expMinima, 10) || 0)),
+      etiquetas: String(item.etiquetas || '').trim().slice(0, 200),
+      vacantes: Math.max(0, Math.min(100000, Number.parseInt(item.vacantes, 10) || 0)),
+      cierreInscripcion: String(item.cierreInscripcion || '').trim().slice(0, 32),
+      activa: true,
+    };
+    if (payload.titulo.length < 3 || !/^https:\/\/[^\s]+$/.test(payload.url)) {
+      throw new Error('Ingresa un título válido y un enlace oficial que inicie con https://');
+    }
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.createNews?.(payload);
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'noticias'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload };
+  }
+
+  async getHabitConfig() {
+    if (!this.user) return null;
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.getHabitConfig?.(this.user.uid)) || null;
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const snap = await fsMod.getDoc(fsMod.doc(db, 'perfiles', this.user.uid, 'habitos', 'config'));
+      return snap.exists() ? snap.data() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async saveHabitConfig(config) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const payload = {
+      activo: Boolean(config.activo ?? true),
+      horaRecordatorio: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(config.horaRecordatorio || ''))
+        ? config.horaRecordatorio
+        : '08:00',
+      diasSemana: String(config.diasSemana || 'L,M,X,J,V,S').slice(0, 21),
+      intensidad: ['suave', 'constante', 'intensivo'].includes(config.intensidad) ? config.intensidad : 'constante',
+      canalNoticias: Boolean(config.canalNoticias ?? true),
+      canalMotivacion: Boolean(config.canalMotivacion ?? true),
+      canalPodcast: Boolean(config.canalPodcast ?? true),
+      canalMensualidad: Boolean(config.canalMensualidad ?? true),
+      rachaDias: Math.max(0, Math.min(3650, Number.parseInt(config.rachaDias, 10) || 0)),
+      xpMerito: Math.max(0, Math.min(1000000, Number.parseInt(config.xpMerito, 10) || 0)),
+      metaDiariaMin: Math.max(5, Math.min(120, Number.parseInt(config.metaDiariaMin, 10) || 15)),
+      ultimoCheckin: String(config.ultimoCheckin || '').slice(0, 32),
+      notificacionesLeidas: String(config.notificacionesLeidas || '').slice(0, 800),
+    };
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.saveHabitConfig?.(this.user.uid, payload)) || payload;
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.setDoc(
+      fsMod.doc(db, 'perfiles', this.user.uid, 'habitos', 'config'),
+      { ...payload, actualizadoEn: fsMod.serverTimestamp() },
+      { merge: true }
+    );
+    return payload;
+  }
+
+  async listSocialProfiles() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listSocialProfiles?.()) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(
+        fsMod.collection(db, 'comunidad_perfiles'),
+        fsMod.where('visible', '==', true),
+        fsMod.limit(40)
+      );
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async upsertMySocialProfile(data) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const payload = {
+      uid: this.user.uid,
+      alias: String(data.alias || this.profile?.nombre || 'Aspirante').trim().slice(0, 60) || 'Aspirante',
+      ciudad: String(data.ciudad || this.profile?.ciudad || '').trim().slice(0, 60),
+      metaConvocatoria: String(data.metaConvocatoria || this.profile?.metaConvocatoria || this.profile?.intereses || 'CNSC General')
+        .trim()
+        .slice(0, 100),
+      nivelEtiqueta: String(data.nivelEtiqueta || 'Aspirante CNSC').trim().slice(0, 40),
+      bio: String(data.bio || this.profile?.bioSocial || '').trim().slice(0, 200),
+      rachaDias: Math.max(0, Math.min(3650, Number.parseInt(data.rachaDias, 10) || 0)),
+      evaluaciones: Math.max(0, Math.min(10000, Number.parseInt(data.evaluaciones, 10) || 0)),
+      visible: Boolean(data.visible ?? true),
+    };
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.upsertSocialProfile?.(this.user.uid, payload)) || payload;
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.setDoc(fsMod.doc(db, 'comunidad_perfiles', this.user.uid), {
+      ...payload,
+      activoEn: fsMod.serverTimestamp(),
+    });
+    return payload;
+  }
+
+  async listSocialConnections() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listSocialConnections?.(this.user.uid)) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const col = fsMod.collection(db, 'comunidad_conexiones');
+      const [outSnap, inSnap] = await Promise.all([
+        fsMod.getDocs(fsMod.query(col, fsMod.where('deUid', '==', this.user.uid), fsMod.limit(40))),
+        fsMod.getDocs(fsMod.query(col, fsMod.where('paraUid', '==', this.user.uid), fsMod.limit(40))),
+      ]);
+      const seen = new Map();
+      for (const s of [...outSnap.docs, ...inSnap.docs]) {
+        seen.set(s.id, { id: s.id, ...s.data() });
+      }
+      return [...seen.values()];
+    } catch {
+      return [];
+    }
+  }
+
+  async sendSocialInteraction({ paraUid, paraAlias, tipo = 'conexion', mensaje = '' }) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    if (!paraUid || paraUid === this.user.uid) throw new Error('Selecciona a otro compañero.');
+    const safeType = ['conexion', 'animo', 'reto_7min'].includes(tipo) ? tipo : 'conexion';
+    const payload = {
+      deUid: this.user.uid,
+      deAlias: String(this.profile?.nombre || 'Aspirante').trim().slice(0, 60) || 'Aspirante',
+      paraUid: String(paraUid).trim().slice(0, 128),
+      paraAlias: String(paraAlias || 'Compañero').trim().slice(0, 60) || 'Compañero',
+      tipo: safeType,
+      estado: safeType === 'conexion' ? 'pendiente' : 'enviado',
+      mensaje: String(mensaje || '').trim().slice(0, 180),
+    };
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.createSocialConnection?.(payload)) || payload;
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'comunidad_conexiones'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload };
+  }
+
+  async acceptSocialConnection(connId) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.acceptSocialConnection?.(connId);
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.updateDoc(fsMod.doc(db, 'comunidad_conexiones', connId), {
+      estado: 'aceptada',
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+  }
+
+  async listSocialPosts() {
+    if (!this.user) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listSocialPosts?.()) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(fsMod.collection(db, 'comunidad_publicaciones'), fsMod.orderBy('creadoEn', 'desc'), fsMod.limit(30));
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        creadoEn: d.data().creadoEn?.toDate ? d.data().creadoEn.toDate().toISOString() : d.data().creadoEn,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  async createSocialPost({ categoria = 'logro', contenido = '' }) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const clean = String(contenido || '').trim().slice(0, 280);
+    if (clean.length < 3) throw new Error('Comparte un mensaje de al menos 3 caracteres.');
+    const safeCat = ['logro', 'racha', 'podcast', 'convocatoria', 'motivacion'].includes(categoria) ? categoria : 'logro';
+    const payload = {
+      usuarioId: this.user.uid,
+      alias: String(this.profile?.nombre || 'Aspirante').trim().slice(0, 60) || 'Aspirante',
+      categoria: safeCat,
+      contenido: clean,
+      aplausos: 0,
+    };
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.createSocialPost?.(payload)) || payload;
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'comunidad_publicaciones'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload, creadoEn: new Date().toISOString() };
+  }
+
+  async applaudSocialPost(postId, currentCount = 0) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    if (this.runtime?.mode === 'injected') {
+      return this.runtime.backend.applaudSocialPost?.(postId);
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.updateDoc(fsMod.doc(db, 'comunidad_publicaciones', postId), {
+      aplausos: Math.min(100000, Math.max(0, Number(currentCount) || 0) + 1),
+    });
+  }
+
   async askChatbot(mensaje) {
     // Capa 1 instantánea si no hay sesión o para respuestas deterministas inmediatas
     const local = answerLocalAssistant(mensaje);
@@ -696,10 +1112,10 @@ class TuAsesorApi {
     if (!resp.ok) {
       if (resp.status === 404 || resp.status === 502 || resp.status === 503 || (!isJson && resp.status >= 400)) {
         throw new Error(
-          'Esta acción en la nube requiere activar Cloud Functions (plan Blaze, actualmente aplazado). En local (127.0.0.1:8080) y en los 11 simuladores de 7 min en portada funciona sin Blaze.'
+          'Este módulo en línea está en activación operativa. Mientras tanto puedes practicar en los 11 simuladores de 7 minutos en portada o escribirnos por WhatsApp (+57 317 687 1395).'
         );
       }
-      throw new Error(data.error || `Error de servidor (${resp.status}).`);
+      throw new Error(data.error || `No se pudo completar la solicitud (${resp.status}).`);
     }
     return data;
   }

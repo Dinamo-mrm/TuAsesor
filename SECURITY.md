@@ -1,6 +1,6 @@
-# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (Tú Asesor v2.1)
+# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (TuAsesorCM v4.1)
 
-**Infraestructura:** Firebase (Hosting + Auth + Firestore Zero-Trust + Cloud Storage Zero-Trust + Cloud Functions v2 + App Check + Crashlytics) + Capacitor Android (`v2.1.0`, Google Play Store)  
+**Infraestructura:** Firebase (Hosting + Auth + Firestore Zero-Trust `14` colecciones + Cloud Storage Zero-Trust + Cloud Functions v2 + Mercado Pago Checkout Pro/Webhook + App Check + Crashlytics) + Capacitor Android (`v2.2.0`, Google Play Store)  
 **Marco Legal:** Ley 1581 de 2012 (Colombia) y Políticas de Seguridad de Datos y Eliminación de Cuentas de Google Play.
 
 ---
@@ -40,7 +40,18 @@
    - **Bóveda de Sitios Vinculados (`web/src/core/cryptoVault.js` + `boveda_admin`):** Las contraseñas de portales externos (SIMO, Spotify, Blogger, Redes) se cifran 100 % en cliente con **Web Crypto API (`PBKDF2-SHA256` 150.000 iteraciones + `AES-GCM-256` con `salt` e `iv` aleatorios)**. La llave maestra vive únicamente en memoria de sesión (jamás en `localStorage` ni Firestore). `firestore.rules` exige `isAdminOrRoot()`, lista blanca `hasOnly` que prohíbe cualquier campo de contraseña en texto plano, validación base64 y no-reutilización de IV al actualizar.
    - **Área Contable (`contabilidad`):** Acceso exclusivo `root`/`admin` con validación estricta de montos, tipos y fechas ISO, más exportación CSV protegida contra *Formula Injection*.
    - **Bienestar Integral (`perfiles/{uid}/bienestar`):** Registro *append-only* propiedad del aspirante (lectura habilitada al asesor `admin`/`root` para seguimiento psicológico/motriz) incluido en el borrado atómico `eliminarCuentaYDatos` (Ley 1581 / Google Play).
-   - **Service Worker (`web/sw.js`):** Actualizado a `tuasesor-shell-v5`, excluyendo `/api/` y `/material-local/`.
+
+9. **Seguridad Zero-Trust de Tienda, Mercado Pago (`/pagos/{pagoId}`) y Proyector 3D (v4.0):**
+   - **Cero secretos de pasarela en cliente/Git:** `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` viven exclusivamente como variables/secretos de servidor en Cloud Functions v2 (`crearPreferenciaMercadoPago`, `webhookMercadoPago`); `web/config.js` solo expone metadatos públicos del catálogo y enlaces públicos opcionales (`mpLink`).
+   - **Colección `/pagos/{pagoId}` (auditada por `firestore-rules-author`, 21 pruebas Devil's Advocate):** lista blanca de 19 campos (`isValidPago`), creación por propietario restringida estrictamente a `estado == 'pendiente'` y `mpPaymentId == ''` (impidiendo auto-aprobación fraudulenta desde cliente), actualización exclusiva `admin`/`root` con inmutabilidad de `usuarioId`/`referencia`/`creadoEn`, y `delete: if false` desde cliente para preservar trazabilidad contable.
+   - **Webhook HMAC y Prevención de Doble Registro:** `webhookMercadoPago` verifica firma `x-signature` (cuando `MERCADOPAGO_WEBHOOK_SECRET` está activo), consulta el estado oficial en la API de Mercado Pago y sincroniza automáticamente `pagos/{id}` y `contabilidad` sin duplicar ingresos.
+   - **CSP Estrecho sin `style=""` inline:** El Proyector 3D `<canvas width="402" height="515">` y todos los gráficos SVG nativos operan sin atributos `style=""` ni `innerHTML`, preservando `style-src 'self'` y `script-src 'self'`.
+   - **Service Worker (`web/sw.js`):** Actualizado a `tuasesor-shell-v16`, excluyendo `/api/` y `/material-local/`.
+
+10. **Control Administrativo de Usuarios, Hábitos y Mini Red Social Zero-PII (v4.1):**
+    - **Aislamiento de Control de Usuario en `/perfiles/{uid}` (auditado por `firestore-rules-author`):** Los 9 campos administrativos (`controlPagosActivo`, `planMensualidad`, `montoMensualidad`, `estadoMensualidad`, `proximoVencimiento`, `accesoTienda`, `accesoComunidad`, `alertasHabitoActivas`, `notaSeguimiento`) están prohibidos en `create` del propietario e inmutables en `update` del propietario; solo `admin`/`root` pueden actualizarlos (conservando anti-escalación `admin` sin acceso a `root` ni cambios de `rol`).
+    - **Separación Estricta de PII en la Mini Red Social (Ley 1581):** `/perfiles/{uid}` permanece estrictamente privado (`owner || admin/root`). La comunidad opera sobre colecciones separadas Zero-PII (`/comunidad_perfiles/{uid}` opt-in con `visible == true`, `/comunidad_conexiones/{connId}` legible solo por `deUid`/`paraUid`/`admin`, y `/comunidad_publicaciones/{postId}` con incremento atómico `+1` de `aplausos` y `scrubPII` en servidor local).
+    - **Hábitos y Derecho al Olvido (`eliminarCuentaYDatos`):** `/perfiles/{uid}/habitos/{habitoId}` exige `existsAfter` del perfil y formato estricto `HH:MM`; `eliminarCuentaYDatos` purga atómicamente `habitos`, `comunidad_perfiles/{uid}`, `comunidad_conexiones` y `comunidad_publicaciones` del usuario en cumplimiento de Google Play.
 
 ## 2. Reporte de Vulnerabilidades
 Notificar inmediatamente a `D1N4` / equipo CISO de DinamoDev (`QA-Supervisor` + `AI-Safety-Guardian`), sin publicar detalles ni secretos en repositorios públicos.

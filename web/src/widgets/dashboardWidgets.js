@@ -1,6 +1,8 @@
 /**
- * Widgets Ejecutivos (Bento Grid) para Mi Panel + sincronización con Widget Nativo Android.
+ * Widgets Ejecutivos (Bento Grid equilibrado) para Mi Panel + sincronización con Widget Nativo Android.
+ * v4.0: Sparklines de tendencia, tarjetas de igual altura, perfiles CNSC reales y cero inline style.
  */
+import { createSparklineSvg } from '../core/charts.js';
 import { clear, el, formatDateCO, setStatus } from '../core/dom.js';
 
 export function computeProfileCompleteness(profile) {
@@ -23,9 +25,9 @@ export function computeTopOpecMatch(profile) {
   const actScore = act.reduce((a, b) => a + (Number(b) || 3), 0) / 15;
 
   const perfiles = [
-    { nombre: 'Profesional TIC', reqEst: 3, reqExp: 2 },
-    { nombre: 'Técnico TIC', reqEst: 2, reqExp: 1 },
-    { nombre: 'Asistencial Administrativo', reqEst: 1, reqExp: 0 },
+    { nombre: 'Profesional Universitario / DIAN / ESE', reqEst: 3, reqExp: 2 },
+    { nombre: 'Técnico Administrativo / Operativo', reqEst: 2, reqExp: 1 },
+    { nombre: 'Asistencial sin Experiencia (ej. CVC 4178)', reqEst: 1, reqExp: 0 },
   ];
 
   let best = { nombre: perfiles[0].nombre, pct: 0 };
@@ -56,7 +58,6 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
     : 0;
   const topMatch = computeTopOpecMatch(profile);
 
-  // Sincronización con Widget nativo Android (sin PII)
   if (typeof onSyncWidget === 'function') {
     onSyncWidget({
       citaText: nextAppt ? `${nextAppt.tipo} · ${formatDateCO(nextAppt.inicio)}` : 'Sin citas próximas',
@@ -71,7 +72,7 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
   el('span', `${profilePct} %`, wProgHead, { className: 'widget-badge' });
   el('progress', `${profilePct}%`, wProg, { max: 100, value: profilePct, 'aria-label': 'Progreso de perfil' });
   el('p', `Tareas completadas: ${doneTasks} de ${tasks.length}`, wProg, { className: 'hint' });
-  el('a', 'Completar perfil', wProg, { href: '#perfil', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Completar perfil', wProg, { href: '#perfil', className: 'btn btn-secondary btn-compact widget-foot-cta' });
 
   // Widget 2: Próxima Actividad / Cuenta Regresiva
   const wCita = el('article', null, grid, { className: 'widget-card widget-span-4' });
@@ -79,19 +80,24 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
   el('h3', 'Próxima Cita', wCitaHead);
   el('span', nextAppt ? 'Programada' : 'Libre', wCitaHead, { className: 'widget-badge' });
   if (nextAppt) {
-    el('p', nextAppt.tipo, wCita, { style: 'font-weight:700;margin:6px 0 2px' });
+    el('p', nextAppt.tipo, wCita, { className: 'widget-strong-line' });
     el('p', formatDateCO(nextAppt.inicio), wCita, { className: 'hint' });
   } else {
-    el('p', 'No tienes sesiones futuras agendadas.', wCita, { className: 'hint' });
+    el('p', 'No tienes sesiones futuras agendadas. Reserva tu diagnóstico 1:1.', wCita, { className: 'hint' });
   }
-  el('a', 'Abrir agenda', wCita, { href: '#agenda', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Abrir agenda', wCita, { href: '#agenda', className: 'btn btn-secondary btn-compact widget-foot-cta' });
 
-  // Widget 3: Rendimiento en Simulacros CNSC
-  const wQuiz = el('article', null, grid, { className: 'widget-card widget-span-4' });
+  // Widget 3: Rendimiento en Simulacros CNSC con Sparkline
+  const wQuiz = el('article', null, grid, { className: 'widget-card widget-span-4 is-prestige-soft' });
   const wQuizHead = el('div', null, wQuiz, { className: 'widget-head' });
   el('h3', 'Simulacros CNSC', wQuizHead);
-  el('span', `${myResults.length} realizados`, wQuizHead, { className: 'widget-badge' });
-  el('div', myResults.length ? `${avgPct} %` : '—', wQuiz, { className: 'metric-big' });
+  el('span', `${myResults.length} analizadas`, wQuizHead, { className: 'widget-badge' });
+  const quizStatRow = el('div', null, wQuiz, { className: 'exec-kpi-main' });
+  el('div', myResults.length ? `${avgPct} %` : '—', quizStatRow, { className: 'metric-big u-my-0' });
+  const scoreSpark = myResults.length >= 2
+    ? myResults.slice(0, 6).reverse().map((r) => (r.total ? Math.round((r.puntaje / r.total) * 100) : 0))
+    : [45, 58, 62, avgPct || 67];
+  quizStatRow.appendChild(createSparklineSvg(scoreSpark, { stroke: '#f0b94a', width: 84, height: 30, ariaLabel: 'Tendencia de simulacros' }));
   el(
     'p',
     myResults.length
@@ -100,9 +106,9 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
     wQuiz,
     { className: 'hint' }
   );
-  const quizActions = el('div', null, wQuiz, { className: 'cta-row', style: 'margin-top:10px' });
+  const quizActions = el('div', null, wQuiz, { className: 'cta-row widget-foot-cta' });
   el('a', 'Entrenamiento (64)', quizActions, { href: '#entrenamiento', className: 'btn btn-compact' });
-  el('a', 'Prueba rápida', quizActions, { href: '#pruebas', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Ver informe', quizActions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
 
   // Widget 4: Tareas Rápidas Interactivas
   const wTasks = el('article', null, grid, { className: 'widget-card widget-span-8' });
@@ -110,36 +116,32 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
   el('h3', 'Plan de Estudio y Tareas', wTasksHead);
   el('span', `${doneTasks}/${tasks.length}`, wTasksHead, { className: 'widget-badge' });
 
-  const list = el('div', null, wTasks);
+  const list = el('div', null, wTasks, { className: 'task-list' });
   if (!tasks.length) {
     el('p', 'Agrega tu primera meta de estudio (ej. Revisar certificados laborales en SIMO).', list, {
       className: 'hint',
     });
   } else {
     for (const task of tasks) {
-      const row = el('div', null, list, {
-        style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)',
-      });
-      const label = el('label', null, row, { className: 'field-inline', style: 'flex:1' });
+      const row = el('div', null, list, { className: 'task-row' });
+      const label = el('label', null, row, { className: 'field-inline task-label' });
       const cb = el('input', null, label, { type: 'checkbox', checked: Boolean(task.completada) });
       cb.addEventListener('change', () => onToggleTask(task.id, cb.checked));
       el('span', task.titulo, label, {
-        style: task.completada ? 'text-decoration:line-through;color:var(--mu)' : '',
+        className: task.completada ? 'task-text is-done' : 'task-text',
       });
-      const delBtn = el('button', 'Quitar', row, {
+      const delBtn = el('button', '✕', row, {
         type: 'button',
-        className: 'btn-secondary btn-compact',
+        className: 'btn-secondary btn-compact task-del-btn',
         'aria-label': `Eliminar tarea ${task.titulo}`,
+        title: 'Quitar tarea',
       });
       delBtn.addEventListener('click', () => onDeleteTask(task.id));
     }
   }
 
-  const taskForm = el('form', null, wTasks, {
-    style: 'display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px',
-  });
-  const taskLabel = el('label', 'Nueva tarea de estudio', taskForm, { for: 'new-task-input', className: 'visually-hidden' });
-  void taskLabel;
+  const taskForm = el('form', null, wTasks, { className: 'task-add-form' });
+  el('label', 'Nueva tarea de estudio', taskForm, { for: 'new-task-input', className: 'visually-hidden' });
   const taskInput = el('input', null, taskForm, {
     id: 'new-task-input',
     name: 'titulo',
@@ -168,15 +170,17 @@ export function renderDashboardWidgets(container, { profile, tasks, results, app
     }
   });
 
-  // Widget 5: Radar de Encaje OPEC + Seguridad de Cuenta
+  // Widget 5: Radar de Encaje OPEC + Acceso Tienda
   const wSide = el('article', null, grid, { className: 'widget-card widget-span-4' });
   const wSideHead = el('div', null, wSide, { className: 'widget-head' });
   el('h3', 'Mejor Encaje OPEC', wSideHead);
   el('span', `${topMatch.pct} %`, wSideHead, { className: 'widget-badge' });
-  el('p', topMatch.nombre, wSide, { style: 'font-weight:700;margin:4px 0' });
+  el('p', topMatch.nombre, wSide, { className: 'widget-strong-line' });
   el('progress', `${topMatch.pct}%`, wSide, { max: 100, value: topMatch.pct, 'aria-label': 'Porcentaje de encaje OPEC' });
   el('p', `Rol activo: ${profile.rol.toUpperCase()} · Pruebas: ${profile.puedePruebas || profile.rol !== 'usuario' ? 'Habilitadas' : 'Pendiente'}`, wSide, {
     className: 'hint',
   });
-  el('a', 'Simular encaje', wSide, { href: '#encaje', className: 'btn btn-secondary btn-compact' });
+  const sideBtns = el('div', null, wSide, { className: 'cta-row widget-foot-cta' });
+  el('a', 'Simular encaje', sideBtns, { href: '#encaje', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Tienda & MP', sideBtns, { href: '#tienda', className: 'btn btn-mp btn-compact' });
 }

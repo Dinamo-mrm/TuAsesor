@@ -7,6 +7,7 @@
  *  - POST /api/admin/usuario   -> gestionarUsuarioAdmin (RBAC + Custom Claims sin escalación)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +19,7 @@ import {
   detectPromptInjection,
   scoreDetailedQuizAnswers,
   scrubPII,
+  validatePaymentOrderPayload,
   validateQuizPayload,
   validateRoleChange,
 } from './src/guardrails.js';
@@ -347,12 +349,25 @@ export const eliminarCuentaYDatos = onRequest(
       const bienestarSnap = await db.collection('perfiles').doc(uid).collection('bienestar').get();
       bienestarSnap.forEach((doc) => batch.delete(doc.ref));
 
+      const habitosSnap = await db.collection('perfiles').doc(uid).collection('habitos').get();
+      habitosSnap.forEach((doc) => batch.delete(doc.ref));
+
       const citasSnap = await db.collection('citas').where('usuarioId', '==', uid).get();
       citasSnap.forEach((doc) => batch.delete(doc.ref));
 
       const resSnap = await db.collection('resultados').where('usuarioId', '==', uid).get();
       resSnap.forEach((doc) => batch.delete(doc.ref));
 
+      const postsSnap = await db.collection('comunidad_publicaciones').where('usuarioId', '==', uid).get();
+      postsSnap.forEach((doc) => batch.delete(doc.ref));
+
+      const connOutSnap = await db.collection('comunidad_conexiones').where('deUid', '==', uid).get();
+      connOutSnap.forEach((doc) => batch.delete(doc.ref));
+
+      const connInSnap = await db.collection('comunidad_conexiones').where('paraUid', '==', uid).get();
+      connInSnap.forEach((doc) => batch.delete(doc.ref));
+
+      batch.delete(db.collection('comunidad_perfiles').doc(uid));
       batch.delete(db.collection('rate_limits').doc(`${uid}_quiz`));
       batch.delete(db.collection('rate_limits').doc(`${uid}_chatbot`));
       batch.delete(db.collection('perfiles').doc(uid));
@@ -405,11 +420,38 @@ export const gestionarUsuarioAdmin = onRequest(
         return res.status(403).json({ error: rbac.reason });
       }
 
-      await db.collection('perfiles').doc(targetUid).update({
+      const allowedPlans = new Set(['basico', 'pro_360', 'vip_1a1', 'beca', 'inactivo']);
+      const allowedBillingStates = new Set(['al_dia', 'por_vencer', 'pendiente', 'pausada', 'exento']);
+      const updateDoc = {
         rol: nextRol,
         puedePruebas: nextPuedePruebas,
         actualizadoEn: FieldValue.serverTimestamp(),
-      });
+      };
+      if (typeof req.body?.controlPagosActivo === 'boolean') {
+        updateDoc.controlPagosActivo = req.body.controlPagosActivo;
+      }
+      if (typeof req.body?.planMensualidad === 'string' && allowedPlans.has(req.body.planMensualidad)) {
+        updateDoc.planMensualidad = req.body.planMensualidad;
+      }
+      if (req.body?.montoMensualidad !== undefined) {
+        const m = Number(req.body.montoMensualidad);
+        if (Number.isFinite(m) && m >= 0 && m <= 10000000) updateDoc.montoMensualidad = Math.round(m);
+      }
+      if (typeof req.body?.estadoMensualidad === 'string' && allowedBillingStates.has(req.body.estadoMensualidad)) {
+        updateDoc.estadoMensualidad = req.body.estadoMensualidad;
+      }
+      if (typeof req.body?.proximoVencimiento === 'string') {
+        const v = req.body.proximoVencimiento.trim().slice(0, 32);
+        if (!v || /^\d{4}-\d{2}-\d{2}/.test(v)) updateDoc.proximoVencimiento = v;
+      }
+      if (typeof req.body?.accesoTienda === 'boolean') updateDoc.accesoTienda = req.body.accesoTienda;
+      if (typeof req.body?.accesoComunidad === 'boolean') updateDoc.accesoComunidad = req.body.accesoComunidad;
+      if (typeof req.body?.alertasHabitoActivas === 'boolean') updateDoc.alertasHabitoActivas = req.body.alertasHabitoActivas;
+      if (typeof req.body?.notaSeguimiento === 'string') {
+        updateDoc.notaSeguimiento = req.body.notaSeguimiento.trim().slice(0, 600);
+      }
+
+      await db.collection('perfiles').doc(targetUid).update(updateDoc);
 
       if (nextRol !== currentRol) {
         await auth.setCustomUserClaims(targetUid, { rol: nextRol });
@@ -421,6 +463,211 @@ export const gestionarUsuarioAdmin = onRequest(
     } catch (err) {
       const status = err?.status || 500;
       return res.status(status).json({ error: status === 401 ? err.message : 'No se pudo actualizar el usuario.' });
+    }
+  }
+);
+
+/**
+ * POST /api/pagos/mercadopago/preferencia
+ * Crea una orden de pago Zero-Trust en /pagos y, si MERCADOPAGO_ACCESS_TOKEN está configurado
+ * en variables seguras del servidor, genera una preferencia oficial de Mercado Pago Checkout Pro.
+ */
+export const crearPreferenciaMercadoPago = onRequest(
+  { region: REGION, maxInstances: 20, timeoutSeconds: 30, memory: '256MiB' },
+  async (req, res) => {
+    if (applyCors(req, res)) return;
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
+
+    try {
+      const caller = await verifyCaller(req);
+      const rl = await enforceRateLimit(caller.uid, 'payments', 15, 15 * 60 * 1000);
+      if (!rl.allowed) {
+        return res.status(429).json({
+          error: 'Has alcanzado el límite temporal de solicitudes de pago. Intenta en unos minutos.',
+          resetAt: rl.resetAt,
+        });
+      }
+
+      const valid = validatePaymentOrderPayload(req.body);
+      if (!valid.ok) {
+        return res.status(400).json({ error: valid.error });
+      }
+      const order = valid.order;
+      const referencia = `MP-TA-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      let mpPreferenceId = '';
+      let initPoint = '';
+      const mpAccessToken = process.env.MERCADOPAGO_ACCESS_TOKEN || '';
+      const siteOrigin = process.env.PUBLIC_SITE_URL || 'https://studio-5397446431-138d8.web.app';
+
+      if (mpAccessToken) {
+        const prefResp = await fetch('https://api.mercadopago.com/checkout/preferences', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${mpAccessToken}`,
+            'X-Idempotency-Key': referencia,
+          },
+          body: JSON.stringify({
+            items: [
+              {
+                id: order.productoId,
+                title: order.productoNombre,
+                category_id: 'learnings',
+                quantity: order.cantidad,
+                currency_id: 'COP',
+                unit_price: Math.round(order.monto / order.cantidad),
+              },
+            ],
+            payer: {
+              name: caller.perfil?.nombre || 'Aspirante',
+              email: caller.email || undefined,
+            },
+            external_reference: referencia,
+            back_urls: {
+              success: `${siteOrigin}/?mp_status=approved&ref=${encodeURIComponent(referencia)}#tienda`,
+              pending: `${siteOrigin}/?mp_status=pending&ref=${encodeURIComponent(referencia)}#tienda`,
+              failure: `${siteOrigin}/?mp_status=failure&ref=${encodeURIComponent(referencia)}#tienda`,
+            },
+            auto_return: 'approved',
+          }),
+        });
+        if (prefResp.ok) {
+          const prefData = await prefResp.json();
+          mpPreferenceId = String(prefData?.id || '').slice(0, 160);
+          initPoint = String(prefData?.init_point || prefData?.sandbox_init_point || '');
+        }
+      }
+
+      const docData = {
+        referencia,
+        usuarioId: caller.uid,
+        usuarioNombre: String(caller.perfil?.nombre || caller.email || 'Aspirante').slice(0, 120),
+        usuarioEmail: String(caller.email || '').slice(0, 160),
+        productoId: order.productoId,
+        productoNombre: order.productoNombre,
+        categoria: order.categoria,
+        cantidad: order.cantidad,
+        monto: order.monto,
+        moneda: 'COP',
+        pasarela: order.pasarela,
+        metodo: order.metodo,
+        estado: 'pendiente',
+        mpPreferenceId,
+        mpPaymentId: '',
+        notas: order.notas,
+        fecha: todayIso,
+        creadoEn: FieldValue.serverTimestamp(),
+        actualizadoEn: FieldValue.serverTimestamp(),
+      };
+
+      const ref = await db.collection('pagos').add(docData);
+      await writeAudit('mercadopago_orden_creada', caller.uid, {
+        pagoId: ref.id,
+        referencia,
+        monto: order.monto,
+        checkoutLive: Boolean(initPoint),
+      });
+
+      return res.status(200).json({
+        id: ref.id,
+        referencia,
+        estado: 'pendiente',
+        mpPreferenceId,
+        initPoint: initPoint || null,
+        checkoutLive: Boolean(initPoint),
+      });
+    } catch (err) {
+      const status = err?.status || 500;
+      return res.status(status).json({ error: status === 401 ? err.message : 'No se pudo generar la orden de pago.' });
+    }
+  }
+);
+
+/**
+ * POST /api/pagos/mercadopago/webhook
+ * Recibe notificaciones de Mercado Pago, valida firma HMAC x-signature si MERCADOPAGO_WEBHOOK_SECRET
+ * está configurado y actualiza server-side el estado del pago + libro contable.
+ */
+export const webhookMercadoPago = onRequest(
+  { region: REGION, maxInstances: 10, timeoutSeconds: 30, memory: '256MiB' },
+  async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
+    try {
+      const mpAccessToken = process.env.MERCADOPAGO_ACCESS_TOKEN || '';
+      const webhookSecret = process.env.MERCADOPAGO_WEBHOOK_SECRET || '';
+      const paymentId = String(req.body?.data?.id || req.query?.['data.id'] || '').trim();
+      if (!paymentId || !/^[0-9]{4,32}$/.test(paymentId)) {
+        return res.status(200).json({ ignored: true });
+      }
+
+      if (webhookSecret) {
+        const sigHeader = String(req.headers['x-signature'] || '');
+        const reqId = String(req.headers['x-request-id'] || '');
+        const parts = Object.fromEntries(sigHeader.split(',').map((kv) => kv.trim().split('=')));
+        if (!parts.ts || !parts.v1) {
+          return res.status(401).json({ error: 'Firma webhook ausente.' });
+        }
+        const manifest = `id:${paymentId};request-id:${reqId};ts:${parts.ts};`;
+        const expected = crypto.createHmac('sha256', webhookSecret).update(manifest).digest('hex');
+        const sigBuf = Buffer.from(parts.v1, 'utf8');
+        const expBuf = Buffer.from(expected, 'utf8');
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+          return res.status(401).json({ error: 'Firma webhook inválida.' });
+        }
+      }
+
+      if (!mpAccessToken) {
+        return res.status(200).json({ received: true, verified: false });
+      }
+
+      const mpResp = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Bearer ${mpAccessToken}` },
+      });
+      if (!mpResp.ok) {
+        return res.status(502).json({ error: 'No se pudo verificar el pago con Mercado Pago.' });
+      }
+      const mpPay = await mpResp.json();
+      const refCode = String(mpPay.external_reference || '').trim();
+      if (!refCode) return res.status(200).json({ ignored: true });
+
+      const statusMap = {
+        approved: 'aprobado',
+        in_process: 'en_proceso',
+        pending: 'pendiente',
+        rejected: 'rechazado',
+        cancelled: 'rechazado',
+        refunded: 'reembolsado',
+      };
+      const mapped = statusMap[mpPay.status] || 'en_proceso';
+      const snap = await db.collection('pagos').where('referencia', '==', refCode).limit(1).get();
+      if (!snap.empty) {
+        const doc = snap.docs[0];
+        await doc.ref.update({
+          estado: mapped,
+          mpPaymentId: paymentId,
+          actualizadoEn: FieldValue.serverTimestamp(),
+        });
+        if (mapped === 'aprobado') {
+          const pData = doc.data();
+          await db.collection('contabilidad').add({
+            tipo: 'ingreso',
+            categoria: pData.categoria || 'Tienda Mercado Pago',
+            concepto: `${pData.productoNombre} (${refCode})`,
+            cliente: pData.usuarioNombre || 'Cliente',
+            monto: Number(pData.monto) || 0,
+            estado: 'pagado',
+            fecha: new Date().toISOString().slice(0, 10),
+            creadoEn: FieldValue.serverTimestamp(),
+            actualizadoEn: FieldValue.serverTimestamp(),
+          });
+        }
+      }
+
+      return res.status(200).json({ ok: true, status: mapped });
+    } catch {
+      return res.status(500).json({ error: 'Error procesando webhook de Mercado Pago.' });
     }
   }
 );

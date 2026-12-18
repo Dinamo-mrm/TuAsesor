@@ -1,7 +1,7 @@
 {
-  "name": "Tú Asesor — Concursos de Mérito",
-  "short_name": "Tú Asesor",
-  "description": "Plataforma de acompañamiento, simulacros CNSC, encaje OPEC y asesorías para concursos de mérito.",
+  "name": "TuAsesorCM — Concursos de Mérito Colombia",
+  "short_name": "TuAsesorCM",
+  "description": "Plataforma de acompañamiento, simulacros CNSC, proyector 3D, tienda Mercado Pago y asesorías para concursos de mérito.",
   "lang": "es-CO",
   "start_url": "/#inicio",
   "scope": "/",
@@ -31,14 +31,19 @@
   ],
   "shortcuts": [
     {
+      "name": "Tienda y Mercado Pago",
+      "short_name": "Tienda",
+      "url": "/#tienda"
+    },
+    {
       "name": "Mi Panel y Widgets",
       "short_name": "Panel",
       "url": "/#mio"
     },
     {
-      "name": "Portal de Pruebas",
-      "short_name": "Pruebas",
-      "url": "/#pruebas"
+      "name": "Centro de Entrenamiento",
+      "short_name": "Simulacros",
+      "url": "/#entrenamiento"
     },
     {
       "name": "Agendar Asesoría",

@@ -7,9 +7,11 @@ import {
   checkRateLimitWindow,
   detectPromptInjection,
   getCoachPlan21Days,
+  isValidPaymentStatus,
   scoreDetailedQuizAnswers,
   scoreQuizAnswers,
   scrubPII,
+  validatePaymentOrderPayload,
   validateQuizPayload,
   validateRoleChange,
 } from '../functions/src/guardrails.js';
@@ -21,6 +23,18 @@ import {
   VAULT_ALGO,
 } from '../web/src/core/cryptoVault.js';
 import { escapeCsvCell } from '../web/src/core/dom.js';
+import {
+  buildTuAsesorEmbeddings,
+  computeCosineSimilarity,
+  findNearestNeighbors,
+} from '../web/src/features/embeddingProjector.js';
+import { buildHabitIcsCalendar, buildUserNotifications, DEFAULT_HABIT_CONFIG } from '../web/src/features/habitNotifier.js';
+import {
+  buildContinuousImprovementAnalysis,
+  computePostulationMatch,
+  getMatchedPostulations,
+} from '../web/src/features/postulationsEngine.js';
+import { computePeerAffinity } from '../web/src/features/socialNetwork.js';
 import { buildUserCoachingAnalysis } from '../web/src/features/wellnessCoach.js';
 
 let passed = 0;
@@ -327,6 +341,91 @@ await test('Sincronización Google Calendar (.ics RFC 5545) y Agente Coach de Bi
   assert.equal(analysis.avgPct, 40);
   assert.ok(analysis.alerts.some((a) => a.level === 'err'));
   assert.ok(analysis.alerts.some((a) => a.text.includes('ansioso')));
+});
+
+await test('Tienda Mercado Pago y Proyector 3D de Embeddings: validación Zero-Trust y similitud coseno', async () => {
+  assert.equal(validatePaymentOrderPayload(null).ok, false);
+  assert.equal(validatePaymentOrderPayload({ productoId: '../bad', productoNombre: 'X', monto: 50000 }).ok, false);
+  assert.equal(validatePaymentOrderPayload({ productoId: 'pack-64', productoNombre: 'Pack', monto: 50 }).ok, false);
+  assert.equal(validatePaymentOrderPayload({ productoId: 'pack-64', productoNombre: 'Pack', cantidad: 99, monto: 95000 }).ok, false);
+  const okOrder = validatePaymentOrderPayload({
+    productoId: 'pack-simulacros-64',
+    productoNombre: 'Acceso Total 64 Simulacros CNSC',
+    categoria: 'Entrenamiento',
+    cantidad: 1,
+    monto: 95000,
+    pasarela: 'mercadopago',
+    metodo: 'pse',
+  });
+  assert.equal(okOrder.ok, true);
+  assert.equal(okOrder.order.moneda, 'COP');
+  assert.equal(isValidPaymentStatus('aprobado'), true);
+  assert.equal(isValidPaymentStatus('hacked'), false);
+
+  const mpFaq = answerDeterministicFAQ('Quiero pagar en la tienda con Mercado Pago');
+  assert.equal(mpFaq.blocked, false);
+  assert.equal(mpFaq.action, 'tienda');
+
+  const pts = buildTuAsesorEmbeddings([{ uid: 'u1', nombre: 'Aspirante Demo', rol: 'usuario', avgPct: 82, testsCount: 4 }]);
+  assert.ok(pts.length >= 100);
+  assert.ok(pts.some((p) => p.isLiveClient));
+  assert.ok(Math.abs(computeCosineSimilarity([1, 0, 0], [1, 0, 0]) - 1) < 1e-6);
+  const nns = findNearestNeighbors(pts, 'ley909', 6);
+  assert.equal(nns.length, 6);
+  assert.ok(nns[0].similarity >= nns[5].similarity);
+});
+
+await test('Control de Usuario PDCA, Postulaciones por Perfil, Hábitos Duolingo (.ics) y Afinidad Mini Red Social', () => {
+  // 1. Elegibilidad de postulaciones (Bachiller 0 exp aplica a Asistencial CVC, NO a Profesional 1 exp)
+  const bachiller = { uid: 'u-b', nivelEstudios: 0, expAnios: 0, ciudad: 'Cali', intereses: 'CVC Asistencial' };
+  const oppAsist = { id: 'o1', titulo: 'CVC Secretario 4178', nivelMinimo: 0, expMinima: 0, etiquetas: 'cvc,cali,asistencial' };
+  const oppProf = { id: 'o2', titulo: 'Procuraduría Profesional', nivelMinimo: 3, expMinima: 1, etiquetas: 'pgn,derecho' };
+  const m1 = computePostulationMatch(bachiller, oppAsist);
+  const m2 = computePostulationMatch(bachiller, oppProf);
+  assert.equal(m1.eligible, true);
+  assert.ok(m1.score >= 85);
+  assert.equal(m2.eligible, false);
+  const matched = getMatchedPostulations(bachiller, [oppProf, oppAsist]);
+  assert.equal(matched[0].match.eligible, true);
+
+  // 2. Análisis previo de mejora continua (PDCA)
+  const pdca = buildContinuousImprovementAnalysis({
+    profile: { uid: 'u-b', nombre: 'Aspirante', ciudad: 'Cali', cargo: 'Asistencial', intereses: 'CVC', controlPagosActivo: true, planMensualidad: 'pro_360', estadoMensualidad: 'por_vencer', puedePruebas: true },
+    results: [
+      { usuarioId: 'u-b', puntaje: 5, total: 10, creadoEn: '2026-12-01T10:00:00Z' },
+      { usuarioId: 'u-b', puntaje: 8, total: 10, creadoEn: '2026-12-15T10:00:00Z' },
+    ],
+    tasks: [{ completada: true }, { completada: false }],
+    appointments: [],
+    payments: [{ estado: 'aprobado', monto: 95000 }],
+    habit: { rachaDias: 6 },
+  });
+  assert.equal(pdca.baselinePct, 50);
+  assert.equal(pdca.latestPct, 80);
+  assert.equal(pdca.deltaPct, 30);
+  assert.equal(pdca.pdca.length, 4);
+  assert.ok(pdca.gaps.some((g) => g.includes('Mensualidad')));
+
+  // 3. Notificaciones Duolingo (postulaciones + mensualidad + motivación + pódcast Spotify) + calendario .ics RRULE
+  const notifs = buildUserNotifications({
+    profile: { ...bachiller, controlPagosActivo: true, planMensualidad: 'pro_360', estadoMensualidad: 'por_vencer', proximoVencimiento: '2026-12-28' },
+    liveNews: [oppAsist],
+    habit: DEFAULT_HABIT_CONFIG,
+    connections: [{ id: 'c1', deUid: 'peer-1', deAlias: 'Laura M.', paraUid: 'u-b', tipo: 'conexion', estado: 'pendiente' }],
+  });
+  assert.ok(notifs.some((n) => n.kind === 'postulacion'));
+  assert.ok(notifs.some((n) => n.kind === 'mensualidad'));
+  assert.ok(notifs.some((n) => n.kind === 'habito'));
+  assert.ok(notifs.some((n) => n.kind === 'podcast'));
+  assert.ok(notifs.some((n) => n.kind === 'social'));
+
+  const ics = buildHabitIcsCalendar({ ...DEFAULT_HABIT_CONFIG, horaRecordatorio: '07:30', diasSemana: 'L,X,V' }, 'Aspirante');
+  assert.ok(ics.includes('BEGIN:VCALENDAR') && ics.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR') && ics.includes('spotify.com'));
+
+  // 4. Afinidad psicológica en Mini Red Social
+  const affSame = computePeerAffinity(bachiller, { ciudad: 'Cali', metaConvocatoria: 'CVC Asistencial', rachaDias: 10 });
+  const affOther = computePeerAffinity(bachiller, { ciudad: 'Pasto', metaConvocatoria: 'Docente', rachaDias: 1 });
+  assert.ok(affSame.score > affOther.score);
 });
 
 console.log(`ALL ${passed} UNIT & STRESS TESTS PASSED`);

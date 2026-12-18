@@ -38,6 +38,7 @@ class ApiMockState:
         self.admin_calls = 0
         self.delete_calls = 0
         self.chatbot_calls = 0
+        self.payment_calls = 0
 
 
 STATE = ApiMockState()
@@ -180,6 +181,21 @@ class TestAppHandler(http.server.SimpleHTTPRequestHandler):
             STATE.admin_calls += 1
             return self._send_json(200, {"ok": True, "targetUid": body.get("targetUid")})
 
+        if self.path == "/api/pagos/mercadopago/preferencia":
+            STATE.payment_calls += 1
+            ref = f"MP-TA-E2E{STATE.payment_calls:03d}"
+            return self._send_json(
+                200,
+                {
+                    "id": f"pay-srv-{STATE.payment_calls}",
+                    "referencia": ref,
+                    "estado": "pendiente",
+                    "mpPreferenceId": f"pref-e2e-{STATE.payment_calls}",
+                    "initPoint": None,
+                    "checkoutLive": False,
+                },
+            )
+
         if self.path == "/api/cuenta/eliminar":
             STATE.delete_calls += 1
             if str(body.get("confirmar", "")).upper() != "ELIMINAR":
@@ -245,6 +261,10 @@ INJECTED_BACKEND_SCRIPT = r"""
       { id: 'acc-1', tipo: 'ingreso', categoria: 'Auditoría SIMO', concepto: 'Revisión OPEC + SIMO', cliente: 'Aspirante Prueba', monto: 120000, estado: 'pagado', fecha: '2026-12-16' },
       { id: 'acc-2', tipo: 'ingreso', categoria: 'Plan Simulacros', concepto: 'Acceso 64 Simulacros CNSC', cliente: 'Aspirante Prueba', monto: 90000, estado: 'pendiente', fecha: '2026-12-16' }
     ],
+    pagos: [
+      { id: 'pay-1', referencia: 'MP-TA-202601', usuarioId: 'uid-user-1', usuarioNombre: 'Aspirante Prueba', usuarioEmail: 'aspirante@tuasesor.test', productoId: 'pack-simulacros-64', productoNombre: 'Acceso Total 64 Simulacros CNSC + 6 Cursos', categoria: 'Entrenamiento', cantidad: 1, monto: 95000, moneda: 'COP', pasarela: 'mercadopago', metodo: 'pse', estado: 'aprobado', mpPaymentId: '9842100412', fecha: '2026-12-17' }
+    ],
+    noticias: [],
     boveda: []
   };
 
@@ -384,6 +404,93 @@ INJECTED_BACKEND_SCRIPT = r"""
     async listUsers(rol) {
       const db = loadDb();
       return Object.values(db.perfiles).filter(u => rol === 'root' || u.rol !== 'root');
+    },
+    async listPayments(uid, rol) {
+      const db = loadDb();
+      const all = db.pagos || [];
+      return rol === 'root' || rol === 'admin' ? all : all.filter(p => p.usuarioId === uid);
+    },
+    async createPayment(payload) {
+      const db = loadDb();
+      db.pagos = db.pagos || [];
+      const item = { id: 'pay-' + Date.now(), ...payload };
+      db.pagos.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async updatePaymentStatus(id, estado, mpPaymentId) {
+      const db = loadDb();
+      const found = (db.pagos || []).find(p => p.id === id);
+      if (found) {
+        found.estado = estado;
+        if (mpPaymentId !== undefined) found.mpPaymentId = mpPaymentId;
+      }
+      saveDb(db);
+    },
+    async listNews() { return loadDb().noticias || []; },
+    async createNews(payload) {
+      const db = loadDb();
+      db.noticias = db.noticias || [];
+      const item = { id: 'n-' + Date.now(), ...payload };
+      db.noticias.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async getHabitConfig(uid) {
+      return (loadDb().habitos || {})[uid] || null;
+    },
+    async saveHabitConfig(uid, payload) {
+      const db = loadDb();
+      db.habitos = db.habitos || {};
+      db.habitos[uid] = { ...payload, actualizadoEn: new Date().toISOString() };
+      saveDb(db);
+      return db.habitos[uid];
+    },
+    async listSocialProfiles() { return loadDb().comunidadPerfiles || []; },
+    async upsertSocialProfile(uid, payload) {
+      const db = loadDb();
+      db.comunidadPerfiles = db.comunidadPerfiles || [];
+      const idx = db.comunidadPerfiles.findIndex(p => p.uid === uid);
+      const item = { uid, ...payload, activoEn: new Date().toISOString() };
+      if (idx >= 0) db.comunidadPerfiles[idx] = item;
+      else db.comunidadPerfiles.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async listSocialConnections(uid) {
+      const all = loadDb().comunidadConexiones || [];
+      return all.filter(c => c.deUid === uid || c.paraUid === uid);
+    },
+    async createSocialConnection(payload) {
+      const db = loadDb();
+      db.comunidadConexiones = db.comunidadConexiones || [];
+      const item = { id: 'conn-' + Date.now(), ...payload, creadoEn: new Date().toISOString() };
+      db.comunidadConexiones.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async acceptSocialConnection(id) {
+      const db = loadDb();
+      const found = (db.comunidadConexiones || []).find(c => c.id === id);
+      if (found) found.estado = 'aceptada';
+      saveDb(db);
+      return found;
+    },
+    async listSocialPosts() { return loadDb().comunidadPublicaciones || []; },
+    async createSocialPost(payload) {
+      const db = loadDb();
+      db.comunidadPublicaciones = db.comunidadPublicaciones || [];
+      const item = { id: 'post-' + Date.now(), ...payload, creadoEn: new Date().toISOString() };
+      db.comunidadPublicaciones.unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async applaudSocialPost(id) {
+      const db = loadDb();
+      const found = (db.comunidadPublicaciones || []).find(p => p.id === id);
+      if (found) found.aplausos = (Number(found.aplausos) || 0) + 1;
+      saveDb(db);
+      return found;
     }
   };
 })();
@@ -471,11 +578,26 @@ def run_suite():
             page1.wait_for_selector("#promo-sim-start")
             promo_cards = page1.locator("#promo-simulator-box .promo-sim-item")
             assert promo_cards.count() == 11, f"Se esperaban 11 simuladores de TuAsesorCM en portada, hay {promo_cards.count()}"
+            # Portada limpia estrictamente alineada a TuAsesorCM (sin Proyector 3D ni Tienda en #inicio)
+            assert page1.locator("#hero-embedding-canvas").count() == 0, "Proyector 3D no debe saturar #inicio"
+            assert page1.locator("#ecosistema-tienda").count() == 0, "Tienda/Recursos deben vivir en la experiencia autenticada"
+
             page1.locator("#simulacro-promocional").scroll_into_view_if_needed()
             page1.wait_for_timeout(150)
             page1.screenshot(path=str(ARTIFACTS_DIR / "11_simuladores_7min_tuasesorcm.png"), full_page=False)
             page1.evaluate("() => window.scrollTo(0, 0)")
             page1.screenshot(path=str(ARTIFACTS_DIR / "01_landing_desktop_light.png"), full_page=True)
+
+            # Probar ventana flotante de Login al presionar Iniciar sesión (sin abandonar #inicio)
+            page1.click("#acceso")
+            page1.wait_for_selector("#login-modal[open]")
+            assert page1.locator("#inicio.on").count() == 1, "La portada #inicio debe permanecer visible bajo el modal flotante"
+            assert page1.locator("#login-modal").get_attribute("closedby") == "any", "Falta closedby='any' en #login-modal"
+            assert page1.locator("#who").count() == 0, "Selector de modo demo no fue eliminado"
+            page1.wait_for_timeout(280)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "17_login_modal_flotante.png"), full_page=False)
+            page1.click("#login-modal-close")
+            page1.wait_for_function("() => !document.getElementById('login-modal')?.open")
 
             # Probar uno de los 11 Simuladores Oficiales de TuAsesorCM en modalidad 7 Minutos (6 casos reales)
             page1.click("#promo-sim-start")
@@ -503,14 +625,16 @@ def run_suite():
             page1.wait_for_timeout(150)
             page1.screenshot(path=str(ARTIFACTS_DIR / "02_landing_desktop_dark.png"), full_page=False)
 
-            # Navegar a #login con Firebase real (o sin configurar) -> NUNCA select demo sin contraseña
+            # Navegar a #login con Firebase real (o sin configurar) -> abre modal flotante, NUNCA select demo sin contraseña
             page1.goto(f"{base_url}/#login", wait_until="networkidle")
+            page1.wait_for_selector("#login-modal[open]")
             assert page1.locator("#who").count() == 0, "Selector de modo demo no fue eliminado"
             login_txt = page1.locator("#login-box").inner_text()
             has_real_login_form = page1.locator("#login-email").count() == 1 and page1.locator("#login-password").count() == 1
             assert has_real_login_form or "Acceso seguro en preparación" in login_txt, (
                 f"Login seguro inesperado: {login_txt}"
             )
+            page1.keyboard.press("Escape")
             ctx_clean.close()
 
             # 2. Vista móvil 390x844
@@ -529,12 +653,13 @@ def run_suite():
             page = ctx_auth.new_page()
             attach_guards(page)
 
-            # Ir a ruta protegida #pruebas -> debe redirigir a #login y recordar destino
+            # Ir a ruta protegida #pruebas -> abre modal flotante #login-modal sobre #inicio y recuerda destino
             page.goto(f"{base_url}/#pruebas", wait_until="networkidle")
-            page.wait_for_selector("#login-email")
+            page.wait_for_selector("#login-modal[open] #login-email")
             page.fill("#login-email", "aspirante@tuasesor.test")
             page.fill("#login-password", "Segura2026!")
             page.press("#login-password", "Enter")
+            page.wait_for_function("() => !document.getElementById('login-modal')?.open")
 
             # Confirmar que aterrizó en #pruebas y cargó las 3 preguntas sin claves en el DOM
             page.wait_for_selector("#quiz-form")
@@ -606,10 +731,11 @@ def run_suite():
             except urllib.error.HTTPError as e:
                 assert e.code == 403, f"Se esperaba 403 para HTML en /material-local/, obtuvo {e.code}"
 
-            # Abrir Mi Panel (Widgets Bento + Agente Coach + Apoyo Psicológico/Motriz) y agregar tarea
+            # Abrir Mi Panel (Widgets Bento + Agente Coach + Recursos Exclusivos del Aspirante) y agregar tarea
             page.click('a[href="#mio"]')
             page.wait_for_selector(".bento-grid")
             page.wait_for_selector(".wellness-shell")
+            page.wait_for_selector(".user-resources-band")
             assert page.locator(".widget-card").count() == 5, "Se esperaban 5 widgets Bento en Mi Panel"
             page.fill("#new-task-input", "Revisar OPEC 2026")
             page.click("#new-task-input + button")
@@ -630,10 +756,24 @@ def run_suite():
             page.click("#perfil-save")
             page.wait_for_function("() => document.getElementById('perfil-form').innerText.includes('Perfil actualizado')")
 
-            # Abrir Encaje y verificar <output>
+            # Abrir Encaje y verificar <output> + Proyector 3D de Competencias CNSC en la experiencia del aspirante
             page.click('a[href="#encaje"]')
             page.wait_for_selector("#encaje-peso-0")
             assert page.locator("#d-encaje output").count() == 3
+            proj_info = page.evaluate(
+                """() => {
+                const c = document.getElementById('encaje-embedding-canvas');
+                return c ? { w: c.width, h: c.height, visible: c.getBoundingClientRect().height > 100 } : null;
+            }"""
+            )
+            assert proj_info and proj_info["w"] == 402 and proj_info["h"] == 515 and proj_info["visible"], (
+                f"Proyector 3D canvas 402x515 en #encaje falló: {proj_info}"
+            )
+            page.click('#encaje-embedding-host button[data-proj-mode="tsne"]')
+            page.wait_for_timeout(100)
+            page.click('#encaje-embedding-host button[data-proj-mode="umap"]')
+            page.wait_for_timeout(100)
+            page.click("#encaje-projector-pause-btn")
 
             # Abrir Agenda: crear cita futura y luego probar fecha pasada SIN borrar citas previas
             page.click('a[href="#agenda"]')
@@ -647,10 +787,68 @@ def run_suite():
             page.wait_for_function("() => document.getElementById('agenda-msg').innerText.includes('futuras')")
             assert "OPEC 998877" in page.locator("#citas-list").inner_text(), "Bug regresión: fecha pasada borró citas previas"
 
-            # Informes: tabla semántica <caption>, <thead>, <th scope=col>
-            page.click('a[href="#informes"]')
-            page.wait_for_selector("#rep-box table thead th[scope='col']")
-            assert page.locator("#rep-box table caption").count() == 1
+            # Informes: tabla semántica <caption>, <thead>, <th scope=col> + KPIs y gráfico
+            page.click('#nav a[href="#informes"]')
+            page.wait_for_selector("#informes.on #rep-box table thead th[scope='col']")
+            assert page.locator("#rep-box table caption").count() >= 1
+            page.wait_for_timeout(180)
+            page.screenshot(path=str(ARTIFACTS_DIR / "16_informes_usuario.png"), full_page=False)
+
+            # Tienda y Mercado Pago (autenticado): crear orden en modal y verificar comprobante
+            page.click('#nav a[href="#tienda"]')
+            page.wait_for_selector('#tienda.on #d-tienda button[data-mp-buy="pack-simulacros-64"]')
+            page.wait_for_timeout(200)
+            page.screenshot(path=str(ARTIFACTS_DIR / "13_tienda_mercadopago.png"), full_page=False)
+            page.click('#d-tienda button[data-mp-buy="pack-simulacros-64"]')
+            page.wait_for_selector("#mp-checkout-dialog[open]")
+            page.fill("#mp-notes", "OPEC 4178 E2E")
+            page.click("#mp-submit-order")
+            page.wait_for_function("() => document.getElementById('mp-checkout-dialog')?.innerText.includes('MP-TA-')")
+            assert STATE.payment_calls == 1, "No invocó /api/pagos/mercadopago/preferencia"
+            page.keyboard.press("Escape")
+
+            # Postulaciones compatibles por perfil (#noticias) + notificación
+            page.click('#nav a[href="#noticias"]')
+            page.wait_for_selector("#noticias.on #d-noticias .news-postulation-card")
+            assert "Aplica a tu perfil" in page.locator("#d-noticias").inner_text()
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(420)
+            page.screenshot(path=str(ARTIFACTS_DIR / "17_postulaciones_compatibles.png"), full_page=False)
+
+            # Hábitos, Racha y Alertas estilo Duolingo + Pódcast Spotify (#habitos) + campana popover
+            page.click('#nav a[href="#habitos"]')
+            page.wait_for_selector("#habitos.on #habit-scheduler-form")
+            page.click("#habit-checkin-btn")
+            page.wait_for_function("() => document.getElementById('habit-checkin-btn')?.disabled === true")
+            page.click("#habit-test-alert-btn")
+            page.wait_for_selector("#toast-region .ta-toast")
+            page.click("#habit-save-btn")
+            page.wait_for_function("() => document.getElementById('d-habitos')?.innerText.includes('Programación guardada')")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(420)
+            page.screenshot(path=str(ARTIFACTS_DIR / "18_habitos_duolingo_alertas.png"), full_page=True)
+
+            # Campana de notificaciones viewport-aware popover
+            page.click("#notif-trigger")
+            page.wait_for_selector("#notif-popover:popover-open")
+            assert "Centro de Alertas" in page.locator("#notif-popover").inner_text()
+            page.keyboard.press("Escape")
+
+            # Mini Red Social (#red-social): ver perfil modal, agregar compañero y publicar logro
+            page.click('#nav a[href="#red-social"]')
+            page.wait_for_selector("#red-social.on #d-red-social .social-peer-card")
+            assert "Tu Círculo de Estudio" in page.locator("#d-red-social").inner_text()
+            page.locator('#d-red-social button[data-view-peer]').first.click()
+            page.wait_for_selector("#social-profile-dialog[open]")
+            page.keyboard.press("Escape")
+            page.locator('#d-red-social button[data-add-peer]').first.click()
+            page.wait_for_function("() => document.getElementById('d-red-social')?.innerText.includes('Solicitud enviada')")
+            page.fill("#social-post-text", "Hoy subí mi promedio en Ley 909 y llevo racha activa en TuAsesorCM.")
+            page.click("#social-post-submit")
+            page.wait_for_function("() => document.getElementById('d-red-social')?.innerText.includes('Hoy subí mi promedio en Ley 909')")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(420)
+            page.screenshot(path=str(ARTIFACTS_DIR / "19_mini_red_social.png"), full_page=True)
 
             # Chatbot: probar Prompt Injection bloqueado + Modo Entrenador 21 Días + consulta SIMO
             page.click("#bot summary")
@@ -686,16 +884,36 @@ def run_suite():
             assert page.locator("#acceso").inner_text() == "Iniciar sesión", "Regresión P0: sesión revivió tras F5"
 
             # 4. Centro de Mando Ejecutivo Admin (root): RBAC + Contabilidad + Red Neuronal + Bóveda Cifrada AES-256
-            page.goto(f"{base_url}/#login", wait_until="networkidle")
+            page.click("#acceso")
+            page.wait_for_selector("#login-modal[open] #login-email")
             page.fill("#login-email", "root@tuasesor.test")
             page.fill("#login-password", "Segura2026!")
             page.click("#login-submit")
             page.wait_for_selector('a[href="#panel"]')
             page.click('a[href="#panel"]')
             page.wait_for_selector("#admin-box input[type='checkbox']")
-            page.locator("#admin-box input[type='checkbox']").first.click()
+            page.wait_for_selector("#admin-embedding-canvas")
+            page.wait_for_selector("#admin-box .exec-kpi-card")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(150)
+            page.screenshot(path=str(ARTIFACTS_DIR / "14_dashboard_ejecutivo_v4.png"), full_page=True)
+
+            # Probar Informe Individual por Usuario desde el Dashboard Ejecutivo
+            page.locator("#admin-box button[data-user-report]").first.click()
+            page.wait_for_selector("#user-report-dialog[open]")
+            page.screenshot(path=str(ARTIFACTS_DIR / "15_informe_por_usuario.png"), full_page=False)
+            page.keyboard.press("Escape")
+
+            # Probar pestaña Pagos y Mercado Pago
+            page.click("#admin-cmd-tab-pagos")
+            page.wait_for_selector("#admin-payment-form")
+            page.click("#admin-cmd-tab-usuarios")
+            page.wait_for_selector("#admin-box input[type='checkbox']")
+            page.locator("#admin-box input[type='checkbox'][data-ctrl-field='puedePruebas']").first.click()
             page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('actualizado')")
-            assert STATE.admin_calls == 1, "No invocó /api/admin/usuario"
+            page.locator("#admin-box input[type='checkbox'][data-ctrl-field='controlPagosActivo']").first.click()
+            page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Control pagos')")
+            assert STATE.admin_calls >= 2, "No invocó /api/admin/usuario para control de usuario"
 
             # Tab Contabilidad: agregar ingreso
             page.click("#admin-cmd-tab-contabilidad")
@@ -735,7 +953,8 @@ def run_suite():
             page.wait_for_function("() => document.getElementById('acceso').textContent === 'Iniciar sesión'")
 
             # 5. Eliminación de cuenta Play Store (aspirante)
-            page.goto(f"{base_url}/#login", wait_until="networkidle")
+            page.click("#acceso")
+            page.wait_for_selector("#login-modal[open] #login-email")
             page.fill("#login-email", "aspirante@tuasesor.test")
             page.fill("#login-password", "Segura2026!")
             page.click("#login-submit")
@@ -755,7 +974,7 @@ def run_suite():
 
     print("=== Playwright E2E Reality-Checker Report ===")
     print(f"console.error: {len(console_errors)} | pageerror: {len(page_errors)} | HTTP>=400: {len(bad_responses)}")
-    print(f"API calls verified -> calificar={STATE.quiz_calls} (entrenamiento={STATE.training_quiz_calls}), admin={STATE.admin_calls}, eliminarCuenta={STATE.delete_calls}")
+    print(f"API calls verified -> calificar={STATE.quiz_calls} (entrenamiento={STATE.training_quiz_calls}), admin={STATE.admin_calls}, pagos={STATE.payment_calls}, eliminarCuenta={STATE.delete_calls}")
     if console_errors or page_errors or bad_responses:
         for e in console_errors:
             print("  [CONSOLE.ERROR]", e)
@@ -764,7 +983,7 @@ def run_suite():
         for e in bad_responses:
             print("  [HTTP_ERR]", e)
         sys.exit(1)
-    print("PLAYWRIGHT E2E SUITE PASSED (0 CONSOLE ERRORS, 0 MOJIBAKE, 9 SCREENSHOTS SAVED)")
+    print("PLAYWRIGHT E2E SUITE PASSED (0 CONSOLE ERRORS, 0 MOJIBAKE, 14 SCREENSHOTS SAVED)")
 
 
 if __name__ == "__main__":
