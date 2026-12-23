@@ -13,6 +13,8 @@
 | 17-dic-2026 | **Giro 180° v4.0: Gráficos SVG nativos + Proyector 3D `<canvas 402×515>` + Tienda Mercado Pago Zero-Trust (`/pagos`) sin librerías externas** | Maximizar inmersión ejecutiva (4 referentes adjuntos) e integración de pagos Mercado Pago preservando 100 % CSP `style-src 'self'`, `0 innerHTML`, cero secretos en cliente y compatibilidad híbrida Spark/Blaze | Continuo |
 | 17-dic-2026 | **Separación Zero-PII en Mini Red Social (`comunidad_perfiles` / `comunidad_conexiones` / `comunidad_publicaciones`) + Control de Usuario PDCA + Hábitos estilo Duolingo (`v4.1`)** | Permitir interacción social con psicología positiva (Zeigarnik, afinidad, reciprocidad) y alertas de hábitos/postulaciones sin exponer nunca PII privada de `/perfiles` (Ley 1581 + Play Store) | Continuo |
 
+| 17-dic-2026 | **Dashboard-First v4.2: el Dashboard es la página principal para visitantes y usuarios; navegación agrupada en 3 secciones + barra inferior móvil; pestañas consolidadas (#panel 7→5, #mio 3)** | Petición del cliente: "el dashboard debe ser la página principal, optimiza las pestañas y mejora la experiencia"; reduce scroll y fricción, deja todas las pestañas visibles sobre el pliegue | Continuo |
+| 22-dic-2026 | **Panel de Evaluación del Asesorado v4.3 (`/perfiles/{uid}/evaluaciones_asesor` + Rúbrica CNSC 6D)** | Permitir que el asesor evalúe formalmente a cada asesorado con rúbrica ponderada, dictamen de viabilidad, plan de acción e historial compartido Zero-Trust | Continuo |
 ## Seguimiento (cada 3 días)
 | Fecha | Logrado | Bloqueos | Mejora acordada | Responsable |
 |---|---|---|---|---|
@@ -42,3 +44,11 @@
 
 ## Skills activas (`.agents/skills/`)
 `frontend-architect`, `backend-api-builder`, `database-migrations`, `devops-cicd`, `sec-audit-pentest`, `ai-safety-guardrails`, `ux-ui-prototyper`, `ax-optimizer`, `qa-automated-testing`, `gemelo-neuro-learning`.
+
+### 2026-12-22 — Entrega DinamoDev: Perfil Opt-In Ley 1581 + Analizador HV CNSC/SIMO
+- **Alcance:** Panel de atributos opt-in en `#perfil`, bloqueo/desbloqueo condicional en `#pruebas`, `#entrenamiento` e `#informes`, módulo `web/src/features/hvAnalyzer.js` con diagnóstico VRM y Plan de 12 semanas (Modelo de las 4 Zonas 40/30/20/10 + Pomodoro 50/10 min), y limpieza de etiquetas de marca en hábitos.
+- **Verificación:** `npm run check` OK, `npm run test:unit` (14/14 PASS) y Playwright E2E actualizado para flujo opt-in + HV.
+
+### 2026-12-23 — Entrega DinamoDev: Evaluación UI/UX Forense y Refinamiento Moderno v4.4 (`sw.js v20`)
+- **Alcance (`Dev-UI`, `QA-Supervisor`, `DevOps-SRE-Engineer`, `AX-Architect`):** Corrección de tarjetas con opacidad atenuada bajo el pliegue (`card-scroll-enter`), alineación horizontal con **CSS Subgrid** en la grilla de 12 simuladores de 7 minutos, eliminación de enlaces duplicados en cabecera de escritorio (`>=1024px`) habilitando `#global-search-form` y etiqueta completa `'Inicio y Simuladores'` (`256px`), tarjetas analíticas `.eval-context-tile` de 3 niveles en `Evaluar (6D)`, contraste modo claro 3:1 (`in oklab`) + `@media (forced-colors: active)`, sincronización Capacitor Android y despliegue en Firebase Spark (`firestore` + `hosting v20`).
+- **Verificación:** `npm run check` (27 módulos PASS), `npm run test:unit` (`15/15` PASS), Playwright E2E local y producción (`0 console.error`, `0 pageerror`, `0 HTTP>=400`, `14` capturas auditadas visualmente).

@@ -39,7 +39,11 @@ export function createAccessibleTabs(parent, { idPrefix, ariaLabel, tabs, initia
       if (isSelected) {
         if (focusTab) btn.focus();
         if (typeof btn.scrollIntoView === 'function') {
-          btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          try {
+            btn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+          } catch {
+            btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
         }
       }
     }
@@ -59,7 +63,7 @@ export function createAccessibleTabs(parent, { idPrefix, ariaLabel, tabs, initia
   tabs.forEach((tab) => {
     const isSelected = tab.id === activeInit;
     const btnId = `${idPrefix}-tab-${tab.id}`;
-    const btn = el('button', tab.label, tablist, {
+    const btn = el('button', null, tablist, {
       type: 'button',
       id: btnId,
       role: 'tab',
@@ -68,6 +72,10 @@ export function createAccessibleTabs(parent, { idPrefix, ariaLabel, tabs, initia
       tabIndex: isSelected ? 0 : -1,
       dataset: { tabId: tab.id },
     });
+    el('span', tab.label, btn, { className: 'ta-tab-label' });
+    if (tab.badge !== undefined && tab.badge !== null && tab.badge !== '') {
+      el('span', String(tab.badge), btn, { className: 'ta-tab-count' });
+    }
 
     btn.addEventListener('click', () => selectTab(tab.id, { focusTab: false }));
     btn.addEventListener('keydown', (e) => {
@@ -157,7 +165,11 @@ export function enhanceDeclarativeTabs(root = document) {
         if (isSelected) {
           if (focusTab) btn.focus();
           if (typeof btn.scrollIntoView === 'function') {
-            btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            try {
+              btn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+            } catch {
+              btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
           }
         }
       }

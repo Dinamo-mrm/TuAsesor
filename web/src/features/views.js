@@ -15,12 +15,15 @@ import {
 } from '../core/dom.js';
 import { enableDialogLightDismiss, enhanceAccessibleSwitches, showToastNotification } from '../core/formA11y.js';
 import { validateAppointmentInput } from '../core/guardrails.js';
+import { createAccessibleTabs } from '../core/tabs.js';
 import { api } from '../services/api.js';
 import { computeProfileCompleteness, renderDashboardWidgets } from '../widgets/dashboardWidgets.js';
 import { openUserReportDialog, renderExecutiveAdminCenter } from './adminCenter.js';
+import { renderLatestAdvisorEvalCard } from './advisorEvaluator.js';
 import { getAnalyticsConsent, setAnalyticsConsent } from './consent.js';
 import { destroyEmbeddingProjectors, mountEmbeddingProjector } from './embeddingProjector.js';
 import { DEFAULT_HABIT_CONFIG, refreshNotificationCenter } from './habitNotifier.js';
+import { renderHvAnalyzerSection, renderLockedAttributeCard } from './hvAnalyzer.js';
 import { buildContinuousImprovementAnalysis, getMatchedPostulations, NIVELES_LABEL } from './postulationsEngine.js';
 import { formatCOP } from './storePayments.js';
 import { createProgressRing, renderWellnessCoachSection } from './wellnessCoach.js';
@@ -337,11 +340,13 @@ export function renderLoginView({ onLoginSuccess }) {
   });
 }
 
+let activeMioTab = 'resumen';
+
 export async function renderMiPanelView() {
-  const box = $('d-mio');
-  if (!box || !api.profile) return;
-  clear(box);
-  el('p', 'Cargando tus widgets y acompañamiento integral...', box, { className: 'hint' });
+  const root = $('d-mio');
+  if (!root || !api.profile) return;
+  clear(root);
+  el('p', 'Cargando tu Dashboard personal y acompañamiento integral...', root, { className: 'hint' });
 
   const [tasks, results, appointments, wellnessHistory, habitRaw, liveNews] = await Promise.all([
     api.listTasks(),
@@ -352,10 +357,155 @@ export async function renderMiPanelView() {
     api.listNews().catch(() => []),
   ]);
 
+  clear(root);
+  destroyEmbeddingProjectors('mio-projector');
   const habit = { ...DEFAULT_HABIT_CONFIG, ...(habitRaw || {}) };
   const matchedOpps = getMatchedPostulations(api.profile, liveNews).filter((n) => n.match.eligible);
   const redraw = async () => renderMiPanelView();
 
+  const myResults = results.filter((r) => !r.usuarioId || r.usuarioId === api.profile.uid);
+  const pcts = myResults.map((r) => (r.total ? Math.round((r.puntaje / r.total) * 100) : 0));
+  const avgPct = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+  const completeness = computeProfileCompleteness(api.profile);
+  const pendingTasks = tasks.filter((t) => !t.hecha && !t.done).length;
+
+  // Barra de saludo personalizada + CTA rápida
+  const greet = el('div', null, root, { className: 'dash-greeting-bar' });
+  const greetMeta = el('div', null, greet, { className: 'dash-greeting-meta' });
+  const hour = new Date().getHours();
+  const saludo = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const firstName = String(api.profile.nombre || 'Aspirante').split(/\s+/)[0];
+  el('h3', `${saludo}, ${firstName}`, greetMeta);
+  el(
+    'p',
+    `Racha de ${habit.rachaDias} días · ${pendingTasks} tarea(s) pendiente(s) · ${matchedOpps.length} postulación(es) compatibles hoy.`,
+    greetMeta,
+    { className: 'hint u-mb-0' }
+  );
+  const greetActions = el('div', null, greet, { className: 'dash-greeting-actions' });
+  el('a', 'Entrenar (64) →', greetActions, { href: '#entrenamiento', className: 'btn btn-primary-glow btn-compact' });
+  el('a', 'Mis informes', greetActions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
+
+  // 4 KPIs con sparklines
+  const kpiGrid = el('div', null, root, { className: 'exec-kpi-grid', 'aria-label': 'Indicadores de tu preparación' });
+  const trendFrom = (vals, fallback) => (vals.length >= 2 ? vals.slice(-7) : fallback);
+  const kpis = [
+    {
+      prestige: true,
+      label: 'Promedio CNSC',
+      value: `${avgPct} %`,
+      delta: `${myResults.length} evaluaciones analizadas`,
+      trend: trendFrom(pcts, [40, 48, 52, 58, 61, 66, Math.max(avgPct, 50)]),
+      stroke: '#f0b94a',
+    },
+    {
+      label: 'Racha diaria',
+      value: `${habit.rachaDias} días`,
+      delta: `${habit.xpMerito} XP · ${habit.metaDiariaMin} min/día`,
+      trend: [1, 2, 3, 3, 4, 5, Math.max(1, habit.rachaDias)],
+      stroke: '#3ee08f',
+    },
+    {
+      label: 'Postulaciones Compatibles',
+      value: String(matchedOpps.length),
+      delta: matchedOpps[0] ? `Top match ${matchedOpps[0].match.score}%` : 'Completa tu perfil',
+      trend: [1, 1, 2, 2, 3, 3, Math.max(1, matchedOpps.length)],
+      stroke: '#38bdf8',
+    },
+    {
+      label: 'Avance del Perfil',
+      value: `${completeness} %`,
+      delta: completeness < 100 ? 'Completa tu perfil en Mi Perfil' : 'Perfil completo',
+      trend: [20, 35, 45, 60, 70, 80, Math.max(10, completeness)],
+      stroke: '#a78bfa',
+    },
+  ];
+  for (const k of kpis) {
+    const card = el('article', null, kpiGrid, { className: `exec-kpi-card${k.prestige ? ' is-prestige' : ''}` });
+    el('span', k.label, card, { className: 'exec-kpi-label' });
+    const row = el('div', null, card, { className: 'exec-kpi-main' });
+    const left = el('div', null, row);
+    el('strong', k.value, left, { className: 'exec-kpi-val' });
+    el('span', k.delta, left, { className: 'exec-kpi-delta is-up' });
+    row.appendChild(createSparklineSvg(k.trend, { stroke: k.stroke, width: 82, height: 30, ariaLabel: k.label }));
+  }
+
+  let mioProjectorHost = null;
+  let mioProjectorMounted = false;
+  const tabsHost = el('div', null, root);
+  createAccessibleTabs(tabsHost, {
+    idPrefix: 'mio',
+    ariaLabel: 'Módulos de mi Dashboard',
+    initialId: activeMioTab,
+    onSelect: (id) => {
+      activeMioTab = id;
+      if (id === 'encaje') mountMioProjector();
+    },
+    tabs: [
+      { id: 'resumen', label: 'Mi Resumen y Tareas', badge: pendingTasks || '', render: (inner) => renderMioResumen(inner) },
+      { id: 'bienestar', label: 'Bienestar y Coach IA', render: (inner) => renderMioBienestar(inner) },
+      { id: 'encaje', label: 'Encaje OPEC y 3D', badge: '3D', render: (inner) => renderMioEncaje(inner) },
+    ],
+  });
+
+  function mountMioProjector() {
+    if (mioProjectorMounted || !mioProjectorHost) return;
+    mioProjectorMounted = true;
+    mountEmbeddingProjector(mioProjectorHost, {
+      id: 'mio-projector',
+      canvasId: 'mio-embedding-canvas',
+      title: 'Proyector 3D de tu Perfil y Convocatorias CNSC',
+      subtitle: 'Explora en 3D tu cercanía con leyes clave, niveles OPEC y convocatorias compatibles.',
+      liveUsers: [api.profile],
+      compact: true,
+      onNavigate: (view) => {
+        if (view) location.hash = `#${view}`;
+      },
+    });
+  }
+
+  function renderMioEncaje(box) {
+    const card = el('article', null, box, { className: 'card' });
+    const head = el('div', null, card, { className: 'widget-head' });
+    el('h3', 'Tu encaje orientador por nivel OPEC', head, { className: 'u-mb-0' });
+    el('a', 'Ajustar pesos →', head, { href: '#encaje', className: 'coach-inline-link' });
+    const est = Number(api.profile.nivelEstudios || 0);
+    const exp = Number(api.profile.expAnios || 0);
+    card.appendChild(
+      createBarChart({
+        orientation: 'horizontal',
+        unit: '%',
+        ariaLabel: 'Encaje orientador por nivel',
+        items: [
+          { label: 'Profesional', value: Math.min(100, (est >= 3 ? 50 : 10) + Math.min(50, exp * 20)) },
+          { label: 'Técnico', value: Math.min(100, (est >= 2 ? 55 : 15) + Math.min(45, exp * 30)) },
+          { label: 'Asistencial', value: Math.min(100, (est >= 1 ? 70 : 40) + 25) },
+        ],
+      })
+    );
+    const projWrap = el('article', null, box, { className: 'card exec-projector-card u-mt-16' });
+    mioProjectorHost = el('div', null, projWrap, { id: 'mio-embedding-host' });
+    if (activeMioTab === 'encaje') requestAnimationFrame(() => mountMioProjector());
+  }
+
+  function renderMioBienestar(box) {
+    renderWellnessCoachSection(box, {
+      profile: api.profile,
+      results,
+      tasks,
+      appointments,
+      wellnessHistory,
+      onSaveCheckin: async (entry) => {
+        await api.saveWellnessCheckin(entry);
+      },
+      onQuickTask: async (titulo) => {
+        await api.createTask(titulo, 'media');
+        await redraw();
+      },
+    });
+  }
+
+  function renderMioResumen(box) {
   renderDashboardWidgets(box, {
     profile: api.profile,
     tasks,
@@ -376,7 +526,7 @@ export async function renderMiPanelView() {
     onSyncWidget: (summary) => api.syncAndroidWidget(summary),
   });
 
-  // Franja de Crecimiento: Hábito Duolingo + Postulaciones compatibles + Comunidad
+  // Franja de Crecimiento: Hábito diario + Postulaciones compatibles + Comunidad
   const pulseStrip = el('section', null, box, {
     className: 'growth-pulse-strip',
     'aria-label': 'Resumen de hábito diario, postulaciones y comunidad',
@@ -405,21 +555,6 @@ export async function renderMiPanelView() {
   el('h3', 'Mini Red Social CNSC', socCard, { className: 'u-mt-8 u-mb-0' });
   el('p', 'Conecta con aspirantes de tu misma convocatoria y multiplica tu constancia.', socCard, { className: 'hint' });
   el('a', 'Abrir comunidad →', socCard, { href: '#red-social', className: 'btn btn-secondary btn-compact widget-foot-cta' });
-
-  renderWellnessCoachSection(box, {
-    profile: api.profile,
-    results,
-    tasks,
-    appointments,
-    wellnessHistory,
-    onSaveCheckin: async (entry) => {
-      await api.saveWellnessCheckin(entry);
-    },
-    onQuickTask: async (titulo) => {
-      await api.createTask(titulo, 'media');
-      await redraw();
-    },
-  });
 
   // Ecosistema exclusivo del usuario autenticado (Formación +10 pts HV, Drive @gmail, Spotify y Tienda)
   const ecoCard = el('section', null, box, {
@@ -478,15 +613,182 @@ export async function renderMiPanelView() {
     rel: 'noopener noreferrer',
     className: 'btn btn-spotify btn-compact',
   });
+  }
 }
 
-export function renderPerfilView({ onAccountDeleted }) {
+export async function renderPerfilView({ onAccountDeleted }) {
   const box = $('d-perfil');
   if (!box || !api.profile) return;
   clear(box);
 
   const p = api.profile;
+  const prefs = api.getProfilePreferences();
+  const redrawPerfil = () => renderPerfilView({ onAccountDeleted });
+
+  // 1. Panel de Atributos y Permisos del Perfil (Opt-In Ley 1581 de 2012 · Firestore Zero-Trust)
+  const optinCard = el('article', null, box, {
+    className: 'card optin-panel-card',
+    id: 'perfil-optin-panel',
+  });
+  const optHead = el('div', null, optinCard, { className: 'widget-head' });
+  const optHeadLeft = el('div', null, optHead);
+  el('span', 'Consentimiento Explícito · Ley 1581 de 2012', optHeadLeft, { className: 'card-tag u-mb-0' });
+  el('h3', 'Atributos y Permisos del Perfil', optHeadLeft, { className: 'u-mt-8 u-mb-0' });
+  el('span', 'Persistido en Firestore', optHead, { className: 'status-pill is-info' });
+  el(
+    'p',
+    'Activa o desactiva de forma granular los módulos avanzados de tu cuenta. Tus preferencias se guardan únicamente bajo tu UID en Firestore y nunca en almacenamiento local inseguro.',
+    optinCard,
+    { className: 'hint u-mt-8' }
+  );
+
+  const optinStatus = el('p', '', optinCard, {
+    id: 'perfil-optin-msg',
+    className: 'status-msg',
+    role: 'status',
+    'aria-live': 'polite',
+  });
+
+  const optinDefs = [
+    {
+      key: 'allowFullSimulators',
+      id: 'optin-allowFullSimulators',
+      title: 'Simuladores completos sin bloqueo',
+      desc: 'Habilita el acceso a los simuladores completos (64 bancos / 3.260 ítems) saliendo del modo promocional de 7 minutos de la portada.',
+    },
+    {
+      key: 'allowProfileCharts',
+      id: 'optin-allowProfileCharts',
+      title: 'Gráficos de progreso y métricas históricas',
+      desc: 'Muestra el anillo de desempeño (progress-ring), evolución por simulacro y brechas de aprendizaje en tu perfil e informes.',
+    },
+    {
+      key: 'allowHvAnalysis',
+      id: 'optin-allowHvAnalysis',
+      title: 'Carga y análisis de Hoja de Vida (HV)',
+      desc: 'Autoriza la lectura local y análisis de tu HV y soportes para diagnóstico VRM, Valoración de Antecedentes y Plan de 12 semanas.',
+    },
+  ];
+
+  const optinList = el('div', null, optinCard, { className: 'optin-toggle-list' });
+  for (const def of optinDefs) {
+    const row = el('label', null, optinList, { className: 'switch-row optin-toggle-row' });
+    const textWrap = el('span', null, row, { className: 'switch-label-text' });
+    el('strong', def.title, textWrap, { className: 'u-block' });
+    el('span', def.desc, textWrap, { className: 'hint u-block u-mt-0 u-mb-0' });
+    const sw = el('input', null, row, {
+      id: def.id,
+      type: 'checkbox',
+      checked: Boolean(prefs[def.key]),
+      dataset: { optinKey: def.key },
+    });
+    sw.setAttribute('switch', '');
+    sw.addEventListener('change', async () => {
+      sw.disabled = true;
+      setStatus(optinStatus, `Actualizando "${def.title}" en Firestore...`);
+      try {
+        await api.updateProfilePreferences({ [def.key]: sw.checked });
+        setStatus(
+          optinStatus,
+          `"${def.title}" ${sw.checked ? 'habilitado' : 'desactivado'} correctamente en Firestore.`,
+          'ok'
+        );
+        await redrawPerfil();
+      } catch (err) {
+        sw.checked = !sw.checked;
+        setStatus(optinStatus, err.message || 'No se pudo guardar la preferencia.', 'error');
+        sw.disabled = false;
+      }
+    });
+  }
+
+  // 2. Gráficos de Progreso del Perfil (condicional a allowProfileCharts)
+  const chartsSection = el('section', null, box, {
+    id: 'perfil-charts-section',
+    'aria-label': 'Gráficos de progreso del aspirante',
+  });
+  if (!prefs.allowProfileCharts) {
+    renderLockedAttributeCard(chartsSection, {
+      id: 'perfil-charts-locked',
+      title: 'Gráficos de progreso y métricas del perfil',
+      description:
+        'Los gráficos de rendimiento, el anillo de desempeño y las métricas históricas permanecen ocultos hasta que habilites este atributo.',
+      benefit:
+        'Visualiza tu porcentaje promedio, evolución por tema y avance del perfil en tiempo real.',
+      attrKey: 'allowProfileCharts',
+      onEnabled: redrawPerfil,
+    });
+  } else {
+    const chartsCard = el('article', null, chartsSection, { className: 'card' });
+    const cHead = el('div', null, chartsCard, { className: 'widget-head' });
+    el('h3', 'Gráficos de progreso y métricas históricas', cHead, { className: 'u-mb-0' });
+    el('span', 'Opt-In Activo', cHead, { className: 'status-pill is-ok' });
+
+    const results = await api.listResults().catch(() => []);
+    const myResults = results.filter((r) => !r.usuarioId || r.usuarioId === p.uid);
+    const avgPct = myResults.length
+      ? Math.round(myResults.reduce((acc, r) => acc + (r.total ? (r.puntaje / r.total) * 100 : 0), 0) / myResults.length)
+      : 0;
+    const completeness = computeProfileCompleteness(p);
+
+    const ringsGrid = el('div', null, chartsCard, { className: 'perfil-rings-grid u-mt-12' });
+    ringsGrid.appendChild(
+      createProgressRing(avgPct, `Promedio de desempeño en simulacros: ${avgPct}%`, {
+        size: '116px',
+        thickness: '12px',
+        sublabel: `${myResults.length} eval.`,
+      })
+    );
+    ringsGrid.appendChild(
+      createProgressRing(completeness, `Completitud de perfil CNSC: ${completeness}%`, {
+        size: '116px',
+        thickness: '12px',
+        sublabel: 'Perfil CNSC',
+      })
+    );
+    if (prefs.hvScorePct > 0) {
+      ringsGrid.appendChild(
+        createProgressRing(prefs.hvScorePct, `Cumplimiento evaluativo HV: ${prefs.hvScorePct}%`, {
+          size: '116px',
+          thickness: '12px',
+          sublabel: 'HV / VRM',
+        })
+      );
+    }
+
+    if (myResults.length) {
+      const recent = myResults.slice(0, 5).reverse();
+      chartsCard.appendChild(
+        createBarChart({
+          orientation: 'horizontal',
+          ariaLabel: 'Rendimiento histórico por simulacro en tu perfil',
+          items: recent.map((r) => ({
+            label: String(r.simulacroTitulo || 'Simulacro CNSC').slice(0, 32),
+            value: r.total ? Math.round((r.puntaje / r.total) * 100) : 0,
+            display: `${r.puntaje}/${r.total} (${r.total ? Math.round((r.puntaje / r.total) * 100) : 0}%)`,
+          })),
+        })
+      );
+    } else {
+      el(
+        'p',
+        'Aún no tienes simulacros evaluados. Presenta un simulacro completo para ver tu curva de evolución y brechas por tema.',
+        chartsCard,
+        { className: 'hint u-mt-12' }
+      );
+    }
+  }
+
+  // 3. Carga y Análisis de Hoja de Vida (HV) + Plan de 12 semanas (condicional a allowHvAnalysis)
+  renderHvAnalyzerSection(box, {
+    profile: p,
+    prefs,
+    onPreferencesChanged: redrawPerfil,
+  });
+
+  // 4. Formulario de Datos del Perfil
   const card = el('div', null, box, { className: 'card' });
+  el('h3', 'Datos generales del aspirante', card);
   const form = el('form', null, card, { id: 'perfil-form' });
 
   const fields = [
@@ -781,6 +1083,21 @@ export async function renderPruebasView() {
   if (!box || !api.profile) return;
   clear(box);
 
+  const prefs = api.getProfilePreferences();
+  if (!prefs.allowFullSimulators) {
+    renderLockedAttributeCard(box, {
+      id: 'pruebas-optin-locked',
+      title: 'Simuladores completos sin bloqueo',
+      description:
+        'Tu cuenta se encuentra en modo protegido (prueba promocional de 7 minutos en portada). Habilita este atributo de tu perfil para acceder al portal de pruebas y a los 64 bancos completos (3.260 ítems) evaluados en servidor.',
+      benefit:
+        'Entrenamiento completo sin límite promocional de 7 minutos, calificación Zero-Trust y registro histórico en Informes.',
+      attrKey: 'allowFullSimulators',
+      onEnabled: () => renderPruebasView(),
+    });
+    return;
+  }
+
   const canTake = api.profile.rol === 'root' || api.profile.rol === 'admin' || Boolean(api.profile.puedePruebas);
   if (!canTake) {
     const card = el('div', null, box, { className: 'card' });
@@ -947,15 +1264,20 @@ export async function renderInformesView() {
   el('p', 'Cargando evaluaciones analizadas e informes por usuario...', box, { className: 'hint' });
 
   const isAdmin = api.profile.rol === 'root' || api.profile.rol === 'admin';
-  const [results, tasks, appointments, payments, users] = await Promise.all([
+  const [results, tasks, appointments, payments, users, advisorEvals] = await Promise.all([
     api.listResults(),
     api.listTasks(),
     api.listAppointments(),
     api.listPayments(),
     isAdmin ? api.listAdminUsers() : Promise.resolve([api.profile]),
+    api.listAdvisorEvaluations(api.profile.uid).catch(() => []),
   ]);
 
   clear(box);
+
+  if (!isAdmin && advisorEvals.length) {
+    renderLatestAdvisorEvalCard(box, advisorEvals);
+  }
 
   const avgNum = results.length
     ? Math.round(results.reduce((acc, r) => acc + (r.total ? (r.puntaje / r.total) * 100 : 0), 0) / results.length)
@@ -1016,8 +1338,19 @@ export async function renderInformesView() {
     row.appendChild(createSparklineSvg(k.trend, { stroke: k.stroke, width: 82, height: 32, ariaLabel: k.label }));
   }
 
-  // 2. Gráficos de evolución y rendimiento por simulacro
-  if (results.length) {
+  // 2. Gráficos de evolución y rendimiento por simulacro (condicional a allowProfileCharts)
+  const prefs = api.getProfilePreferences();
+  if (!prefs.allowProfileCharts) {
+    renderLockedAttributeCard(box, {
+      id: 'informes-charts-locked',
+      title: 'Gráficos de evolución y rendimiento por simulacro',
+      description:
+        'Has mantenido ocultos los gráficos avanzados del perfil e informes. Habilita este atributo para visualizar curvas de evolución, desempeño por tema y brechas N3–N6.',
+      benefit: 'Diagnóstico visual inmediato de tu progreso entre simulacros.',
+      attrKey: 'allowProfileCharts',
+      onEnabled: () => renderInformesView(),
+    });
+  } else if (results.length) {
     const chartsRow = el('div', null, box, { className: 'exec-analytics-grid' });
     const evoCard = el('article', null, chartsRow, { className: 'card' });
     el('h3', 'Evolución de Evaluaciones Analizadas', evoCard);

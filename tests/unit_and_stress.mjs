@@ -24,6 +24,13 @@ import {
 } from '../web/src/core/cryptoVault.js';
 import { escapeCsvCell } from '../web/src/core/dom.js';
 import {
+  computeAdvisorRubricScore,
+  RUBRICA_COMPETENCIAS,
+  suggestRubricFromAnalytics,
+} from '../web/src/features/advisorEvaluator.js';
+import { analyzeHvProfile, OFFICIAL_RESOURCES } from '../web/src/features/hvAnalyzer.js';
+import { getProfilePreferences } from '../web/src/services/api.js';
+import {
   buildTuAsesorEmbeddings,
   computeCosineSimilarity,
   findNearestNeighbors,
@@ -426,6 +433,78 @@ await test('Control de Usuario PDCA, Postulaciones por Perfil, Hábitos Duolingo
   const affSame = computePeerAffinity(bachiller, { ciudad: 'Cali', metaConvocatoria: 'CVC Asistencial', rachaDias: 10 });
   const affOther = computePeerAffinity(bachiller, { ciudad: 'Pasto', metaConvocatoria: 'Docente', rachaDias: 1 });
   assert.ok(affSame.score > affOther.score);
+});
+
+await test('Perfil Opt-In (Ley 1581) y Análisis de HV + Plan 3 Fases (4 Zonas 40/30/20/10)', () => {
+  const userPrefs = getProfilePreferences({ rol: 'usuario', preferenciasWidget: {} });
+  assert.equal(userPrefs.allowFullSimulators, false);
+  assert.equal(userPrefs.allowProfileCharts, false);
+  assert.equal(userPrefs.allowHvAnalysis, false);
+
+  const enabledPrefs = getProfilePreferences({
+    rol: 'usuario',
+    preferenciasWidget: { allowFullSimulators: true, allowProfileCharts: true, allowHvAnalysis: true },
+  });
+  assert.equal(enabledPrefs.allowFullSimulators, true);
+  assert.equal(enabledPrefs.allowProfileCharts, true);
+  assert.equal(enabledPrefs.allowHvAnalysis, true);
+
+  const diag = analyzeHvProfile(
+    {
+      convocatoria: 'SENA 4 · OPEC 198765',
+      nivel: 'tecnico',
+      horasDia: 2,
+      diasSemana: 5,
+      formacionFormal: 'Tecnólogo ADSO SENA',
+      tieneDiplomaActa: true,
+      educacionInformal: 'Curso MinTIC 60h',
+      experienciaTexto: 'Soporte TIC 2023-01 a 2025-11',
+      certsConFunciones: false,
+      fechasExactas: true,
+      insignias: '9 insignias Cisco Credly',
+    },
+    { nombre: 'Aspirante Test', nivelEstudios: 2, expAnios: 2 }
+  );
+  assert.ok(diag.scorePct >= 70 && diag.scorePct <= 100);
+  assert.equal(diag.vrmRows.length, 5);
+  assert.ok(diag.vaciosCriticos.some((v) => v.includes('funciones')));
+  assert.equal(diag.planFases.length, 3);
+  assert.equal(diag.zonas.reduce((acc, z) => acc + z.pct, 0), 100);
+  assert.equal(OFFICIAL_RESOURCES.length, 4);
+});
+
+await test('Panel de Evaluación del Asesorado (Rúbrica CNSC 6D, dictamen y prellenado analítico)', () => {
+  assert.equal(RUBRICA_COMPETENCIAS.length, 6);
+  const top = computeAdvisorRubricScore({
+    perfilSimoVrm: 5,
+    dominioNormativo: 5,
+    juicioSituacional: 5,
+    gestionTiempo: 5,
+    constanciaHabito: 5,
+    preparacionEmocional: 5,
+  });
+  assert.equal(top.puntajeGeneral, 100);
+  assert.equal(top.suggestedDictamen, 'listo_competir');
+
+  const vrmRisk = computeAdvisorRubricScore({
+    perfilSimoVrm: 1,
+    dominioNormativo: 4,
+    juicioSituacional: 4,
+    gestionTiempo: 4,
+    constanciaHabito: 4,
+    preparacionEmocional: 4,
+  });
+  assert.equal(vrmRisk.suggestedDictamen, 'riesgo_vrm');
+
+  const suggested = suggestRubricFromAnalytics({
+    profile: { nombre: 'Ana', ciudad: 'Cali', cargo: 'Analista', expAnios: 3, intereses: 'DIAN', nivelEstudios: 3, autoevaluacion: [4, 5, 4] },
+    results: [{ puntaje: 8, total: 10 }],
+    pdca: { maturityIndex: 82 },
+    coach: { avgPct: 80, testsCount: 1 },
+  });
+  for (const dim of RUBRICA_COMPETENCIAS) {
+    assert.ok(suggested[dim.key] >= 1 && suggested[dim.key] <= 5, `Escala inválida en ${dim.key}`);
+  }
 });
 
 console.log(`ALL ${passed} UNIT & STRESS TESTS PASSED`);

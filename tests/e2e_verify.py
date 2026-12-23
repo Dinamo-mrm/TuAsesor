@@ -469,6 +469,25 @@ INJECTED_BACKEND_SCRIPT = r"""
       saveDb(db);
       return item;
     },
+    async listAdvisorEvaluations(uid) {
+      return (loadDb().evaluacionesAsesor || {})[uid] || [];
+    },
+    async createAdvisorEvaluation(uid, payload) {
+      const db = loadDb();
+      db.evaluacionesAsesor = db.evaluacionesAsesor || {};
+      db.evaluacionesAsesor[uid] = db.evaluacionesAsesor[uid] || [];
+      const item = { id: 'ae-' + Date.now(), ...payload, usuarioId: uid, creadoEn: new Date().toISOString() };
+      db.evaluacionesAsesor[uid].unshift(item);
+      saveDb(db);
+      return item;
+    },
+    async deleteAdvisorEvaluation(uid, evalId) {
+      const db = loadDb();
+      if (db.evaluacionesAsesor && db.evaluacionesAsesor[uid]) {
+        db.evaluacionesAsesor[uid] = db.evaluacionesAsesor[uid].filter(e => e.id !== evalId);
+        saveDb(db);
+      }
+    },
     async acceptSocialConnection(id) {
       const db = loadDb();
       const found = (db.comunidadConexiones || []).find(c => c.id === id);
@@ -637,6 +656,25 @@ def run_suite():
             page1.wait_for_selector("#promo-sim-clock")
             assert "derecho de petición" in page1.locator("#promo-simulator-box").inner_text().lower()
 
+            # Dashboard Principal público (Dashboard-First): sidebar agrupado + 4 KPIs + 4 pestañas
+            assert page1.locator("#app-sidebar").is_visible(), "Sidebar del Dashboard debe ser visible en escritorio sin sesión"
+            assert page1.locator("#nav .nav-group").count() == 2, "Se esperaban 2 grupos de navegación públicos"
+            assert page1.locator("#public-dashboard-kpis .exec-kpi-card").count() == 4, "Faltan 4 KPIs en Dashboard Principal"
+            assert page1.locator("#public-dash-tabs [role='tab']").count() == 4, "Se esperaban 4 pestañas en Dashboard Principal"
+            page1.click("#pub-dash-tab-proyector")
+            page1.wait_for_selector("#public-embedding-canvas")
+            pub_proj = page1.evaluate(
+                """() => { const c = document.getElementById('public-embedding-canvas'); return c ? { w: c.width, h: c.height, vis: c.getBoundingClientRect().height > 100 } : null; }"""
+            )
+            assert pub_proj and pub_proj["w"] == 402 and pub_proj["h"] == 515 and pub_proj["vis"], f"Proyector 3D público falló: {pub_proj}"
+            page1.click("#pub-dash-tab-tienda")
+            page1.wait_for_selector("#public-store-host button[data-pub-mp-buy]")
+            assert page1.locator("#public-store-host button[data-pub-mp-buy]").count() >= 4, "Tienda pública incompleta"
+            page1.click("#pub-dash-tab-postulaciones")
+            page1.wait_for_selector("#public-postulations-host .store-card")
+            page1.click("#pub-dash-tab-resumen")
+            page1.wait_for_selector("#promo-simulator-box")
+
             # Cambiar a modo oscuro y capturar Hero
             page1.evaluate("() => window.scrollTo(0, 0)")
             page1.click("#theme-toggle")
@@ -662,6 +700,9 @@ def run_suite():
             page_mob.goto(f"{base_url}/#inicio", wait_until="networkidle")
             mob_overflow = page_mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
             assert not mob_overflow, "Overflow horizontal detectado en móvil 390x844"
+            assert page_mob.locator("#mobile-bottom-nav").is_visible(), "Falta barra inferior móvil"
+            assert page_mob.locator("#mobile-bottom-nav .mob-nav-item").count() == 5, "Barra inferior móvil debe tener 5 accesos"
+            assert not page_mob.locator("#app-sidebar").is_visible(), "Sidebar no debe ocupar espacio en móvil"
             page_mob.screenshot(path=str(ARTIFACTS_DIR / "03_landing_mobile_dark.png"), full_page=False)
             page_mob.click("#drawer-open")
             page_mob.wait_for_selector("#mobile-drawer[open]")
@@ -692,9 +733,11 @@ def run_suite():
             page.press("#login-password", "Enter")
             page.wait_for_function("() => !document.getElementById('login-modal')?.open")
 
-            # Confirmar que aterrizó en #pruebas y cargó las 3 preguntas sin claves en el DOM
-            page.wait_for_selector("#quiz-form")
+            # Confirmar que aterrizó en #pruebas, muestra bloqueo opt-in (Ley 1581) y al habilitar carga #quiz-form
+            page.wait_for_selector("#pruebas-optin-locked button[data-enable-attr='allowFullSimulators']")
             assert "pruebas" in page.url
+            page.click("#pruebas-optin-locked button[data-enable-attr='allowFullSimulators']")
+            page.wait_for_selector("#quiz-form")
             page.check('input[name="q_q1"][value="0"]')
             page.check('input[name="q_q2"][value="1"]')
             page.check('input[name="q_q3"][value="2"]')
@@ -762,26 +805,51 @@ def run_suite():
             except urllib.error.HTTPError as e:
                 assert e.code == 403, f"Se esperaba 403 para HTML en /material-local/, obtuvo {e.code}"
 
-            # Abrir Mi Panel (Widgets Bento + Agente Coach + Recursos Exclusivos del Aspirante) y agregar tarea
+            # Abrir Mi Dashboard (saludo + 4 KPIs + 3 pestañas: Resumen / Bienestar / Encaje 3D)
             page.click('a[href="#mio"]')
             page.wait_for_selector(".bento-grid")
-            page.wait_for_selector(".wellness-shell")
             page.wait_for_selector(".user-resources-band")
+            assert page.locator("#d-mio .exec-kpi-card").count() == 4, "Se esperaban 4 KPIs en Mi Dashboard"
+            assert page.locator("#d-mio [role='tab']").count() == 3, "Se esperaban 3 pestañas en Mi Dashboard"
+            assert page.locator("#mio-tab-resumen").get_attribute("aria-selected") == "true"
             assert page.locator(".widget-card").count() == 5, "Se esperaban 5 widgets Bento en Mi Panel"
+            badge_txt = page.locator("#user-badge").inner_text()
+            assert "Aspirante · Aspirante" not in badge_txt, f"Badge duplicado: {badge_txt}"
             page.fill("#new-task-input", "Revisar OPEC 2026")
             page.click("#new-task-input + button")
             page.wait_for_function("() => document.body.innerText.includes('Revisar OPEC 2026')")
-            # Probar check-in emocional y control de respiración WCAG
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(160)
+            page.screenshot(path=str(ARTIFACTS_DIR / "04_panel_bento_widgets.png"), full_page=True)
+            # Pestaña Bienestar: check-in emocional y control de respiración WCAG
+            page.click("#mio-tab-bienestar")
+            page.wait_for_selector(".wellness-shell")
             page.click('.mood-btn[data-mood="motivado"]')
             page.click("#wellness-breath-toggle")
             page.wait_for_function("() => document.getElementById('wellness-breath-toggle').textContent.includes('Pausar')")
             page.click("#wellness-breath-toggle")
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(120)
-            page.screenshot(path=str(ARTIFACTS_DIR / "04_panel_bento_widgets.png"), full_page=True)
+            # Pestaña Encaje OPEC y 3D (montaje perezoso del proyector)
+            page.click("#mio-tab-encaje")
+            page.wait_for_selector("#mio-embedding-canvas")
+            page.click("#mio-tab-resumen")
 
-            # Abrir Perfil, mover slider con <output> y guardar
+            # Abrir Perfil: verificar panel Opt-In Ley 1581, habilitar gráficos + análisis de HV, analizar HV y guardar perfil
             page.click('a[href="#perfil"]')
+            page.wait_for_selector("#perfil-optin-panel")
+            page.wait_for_selector("#perfil-charts-locked button[data-enable-attr='allowProfileCharts']")
+            page.click("#perfil-charts-locked button[data-enable-attr='allowProfileCharts']")
+            page.wait_for_selector("#perfil-charts-section .progress-ring")
+            page.wait_for_selector("#hv-locked-card button[data-enable-attr='allowHvAnalysis']")
+            page.click("#hv-locked-card button[data-enable-attr='allowHvAnalysis']")
+            page.wait_for_selector("#hv-analysis-form")
+            page.fill("#hv-convocatoria", "SENA 4 · OPEC 198765")
+            page.select_option("#hv-nivel", "tecnico")
+            page.fill("#hv-formacion", "Tecnólogo ADSO SENA")
+            page.fill("#hv-experiencia", "Analista TIC 2022-01 a 2025-12")
+            page.click("#hv-analyze-submit")
+            page.wait_for_selector("#hv-results-host table tbody tr")
+            assert "Modelo de las 4 Zonas" in page.locator("#hv-results-host").inner_text()
+            assert "forms.gle/BqNCcMcSwnZzPkLMA" in page.locator("#hv-results-host").inner_html()
             page.wait_for_selector("#perfil-form")
             page.fill("#perfil-ciudad", "Cali")
             page.click("#perfil-save")
@@ -920,61 +988,84 @@ def run_suite():
             page.fill("#login-email", "root@tuasesor.test")
             page.fill("#login-password", "Segura2026!")
             page.click("#login-submit")
-            page.wait_for_selector('a[href="#panel"]')
-            page.click('a[href="#panel"]')
-            page.wait_for_selector("#admin-box input[type='checkbox']")
+            # Dashboard-First: root aterriza directamente en #panel (Dashboard Ejecutivo) con 6 pestañas (incl. Evaluar Asesorado)
+            page.wait_for_function("() => location.hash === '#panel'")
+            page.wait_for_selector("#admin-cmd-tab-resumen[aria-selected='true']")
+            assert page.locator("#admin-box [role='tab']").count() == 6, "Se esperaban 6 pestañas en Dashboard Ejecutivo"
             page.wait_for_selector("#admin-embedding-canvas")
             page.wait_for_selector("#admin-box .exec-kpi-card")
             page.evaluate("() => window.scrollTo(0, 0)")
             page.wait_for_timeout(150)
             page.screenshot(path=str(ARTIFACTS_DIR / "14_dashboard_ejecutivo_v4.png"), full_page=True)
 
-            # Probar Informe Individual por Usuario desde el Dashboard Ejecutivo
+            # Pestaña Evaluar Asesorado (Rúbrica CNSC 6D, vista previa SVG en vivo e historial)
+            page.click("#admin-cmd-tab-evaluacion")
+            page.wait_for_selector("#advisor-eval-form")
+            assert page.locator("#advisor-eval-form input[data-rubric-key]").count() == 6, "Se esperaban 6 competencias en la rúbrica"
+            page.click("#eval-auto-suggest-btn")
+            page.fill("#eval-opec", "Territoriales 2026 · OPEC 198432")
+            page.fill("#eval-fortalezas", "Disciplina diaria y claridad en juicio situacional.")
+            page.fill("#eval-brechas", "Reforzar tiempos de lectura en Ley 909 y CPACA.")
+            page.fill("#eval-plan", "Completar 2 simulacros de Ley 909 con promedio >= 80% antes de la próxima sesión.")
+            page.click("#eval-submit-btn")
+            page.wait_for_function("() => (document.getElementById('advisor-eval-status')?.textContent || '').includes('Evaluación oficial')")
+            page.wait_for_function("() => (document.getElementById('eval-history-list')?.innerText || '').includes('Territoriales 2026')")
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(160)
+            page.screenshot(path=str(ARTIFACTS_DIR / "22_panel_evaluacion_asesorado.png"), full_page=True)
+
+            # Pestaña Usuarios y Control: Informe Individual por Usuario
+            page.click("#admin-cmd-tab-usuarios")
+            page.wait_for_selector("#admin-box input[type='checkbox'][data-ctrl-field='puedePruebas']")
             page.locator("#admin-box button[data-user-report]").first.click()
             page.wait_for_selector("#user-report-dialog[open]")
             page.screenshot(path=str(ARTIFACTS_DIR / "15_informe_por_usuario.png"), full_page=False)
             page.keyboard.press("Escape")
 
-            # Probar pestaña Pagos y Mercado Pago
-            page.click("#admin-cmd-tab-pagos")
+            # Pestaña Pagos y Contabilidad (Mercado Pago + COP)
+            page.click("#admin-cmd-tab-finanzas")
             page.wait_for_selector("#admin-payment-form")
             page.click("#admin-cmd-tab-usuarios")
-            page.wait_for_selector("#admin-box input[type='checkbox']")
+            page.wait_for_selector("#admin-box input[type='checkbox'][data-ctrl-field='puedePruebas']")
+            active_msg = "#admin-box [role=tabpanel]:not([hidden]) .status-msg"
             page.locator("#admin-box input[type='checkbox'][data-ctrl-field='puedePruebas']").first.click()
-            page.wait_for_function("() => (document.querySelector('#admin-box .status-msg')?.textContent || '').includes('actualizado')")
+            page.wait_for_function(f"() => (document.querySelector('{active_msg}')?.textContent || '').includes('actualizado')")
             page.locator("#admin-box input[type='checkbox'][data-ctrl-field='controlPagosActivo']").first.click()
-            page.wait_for_function("() => (document.querySelector('#admin-box .status-msg')?.textContent || '').includes('Control pagos')")
+            page.wait_for_function(f"() => (document.querySelector('{active_msg}')?.textContent || '').includes('Control pagos')")
             assert STATE.admin_calls >= 2, "No invocó /api/admin/usuario para control de usuario"
 
-            # Tab Contabilidad: agregar ingreso
-            page.click("#admin-cmd-tab-contabilidad")
+            # Contabilidad (dentro de Pagos y Contabilidad): agregar ingreso
+            page.click("#admin-cmd-tab-finanzas")
             page.fill("#acc-concepto", "Mentoría CVC Nivel Asistencial")
             page.fill("#acc-cliente", "Joven Aspirante")
             page.fill("#acc-monto", "150000")
             page.click("#acc-submit-btn")
             page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Mentoría CVC Nivel Asistencial')")
 
-            # Tab Red Neuronal: verificar grafo SVG interactivo y capturar
-            page.click("#admin-cmd-tab-grafo")
+            # Pestaña Alertas y Agenda
+            page.click("#admin-cmd-tab-operacion")
+            page.wait_for_function("() => document.getElementById('admin-cmd-tab-operacion')?.getAttribute('aria-selected') === 'true'")
+
+            # Pestaña Red Neuronal y Bóveda: grafo SVG interactivo
+            page.click("#admin-cmd-tab-avanzado")
             page.wait_for_selector("svg.neural-svg .neural-node")
             page.locator("svg.neural-svg .neural-node.is-user").first.click()
             page.wait_for_timeout(120)
             page.evaluate("() => window.scrollTo(0, 0)")
             page.screenshot(path=str(ARTIFACTS_DIR / "08_admin_red_neuronal.png"), full_page=False)
 
-            # Tab Bóveda Cifrada Zero-Knowledge: desbloquear, cifrar y revelar
-            page.click("#admin-cmd-tab-boveda")
+            # Bóveda Cifrada Zero-Knowledge: desbloquear, cifrar y revelar
             page.fill("#vault-master-key", "LlaveMaestraTest2026!")
             page.click("#vault-unlock-btn")
-            page.wait_for_selector("#admin-cmd-tab-boveda")
-            page.click("#admin-cmd-tab-boveda")
+            page.wait_for_selector("#admin-cmd-tab-avanzado")
+            page.click("#admin-cmd-tab-avanzado")
             page.fill("#vault-sitio", "Spotify Podcasters")
             page.fill("#vault-url", "https://open.spotify.com/show/1GzCSkzDix1jmQth5ZzvKK")
             page.fill("#vault-user", "podcast@tuasesor.test")
             page.fill("#vault-secret", "SecretoCifradoTest#99")
             page.click("#vault-save-btn")
-            page.wait_for_selector("#admin-cmd-tab-boveda")
-            page.click("#admin-cmd-tab-boveda")
+            page.wait_for_selector("#admin-cmd-tab-avanzado")
+            page.click("#admin-cmd-tab-avanzado")
             page.wait_for_function("() => document.getElementById('admin-box').innerText.includes('Spotify Podcasters')")
             assert "SecretoCifradoTest#99" not in page.locator("#admin-box").inner_text(), "Fuga Zero-Knowledge: secreto visible antes de revelar"
             page.locator("#admin-box button", has_text="Revelar").first.click()

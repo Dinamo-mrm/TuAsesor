@@ -79,6 +79,27 @@ rules_version = '2';
 //   - notificacionesLeidas: string (optional, 0..800 chars)
 //   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
+// Subcollection: /perfiles/{uid}/evaluaciones_asesor/{evalId}
+// Document ID: auto-generated ID (Advisor rubric evaluations of mentees; PII -> owner or admin/root read only)
+// Write: Admin/Root ONLY (students/owners NEVER create, update, or delete advisor evaluations).
+// Fields:
+//   - usuarioId: string (required, == path uid, 1..128 chars, immutable)
+//   - evaluadorUid: string (required, == request.auth.uid on create, 1..128 chars, immutable)
+//   - evaluadorNombre: string (required, 1..120 chars)
+//   - convocatoriaOpec: string (optional, 0..140 chars)
+//   - faseConcurso: string (required, enum ['diagnostico','simulacros','vrm_simo','pruebas_escritas','antecedentes','entrevista','lista_elegibles'])
+//   - dictamen: string (required, enum ['listo_competir','en_progreso','requiere_refuerzo','riesgo_vrm'])
+//   - puntajeGeneral: int (required, 0..100)
+//   - rubrica: map (required, exact 6 keys: perfilSimoVrm, dominioNormativo, juicioSituacional,
+//                   gestionTiempo, constanciaHabito, preparacionEmocional; each int 1..5)
+//   - fortalezas: string (optional, 0..600 chars)
+//   - brechas: string (optional, 0..600 chars)
+//   - planAccion: string (optional, 0..800 chars)
+//   - proximaRevision: string (optional, 0..32 chars; empty or YYYY-MM-DD / ISO date string)
+//   - compartirConAsesorado: bool (required)
+//   - creadoEn: timestamp (required, == request.time on create, immutable)
+//   - actualizadoEn: timestamp (required, == request.time on create & update)
+//
 // Collection: /preguntas/{preguntaId}
 // Document ID: auto-generated ID (linked 1:1 with /claves/{preguntaId})
 // Fields:
@@ -489,6 +510,64 @@ service cloud.firestore {
         && data.actualizadoEn is timestamp;
     }
 
+    function isValidRubricaAsesor(rubrica) {
+      return rubrica is map
+        && hasOnlyAllowedFields(rubrica, [
+          'perfilSimoVrm', 'dominioNormativo', 'juicioSituacional',
+          'gestionTiempo', 'constanciaHabito', 'preparacionEmocional'
+        ])
+        && hasRequiredFields(rubrica, [
+          'perfilSimoVrm', 'dominioNormativo', 'juicioSituacional',
+          'gestionTiempo', 'constanciaHabito', 'preparacionEmocional'
+        ])
+        && isIntRange(rubrica.perfilSimoVrm, 1, 5)
+        && isIntRange(rubrica.dominioNormativo, 1, 5)
+        && isIntRange(rubrica.juicioSituacional, 1, 5)
+        && isIntRange(rubrica.gestionTiempo, 1, 5)
+        && isIntRange(rubrica.constanciaHabito, 1, 5)
+        && isIntRange(rubrica.preparacionEmocional, 1, 5);
+    }
+
+    function isValidEvaluacionAsesor(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'usuarioId', 'evaluadorUid', 'evaluadorNombre', 'convocatoriaOpec',
+          'faseConcurso', 'dictamen', 'puntajeGeneral', 'rubrica',
+          'fortalezas', 'brechas', 'planAccion', 'proximaRevision',
+          'compartirConAsesorado', 'creadoEn', 'actualizadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'usuarioId', 'evaluadorUid', 'evaluadorNombre',
+          'faseConcurso', 'dictamen', 'puntajeGeneral', 'rubrica',
+          'compartirConAsesorado', 'creadoEn', 'actualizadoEn'
+        ])
+        && isStringLen(data.usuarioId, 1, 128)
+        && data.usuarioId == uid
+        && isStringLen(data.evaluadorUid, 1, 128)
+        && isStringLen(data.evaluadorNombre, 1, 120)
+        && (!('convocatoriaOpec' in data) || isStringLen(data.convocatoriaOpec, 0, 140))
+        && data.faseConcurso is string
+        && data.faseConcurso in [
+          'diagnostico', 'simulacros', 'vrm_simo', 'pruebas_escritas',
+          'antecedentes', 'entrevista', 'lista_elegibles'
+        ]
+        && data.dictamen is string
+        && data.dictamen in [
+          'listo_competir', 'en_progreso', 'requiere_refuerzo', 'riesgo_vrm'
+        ]
+        && isIntRange(data.puntajeGeneral, 0, 100)
+        && isValidRubricaAsesor(data.rubrica)
+        && (!('fortalezas' in data) || isStringLen(data.fortalezas, 0, 600))
+        && (!('brechas' in data) || isStringLen(data.brechas, 0, 600))
+        && (!('planAccion' in data) || isStringLen(data.planAccion, 0, 800))
+        && (!('proximaRevision' in data)
+            || (isStringLen(data.proximaRevision, 0, 32)
+                && (data.proximaRevision.size() == 0
+                    || data.proximaRevision.matches('^\\d{4}-\\d{2}-\\d{2}([T ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,6})?)?(Z|[+-]\\d{2}:?\\d{2})?)?$'))))
+        && data.compartirConAsesorado is bool
+        && data.creadoEn is timestamp
+        && data.actualizadoEn is timestamp;
+    }
+
     function isValidTarea(data) {
       return hasOnlyAllowedFields(data, [
           'titulo', 'completada', 'prioridad', 'creadoEn', 'actualizadoEn'
@@ -869,6 +948,34 @@ service cloud.firestore {
           && request.resource.data.actualizadoEn == request.time;
 
         allow delete: if isOwner(uid) || isAdminOrRoot();
+      }
+
+      // 2d. Per-User Advisor Evaluations Subcollection (Zero-Trust; read by owner or admin/root, write ONLY by admin/root)
+      match /evaluaciones_asesor/{evalId} {
+        allow read: if isOwner(uid) || isAdminOrRoot();
+
+        allow create: if isAdminOrRoot()
+          && existsAfter(/databases/$(database)/documents/perfiles/$(uid))
+          && isValidEvaluacionAsesor(request.resource.data, uid)
+          && request.resource.data.evaluadorUid == request.auth.uid
+          && request.resource.data.creadoEn == request.time
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow update: if isAdminOrRoot()
+          && isValidEvaluacionAsesor(request.resource.data, uid)
+          && affectedKeysOnly([
+            'evaluadorNombre', 'convocatoriaOpec', 'faseConcurso',
+            'dictamen', 'puntajeGeneral', 'rubrica', 'fortalezas',
+            'brechas', 'planAccion', 'proximaRevision',
+            'compartirConAsesorado', 'actualizadoEn'
+          ])
+          && areImmutableFieldsUnchanged(['usuarioId', 'evaluadorUid', 'creadoEn'])
+          && request.resource.data.usuarioId == resource.data.usuarioId
+          && request.resource.data.evaluadorUid == resource.data.evaluadorUid
+          && request.resource.data.creadoEn == resource.data.creadoEn
+          && request.resource.data.actualizadoEn == request.time;
+
+        allow delete: if isAdminOrRoot();
       }
     }
 

@@ -443,6 +443,10 @@ async function handleLocalApi(req, res, pathname) {
       bioSocial: String(body.bioSocial ?? users[idx].bioSocial ?? '').trim().slice(0, 200),
       metaConvocatoria: String(body.metaConvocatoria ?? users[idx].metaConvocatoria ?? '').trim().slice(0, 100),
     };
+    if (body.preferenciasWidget && typeof body.preferenciasWidget === 'object' && !Array.isArray(body.preferenciasWidget)) {
+      const entries = Object.entries(body.preferenciasWidget).slice(0, 10);
+      allowedPatch.preferenciasWidget = Object.fromEntries(entries);
+    }
     users[idx] = { ...users[idx], ...allowedPatch };
     writeLocalUsers(users);
     return sendJson(res, 200, { profile: sanitizeUser(users[idx]) });
@@ -867,6 +871,46 @@ async function handleLocalApi(req, res, pathname) {
     found.aplausos = Math.min(100000, (Number(found.aplausos) || 0) + 1);
     writeLocalState(st);
     return sendJson(res, 200, { item: found });
+  }
+  if (pathname === '/api/local/advisor-evals' && req.method === 'GET') {
+    const targetUid = String(urlObj.searchParams.get('uid') || user.uid).trim();
+    if (!isAdmin && targetUid !== user.uid) return sendJson(res, 403, { error: 'Sin permiso para ver evaluaciones ajenas.' });
+    const st = readLocalState();
+    const items = (st.evaluacionesAsesor?.[targetUid] || []);
+    return sendJson(res, 200, { items });
+  }
+  if (pathname === '/api/local/advisor-evals' && req.method === 'POST') {
+    if (!isAdmin) return sendJson(res, 403, { error: 'Solo el asesor puede emitir evaluaciones.' });
+    const body = await readJsonBody(req);
+    const targetUid = String(body.usuarioId || '').trim().slice(0, 128);
+    if (!targetUid) return sendJson(res, 400, { error: 'Falta usuarioId.' });
+    const st = readLocalState();
+    st.evaluacionesAsesor = st.evaluacionesAsesor || {};
+    st.evaluacionesAsesor[targetUid] = st.evaluacionesAsesor[targetUid] || [];
+    const item = {
+      id: `eval-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+      ...body,
+      usuarioId: targetUid,
+      evaluadorUid: user.uid,
+      evaluadorNombre: String(body.evaluadorNombre || user.nombre || 'Asesor TuAsesorCM').slice(0, 120),
+      creadoEn: new Date().toISOString(),
+      actualizadoEn: new Date().toISOString(),
+    };
+    st.evaluacionesAsesor[targetUid].unshift(item);
+    writeLocalState(st);
+    return sendJson(res, 200, { item });
+  }
+  if (pathname.startsWith('/api/local/advisor-evals/') && req.method === 'DELETE') {
+    if (!isAdmin) return sendJson(res, 403, { error: 'Solo el asesor puede eliminar evaluaciones.' });
+    const parts = pathname.slice('/api/local/advisor-evals/'.length).split('/');
+    const targetUid = decodeURIComponent(parts[0] || '');
+    const evalId = decodeURIComponent(parts[1] || '');
+    const st = readLocalState();
+    if (st.evaluacionesAsesor?.[targetUid]) {
+      st.evaluacionesAsesor[targetUid] = st.evaluacionesAsesor[targetUid].filter((e) => e.id !== evalId);
+      writeLocalState(st);
+    }
+    return sendJson(res, 200, { ok: true });
   }
 
   // APIs homólogas a Cloud Functions v2 (100 % Zero-Trust server-side)

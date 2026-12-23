@@ -285,7 +285,7 @@ const GUEST_RADAR_ITEMS = [
     desc: 'Entre 0,5 y 4,5 puntos definen el nombramiento directo en lista de elegibles.',
   },
   {
-    tag: 'Hábito · Estilo Duolingo',
+    tag: 'Hábito · Racha Diaria',
     tone: 'info',
     title: 'Racha diaria + Proyector 3D',
     desc: 'Recibe alertas de estudio, pódcast Spotify y mapa 3D de competencias al iniciar sesión.',
@@ -338,7 +338,7 @@ export function renderGuestNotificationPopover() {
   el('h3', 'Has descubierto una función exclusiva', hero, { className: 'notif-discovery-title' });
   el(
     'p',
-    'Con tu cuenta TuAsesorCM activas alertas de convocatorias compatibles con tu perfil, recordatorios diarios estilo Duolingo y avisos antes del cierre en SIMO.',
+    'Con tu cuenta TuAsesorCM activas alertas de convocatorias compatibles con tu perfil, recordatorios diarios de hábito y avisos antes del cierre en SIMO.',
     hero,
     { className: 'notif-discovery-desc' }
   );
@@ -586,7 +586,7 @@ export async function renderHabitosView() {
   // 1. Hero de Racha estilo Duolingo (Efecto de pérdida positiva + recompensa inmediata)
   const hero = el('article', null, box, { className: 'card habit-hero-card' });
   const heroLeft = el('div', null, hero, { className: 'habit-hero-copy' });
-  el('span', 'Hábito Diario · Estilo Duolingo CNSC', heroLeft, { className: 'card-tag' });
+  el('span', 'Hábito Diario · Racha CNSC', heroLeft, { className: 'card-tag' });
   el('h3', `Racha activa: ${habit.rachaDias} días seguidos`, heroLeft, { className: 'u-mt-8 u-mb-0' });
   el(
     'p',
@@ -712,7 +712,7 @@ export async function renderHabitosView() {
   // Interruptores accesibles <input type="checkbox" switch> (modern-web-guidance: switch)
   const switchesBox = el('div', null, form, { className: 'switch-list' });
   const switchDefs = [
-    ['activo', 'Activar recordatorios diarios estilo Duolingo', habit.activo],
+    ['activo', 'Activar recordatorios diarios de hábito y racha', habit.activo],
     ['canalNoticias', 'Notificarme cuando haya una postulación CNSC donde pueda aplicar', habit.canalNoticias],
     ['canalMotivacion', 'Recibir mensajes motivacionales y protección de racha', habit.canalMotivacion],
     ['canalPodcast', 'Recordarme escuchar el pódcast Hablemos de Mérito (Spotify)', habit.canalPodcast],

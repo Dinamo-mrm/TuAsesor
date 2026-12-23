@@ -129,7 +129,7 @@
         <button id="drawer-open" type="button" class="btn-secondary btn-compact drawer-trigger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-drawer">
           ☰
         </button>
-        <a class="brand-link" href="#inicio" aria-label="TuAsesorCM — Inicio">
+        <a id="brand-home-link" class="brand-link" href="#inicio" aria-label="TuAsesorCM — Dashboard Principal">
           <img class="brand-icon" src="assets/icon.svg" alt="" width="36" height="36">
           <span class="brand-text">
             <span class="brand-name">TuAsesorCM</span>
@@ -139,9 +139,10 @@
       </div>
 
       <nav class="header-jump-nav" aria-label="Secciones de portada">
+        <a href="#simulacro-promocional" data-pub-tab="pub-panel-resumen">Simuladores (7 min)</a>
+        <a href="#public-dash-tabs" data-pub-tab="pub-panel-proyector">Proyector 3D</a>
+        <a href="#public-dash-tabs" data-pub-tab="pub-panel-tienda">Tienda MP</a>
         <a href="#servicios">Portafolio</a>
-        <a href="#simulacro-promocional">Simuladores (7 min)</a>
-        <a href="#contacto">Contacto</a>
       </nav>
 
       <form id="global-search-form" class="header-search-form" role="search" aria-label="Búsqueda rápida en plataforma">
@@ -150,7 +151,7 @@
       </form>
 
       <div class="header-actions">
-        <span id="user-badge" class="user-identity-chip" hidden></span>
+        <a id="user-badge" href="#perfil" class="user-identity-chip" hidden aria-label="Abrir mi perfil y seguridad"></a>
         <button id="notif-trigger" type="button" popovertarget="notif-popover" class="btn-secondary btn-compact notif-bell-btn" aria-label="Alertas y novedades TuAsesorCM">
           <span class="notif-bell-icon" aria-hidden="true">🔔</span>
           <span id="notif-count" class="notif-badge">3</span>
@@ -163,53 +164,48 @@
   </header>
 
   <div class="app-workspace">
-    <!-- Sidebar Ejecutivo Oscuro (Estilo Quantro / Luxury Store / ServiceFlow — visible al autenticar) -->
+    <!-- Sidebar Ejecutivo Oscuro (Persistente en Escritorio >= 1024px para Dashboard-First) -->
     <aside id="app-sidebar" class="app-sidebar" aria-label="Menú lateral de la plataforma">
-      <div class="sidebar-section-label">Navegación</div>
       <nav id="nav" class="app-nav" aria-label="Navegación principal"></nav>
-      <div class="sidebar-cta-card">
-        <span class="sidebar-cta-tag">Plan 360° · Mercado Pago</span>
-        <strong>Potencia tu carrera pública</strong>
-        <p>Accede a 64 simulacros, auditoría SIMO y asesoría 1:1.</p>
-        <a href="#tienda" class="btn btn-primary-glow btn-compact">Ir a la Tienda →</a>
+      <div id="sidebar-cta-card" class="sidebar-cta-card">
+        <span id="sidebar-cta-tag" class="sidebar-cta-tag">Plan 360° · Mercado Pago</span>
+        <strong id="sidebar-cta-title">Tu Dashboard de Mérito</strong>
+        <p id="sidebar-cta-desc">Accede a 64 simulacros, racha diaria, auditoría SIMO y asesoría 1:1.</p>
+        <a id="sidebar-cta-btn" href="#login" class="btn btn-primary-glow btn-compact" data-open-login>Ingresar a mi panel →</a>
       </div>
     </aside>
 
     <main id="main-content">
-      <!-- Inicio / Portada Oficial alineada 100 % con TuAsesorCM (https://tuasesorcm.blogspot.com/) -->
+      <!-- Dashboard Principal (Página de Entrada Dashboard-First — alineada 100 % con TuAsesorCM) -->
       <section id="inicio" data-view="inicio" class="on">
 
-        <!-- 1. HERO EJECUTIVO TUASESORCM -->
-        <div class="hero-stage">
+        <!-- 1. HERO COMPACTO DE DASHBOARD EJECUTIVO TUASESORCM -->
+        <div class="hero-stage dash-hero-stage">
           <div class="hero-grid">
             <div class="hero-content">
               <div class="badge-pill">
                 <span class="pulse-dot" aria-hidden="true"></span>
-                <span>Portafolio de Servicios · TuAsesorCM</span>
+                <span>Dashboard Principal · TuAsesorCM</span>
               </div>
               <h1>Transforma tu futuro: gana tu concurso de mérito <em class="headline-accent">con estrategia, no con suerte</em></h1>
               <p class="lead">
-                En Colombia, miles de profesionales se presentan cada año a concursos de mérito con la esperanza de alcanzar estabilidad laboral, crecimiento profesional y reconocimiento en el sector público. Sin embargo, pocos logran su objetivo. ¿La razón? <strong>No basta con estudiar… hay que saber cómo prepararse estratégicamente.</strong> Ahí es donde entro yo.
+                En Colombia, miles de profesionales se presentan cada año a concursos de mérito para alcanzar estabilidad y nombramiento. <strong>No basta con estudiar… hay que saber cómo prepararse estratégicamente.</strong> Explora aquí el ecosistema analítico, simuladores 7 min y tienda oficial de TuAsesorCM.
               </p>
 
               <div class="cta-row">
-                <a class="btn btn-primary-glow" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20comenzar%20mi%20preparaci%C3%B3n%20estrat%C3%A9gica%20para%20un%20concurso%20de%20m%C3%A9rito">
-                  <span>WhatsApp 317 687 1395</span>
+                <a class="btn btn-primary-glow" href="#login" data-open-login>
+                  <span>Entrar a mi Dashboard</span>
                   <span aria-hidden="true">→</span>
                 </a>
-                <a class="btn btn-hero-glass" href="#simulacro-promocional">Simuladores de prueba (7 min)</a>
-              </div>
-
-              <div class="hero-secondary-link">
-                <a href="mailto:tuasesorcm@gmail.com" class="catalog-link">tuasesorcm@gmail.com</a>
-                <span class="hero-sep" aria-hidden="true">·</span>
-                <a href="#login" class="catalog-link is-muted" data-open-login>Ingresar a mi panel</a>
+                <a class="btn btn-hero-glass" href="#simulacro-promocional" data-pub-tab="pub-panel-resumen">Simuladores (7 min)</a>
+                <a class="btn btn-hero-glass" target="_blank" rel="noopener noreferrer" href="https://wa.me/573176871395?text=Hola%20C%C3%A9sar%20(TuAsesorCM)%2C%20quiero%20comenzar%20mi%20preparaci%C3%B3n%20estrat%C3%A9gica%20para%20un%20concurso%20de%20m%C3%A9rito">WhatsApp 317 687 1395</a>
               </div>
 
               <div class="hero-trust-strip" aria-label="Pilares TuAsesorCM">
                 <span>✓ Enfoque práctico y estratégico</span>
                 <span>✓ Lista de elegibles y nombramiento</span>
                 <span>✓ 11 simuladores prueba 7 min</span>
+                <span>✓ Mercado Pago COP</span>
               </div>
             </div>
 
@@ -231,32 +227,83 @@
           </div>
         </div>
 
-        <!-- Puente Flotante de Indicadores TuAsesorCM -->
-        <div class="trust-metrics kpi-bridge" aria-label="Resumen del portafolio TuAsesorCM">
-          <div class="metric-item">
-            <strong data-counter="11">11</strong>
-            <span>Simuladores de prueba (7 min)</span>
+        <!-- 2. TARJETAS KPI CON SPARKLINES SVG DEL DASHBOARD PRINCIPAL -->
+        <div id="public-dashboard-kpis" class="exec-kpi-grid dash-public-kpis" aria-label="Indicadores clave de TuAsesorCM"></div>
+
+        <!-- 3. HUB INTERACTIVO DE 4 PESTAÑAS DEL DASHBOARD PRINCIPAL -->
+        <div id="public-dash-tabs" class="ta-tabs-root dash-public-tabs" data-declarative-tabs>
+          <div class="ta-tablist" role="tablist" aria-label="Módulos del Dashboard Principal TuAsesorCM">
+            <button id="pub-dash-tab-resumen" type="button" role="tab" class="ta-tab-btn" aria-selected="true" aria-controls="pub-panel-resumen" data-tab-target="pub-panel-resumen" tabindex="0">
+              <span class="ta-tab-label">Resumen y Simuladores</span>
+              <span class="ta-tab-count">11</span>
+            </button>
+            <button id="pub-dash-tab-proyector" type="button" role="tab" class="ta-tab-btn" aria-selected="false" aria-controls="pub-panel-proyector" data-tab-target="pub-panel-proyector" tabindex="-1">
+              <span class="ta-tab-label">Proyector 3D CNSC</span>
+              <span class="ta-tab-count">3D</span>
+            </button>
+            <button id="pub-dash-tab-tienda" type="button" role="tab" class="ta-tab-btn" aria-selected="false" aria-controls="pub-panel-tienda" data-tab-target="pub-panel-tienda" tabindex="-1">
+              <span class="ta-tab-label">Tienda y Mercado Pago</span>
+              <span class="ta-tab-count">6</span>
+            </button>
+            <button id="pub-dash-tab-postulaciones" type="button" role="tab" class="ta-tab-btn" aria-selected="false" aria-controls="pub-panel-postulaciones" data-tab-target="pub-panel-postulaciones" tabindex="-1">
+              <span class="ta-tab-label">Postulaciones y Recursos</span>
+              <span class="ta-tab-count">CNSC</span>
+            </button>
           </div>
-          <div class="metric-item">
-            <strong>3 Fases</strong>
-            <span>Diagnóstico · Estudio · Cierre</span>
+
+          <div id="pub-panel-resumen" class="ta-tabpanel" role="tabpanel" aria-labelledby="pub-dash-tab-resumen">
+            <div class="ta-tabpanel-inner">
+              <div id="public-dashboard-charts" class="exec-charts-row"></div>
+
+              <div class="section-block surface-band u-mt-16" id="simulacro-promocional">
+                <div class="section-header">
+                  <span class="kicker">Simuladores Oficiales TuAsesorCM · Prueba Gratis de 7 Minutos</span>
+                  <h2>Pon a prueba tus conocimientos en <em class="headline-accent is-inline">7 minutos</em></h2>
+                  <p class="hint">Estos son los <strong>11 simuladores oficiales publicados en TuAsesorCM</strong> habilitados en versión promocional cronometrada de 7 minutos (6 casos reales por tema con retroalimentación normativa). Para presentar bancos completos e informes históricos, inicia sesión en tu cuenta.</p>
+                </div>
+
+                <article class="card promo-sim-card u-mb-0" id="promo-simulator-box">
+                  <p class="hint">Cargando los 11 simuladores promocionales de 7 minutos de TuAsesorCM...</p>
+                </article>
+              </div>
+            </div>
           </div>
-          <div class="metric-item">
-            <strong>100 %</strong>
-            <span>Según manual de funciones</span>
+
+          <div id="pub-panel-proyector" class="ta-tabpanel" role="tabpanel" aria-labelledby="pub-dash-tab-proyector" hidden="until-found">
+            <div class="ta-tabpanel-inner">
+              <div id="public-embedding-host"></div>
+            </div>
           </div>
-          <div class="metric-item">
-            <strong>1 a 1</strong>
-            <span>Acompañamiento personalizado</span>
+
+          <div id="pub-panel-tienda" class="ta-tabpanel" role="tabpanel" aria-labelledby="pub-dash-tab-tienda" hidden="until-found">
+            <div class="ta-tabpanel-inner">
+              <div class="section-header u-mb-12">
+                <span class="kicker">Tienda Oficial · Mercado Pago COP</span>
+                <h2>Servicios y bancos oficiales de preparación</h2>
+                <p class="hint">Adquiere tu diagnóstico SIMO, simulacros o plan 360° con checkout seguro Mercado Pago o asesoría directa.</p>
+              </div>
+              <div id="public-store-host"></div>
+            </div>
+          </div>
+
+          <div id="pub-panel-postulaciones" class="ta-tabpanel" role="tabpanel" aria-labelledby="pub-dash-tab-postulaciones" hidden="until-found">
+            <div class="ta-tabpanel-inner">
+              <div class="section-header u-mb-12">
+                <span class="kicker">Radar CNSC &amp; Pódcast Hablemos de Mérito</span>
+                <h2>Convocatorias activas y recursos de estudio</h2>
+                <p class="hint">Inicia sesión para recibir coincidencia automática (%) con tu perfil, alertas diarias de hábito y comunidad CNSC.</p>
+              </div>
+              <div id="public-postulations-host"></div>
+            </div>
           </div>
         </div>
 
-        <!-- 2. PORTAFOLIO DE SERVICIOS TUASESORCM (Exacto del blog oficial) -->
+        <!-- 4. PORTAFOLIO DE SERVICIOS TUASESORCM (Compacto en 3 fases) -->
         <div class="section-block" id="servicios" data-reveal>
           <div class="section-header">
             <span class="kicker">¿Qué hago y cómo puedo ayudarte?</span>
             <h2>Asesoría estratégica hasta tu <em class="headline-accent is-inline">lista de elegibles y nombramiento</em></h2>
-            <p class="hint">Soy asesor especializado en concursos de mérito con enfoque práctico, estratégico y personalizado. Mi objetivo es claro: <strong>llevarte a ocupar un puesto en lista de elegibles, y más allá, a lograr tu nombramiento</strong>. Mis servicios están diseñados para acompañarte en todo el proceso:</p>
+            <p class="hint">Soy asesor especializado en concursos de mérito con enfoque práctico, estratégico y personalizado. Mi objetivo es claro: <strong>llevarte a ocupar un puesto en lista de elegibles, y más allá, a lograr tu nombramiento</strong>.</p>
           </div>
 
           <div class="services-showcase">
@@ -285,7 +332,7 @@
                 <h3>2. Preparación enfocada</h3>
                 <p class="hint">Material de estudio estructurado de acuerdo al manual de funciones y práctica dirigida con simuladores temáticos.</p>
               </div>
-              <a class="btn btn-primary-glow btn-compact" href="#simulacro-promocional">Probar simuladores (7 min) →</a>
+              <a class="btn btn-primary-glow btn-compact" href="#simulacro-promocional" data-pub-tab="pub-panel-resumen">Probar simuladores (7 min) →</a>
             </article>
 
             <article class="card service-card">
@@ -304,20 +351,7 @@
           </div>
         </div>
 
-        <!-- 3. LOS 11 SIMULADORES OFICIALES DE TUASESORCM EN MODALIDAD PRUEBA DE 7 MINUTOS -->
-        <div class="section-block surface-band" id="simulacro-promocional" data-reveal>
-          <div class="section-header">
-            <span class="kicker">Simuladores Oficiales TuAsesorCM · Prueba Gratis de 7 Minutos</span>
-            <h2>Pon a prueba tus conocimientos en <em class="headline-accent is-inline">7 minutos</em></h2>
-            <p class="hint">Estos son los <strong>11 simuladores oficiales publicados en TuAsesorCM</strong> habilitados en versión promocional cronometrada de 7 minutos (6 casos reales por tema con retroalimentación normativa). Para presentar bancos completos e informes históricos, inicia sesión en tu cuenta.</p>
-          </div>
-
-          <article class="card promo-sim-card u-mb-0" id="promo-simulator-box">
-            <p class="hint">Cargando los 11 simuladores promocionales de 7 minutos de TuAsesorCM...</p>
-          </article>
-        </div>
-
-        <!-- 4. CIERRE EJECUTIVO & PERFIL DEL ASESOR (Exacto de TuAsesorCM) -->
+        <!-- 5. CIERRE EJECUTIVO & PERFIL DEL ASESOR (Exacto de TuAsesorCM) -->
         <article class="executive-closing" id="contacto" data-reveal>
           <div class="executive-closing-top">
             <div>
@@ -364,7 +398,7 @@
 
       <!-- Mi Panel (Bento Widgets + Bienestar Integral y Agente Coach) -->
       <section id="mio" data-view="mio">
-        <h2>Mi panel de seguimiento y bienestar</h2>
+        <h2>Mi Dashboard</h2>
         <div id="d-mio"></div>
       </section>
 
@@ -386,7 +420,7 @@
         <div id="d-noticias"></div>
       </section>
 
-      <!-- Hábitos, Racha y Alertas estilo Duolingo + Pódcast Spotify -->
+      <!-- Hábitos, Racha y Alertas Inteligentes + Pódcast Spotify -->
       <section id="habitos" data-view="habitos">
         <h2>Hábitos, racha y alertas inteligentes</h2>
         <div id="d-habitos"></div>
@@ -447,7 +481,7 @@
 
       <!-- Centro de Mando Ejecutivo Administrador -->
       <section id="panel" data-view="panel">
-        <h2>Dashboard Ejecutivo y Centro de Mando</h2>
+        <h2>Dashboard Ejecutivo</h2>
         <div id="admin-box"></div>
       </section>
 
@@ -512,6 +546,9 @@
       <button id="consent-accept" type="button" class="btn-compact">Aceptar</button>
     </div>
   </aside>
+
+  <!-- Barra Inferior Rápida Móvil (<= 1023px — reemplaza la tira horizontal de 12 enlaces) -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegación rápida móvil"></nav>
 
   <footer class="site-footer">
     <div class="footer-columns">
@@ -583,7 +620,7 @@
               <span id="drawer-insight-tag" class="drawer-insight-tag">¿Sabías que…?</span>
               <button id="drawer-insight-next" type="button" class="drawer-insight-refresh" aria-label="Ver otro dato o mensaje motivacional">Otro dato ↻</button>
             </div>
-            <p id="drawer-insight-text" class="drawer-insight-text">Estudiar 15 minutos diarios con racha activa estilo Duolingo multiplica tu retención normativa frente a jornadas de último momento.</p>
+            <p id="drawer-insight-text" class="drawer-insight-text">Estudiar 15 minutos diarios con racha activa multiplica tu retención normativa frente a jornadas de último momento.</p>
           </aside>
         </div>
       </nav>

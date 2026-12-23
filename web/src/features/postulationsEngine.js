@@ -256,7 +256,7 @@ export function buildContinuousImprovementAnalysis({
     gaps.push(`Mensualidad (${profile.planMensualidad || 'plan activo'}) en estado "${profile.estadoMensualidad}". Regularizar en Tienda / Mercado Pago.`);
   }
   if (habit && Number(habit.rachaDias || 0) < 3) {
-    gaps.push('Consolidar hábito diario estilo Duolingo (meta inicial: 3 días seguidos + 1 cápsula del pódcast).');
+    gaps.push('Consolidar hábito diario de estudio (meta inicial: 3 días seguidos + 1 cápsula del pódcast).');
   }
   if (!gaps.length) {
     gaps.push('Ritmo sólido y competitivo: mantén simulacros cronometrados y revisa nuevas postulaciones semanales.');

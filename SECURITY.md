@@ -1,4 +1,13 @@
-# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (TuAsesorCM v4.1)
+# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (TuAsesorCM v4.4)
+
+> [!NOTE]
+> **v4.4 Refinamiento UI/UX y Despliegue Spark `v20` (23-dic-2026):** Todas las mejoras visuales (CSS Subgrid, contraste `in oklab`, `.eval-context-tile` y `@media (forced-colors: active)`) preservan 100 % `CSP style-src 'self'` (`0` atributos `style=` en línea, `0` `innerHTML`, `0` PII en `localStorage`), Service Worker `tuasesor-shell-v20` y despliegue sincronizado de `firestore.rules` (`/perfiles/{uid}/evaluaciones_asesor` + `preferenciasWidget` Opt-In Ley 1581) en Firebase Spark.
+
+> [!NOTE]
+> **v4.3 Panel de Evaluación del Asesorado (22-dic-2026):** Nueva subcolección `/perfiles/{uid}/evaluaciones_asesor/{evalId}` en `firestore.rules` (redactada por `firestore-rules-author`, compilada `--dry-run` Exit 0): lectura solo propietario o `admin`/`root`, creación/edición/eliminación exclusiva `admin`/`root`, esquema estricto de 15 campos con mapa `rubrica` de 6 competencias `1..5`, campos inmutables (`usuarioId`, `evaluadorUid`, `creadoEn`) y borrado atómico en `eliminarCuentaYDatos` (Ley 1581 / Google Play).
+
+> [!NOTE]
+> **v4.2 Dashboard-First (17-dic-2026):** Sin cambios en `firestore.rules` ni en Cloud Functions. Se mantiene Zero-Trust: `0` PII en el Dashboard público, `0` `innerHTML`, `0` `style=` en línea, cierre de sesión atómico `await signOut()` verificado tras F5, y la redirección Dashboard-First solo ocurre con sesión válida (RBAC sigue en servidor; `#panel` cae a `#mio` sin rol admin).
 
 **Infraestructura:** Firebase (Hosting + Auth + Firestore Zero-Trust `14` colecciones + Cloud Storage Zero-Trust + Cloud Functions v2 + Mercado Pago Checkout Pro/Webhook + App Check + Crashlytics) + Capacitor Android (`v2.2.0`, Google Play Store)  
 **Marco Legal:** Ley 1581 de 2012 (Colombia) y Políticas de Seguridad de Datos y Eliminación de Cuentas de Google Play.
@@ -55,3 +64,8 @@
 
 ## 2. Reporte de Vulnerabilidades
 Notificar inmediatamente a `D1N4` / equipo CISO de DinamoDev (`QA-Supervisor` + `AI-Safety-Guardian`), sin publicar detalles ni secretos en repositorios públicos.
+
+## Consentimiento Granular Opt-In (Ley 1581 de 2012) y Análisis Local de HV (2026-12-22)
+- Los atributos `allowFullSimulators`, `allowProfileCharts` y `allowHvAnalysis` se persisten exclusivamente en Firestore (`perfiles/{uid}.preferenciasWidget`, acotado a <= 10 claves en `firestore.rules`) y nunca en `localStorage`.
+- El análisis de archivos de Hoja de Vida (`.pdf`, `.txt`, `.md`, `.csv`, `.json`) se ejecuta 100 % en memoria del navegador (cero `innerHTML`, cero envío de archivos a terceros); solo metadatos no sensibles (`hvConvocatoria`, `hvNivel`, `hvHorasDia`, `hvDiasSemana`, `hvScorePct`, `hvUpdatedAt`) se guardan bajo el UID del titular.
+- El acceso a simuladores evaluados mantiene doble control Zero-Trust: consentimiento opt-in (`allowFullSimulators`) + permiso server-side (`puedePruebas` / Custom Claims).

@@ -7,6 +7,7 @@
  */
 import { clear, el, setStatus } from '../core/dom.js';
 import { api } from '../services/api.js';
+import { renderLockedAttributeCard } from './hvAnalyzer.js';
 import { createProgressRing } from './wellnessCoach.js';
 
 let activeTimerId = null;
@@ -34,6 +35,27 @@ export async function mountTrainingSimulator(container, { simulacroId, onBack, o
   if (!container) return;
   destroyActiveSimulator();
   clear(container);
+
+  const prefs = api.getProfilePreferences();
+  if (!prefs.allowFullSimulators) {
+    renderLockedAttributeCard(container, {
+      id: 'sim-optin-locked',
+      title: 'Simuladores completos sin bloqueo',
+      description:
+        'Habilita el atributo de simuladores completos en tu perfil para presentar cualquiera de los 64 bancos (3.260 ítems) sin el límite promocional de 7 minutos.',
+      benefit: 'Acceso directo a simulacros completos cronometrados y retroalimentación normativa en servidor.',
+      attrKey: 'allowFullSimulators',
+      onEnabled: () => mountTrainingSimulator(container, { simulacroId, onBack, onTaskCreated }),
+    });
+    if (typeof onBack === 'function') {
+      const backBtn = el('button', '← Volver al Centro de Entrenamiento', container, {
+        type: 'button',
+        className: 'btn-secondary btn-compact u-mt-12',
+      });
+      backBtn.addEventListener('click', onBack);
+    }
+    return;
+  }
 
   const canTake = api.profile?.rol === 'root' || api.profile?.rol === 'admin' || Boolean(api.profile?.puedePruebas);
   if (!canTake) {

@@ -1,4 +1,13 @@
-# DESIGN.md — Sistema de Diseño Ejecutivo de TuAsesorCM (v4.1 — Giro 180° + Hábitos + Comunidad)
+# DESIGN.md — Sistema de Diseño Ejecutivo de TuAsesorCM (v4.4 — Subgrid, Contraste OKLab y Jerarquía Ejecutiva)
+
+> [!NOTE]
+> **v4.4 Auditoría Forense UI/UX y Refinamiento Visual (23-dic-2026):** (1) `card-scroll-enter` calibrado (`opacity: 0.92 → 1`, `entry 0% entry 15%`, excluyendo `.executive-closing`) para 100 % nitidez bajo el pliegue; (2) barra lateral de `256px` con etiqueta íntegra `'Inicio y Simuladores'`, ocultamiento de `.header-jump-nav` redundante en `>=1024px` y activación del buscador centrado `#global-search-form`; (3) **CSS Subgrid** (`grid-row: span 4; grid-template-rows: auto auto 1fr auto; grid-template-rows: subgrid;`) en `.promo-sim-item`/`.promo-sim-upsell` + `flex-wrap: balance` en filas de CTAs/chips; (4) tarjetas de contexto de 3 niveles `.eval-context-tile` con `tabular-nums` y sin huérfanos en `Evaluar (6D)`; (5) contraste reforzado en modo claro (`--mu-light: #42536b`, `--line-light: #b9c7dc`, mezclas `in oklab`), `text-wrap: pretty` selectivo y `@media (forced-colors: active)`.
+
+> [!NOTE]
+> **v4.3 Panel de Evaluación del Asesorado (22-dic-2026):** **Panel de Evaluación del Asesorado v4.3 (Rúbrica CNSC 6D, Dictamen, Plan de Acción e Historial):** nuevo módulo `web/src/features/advisorEvaluator.js` integrado como pestaña dedicada `Evaluar (6D)` en `#panel` (con acceso directo desde el saludo del Dashboard Ejecutivo y desde cada tarjeta de usuario); incluye selector de asesorado con contexto en vivo (simulacros, madurez PDCA y última evaluación), rúbrica interactiva de 6 competencias CNSC ponderadas (`SIMO/VRM`, `Normativa`, `Juicio PJS`, `Tiempo`, `Constancia`, `Temple` en escala 1–5 con `<output>`), prellenado inteligente desde la analítica real, vista previa en vivo (anillo SVG `/100`, dictamen de viabilidad y barras horizontales SVG), fortalezas/brechas/plan de acción, exportación WhatsApp/PDF, sincronización opcional en `notaSeguimiento` e historial evolutivo con delta de puntaje; subcolección Zero-Trust `/perfiles/{uid}/evaluaciones_asesor/{evalId}` redactada y compilada por `firestore-rules-author` (escritura exclusiva `admin`/`root`, lectura propietario/admin, purga en `eliminarCuentaYDatos`), tarjeta oficial visible para el asesorado en `#informes` y en `<dialog id="user-report-dialog">`, y `sw.js` `v19`.
+
+> [!NOTE]
+> **v4.2 Dashboard-First (17-dic-2026):** **Dashboard-First v4.2 (Dashboard como página principal + pestañas optimizadas + navegación agrupada):** `#inicio` convertido en *Dashboard Principal* público (hero compacto con `hero-editorial.webp` LCP, 4 KPIs con sparklines SVG, 4 pestañas declarativas `Resumen y Simuladores` / `Proyector 3D CNSC` (montaje perezoso `<canvas 402×515>`) / `Tienda y Mercado Pago` / `Postulaciones y Recursos`); sesión iniciada redirige `/` e `#inicio` al Dashboard del rol (`#panel` root/admin, `#mio` aspirante; `#portada` conserva la vista pública); sidebar oscuro persistente ≥1024px con 3 grupos (`Principal`, `Crecimiento`, `Gestión`), íconos SVG, contadores y `aria-current="page"` con barra no cromática; barra inferior móvil de 5 accesos ≤1023px (reemplaza la tira de 12 píldoras); `#panel` consolidado de 7 a 5 pestañas (`Resumen`, `Usuarios y Control`, `Pagos y Contabilidad`, `Alertas y Agenda`, `Red y Bóveda`) justo bajo saludo + 4 KPIs; `#mio` con saludo + 4 KPIs (`Promedio CNSC`, `Racha`, `Postulaciones`, `Avance del Perfil`) + 3 pestañas; subrayado deslizante Anchor Positioning (`anchor-scope`, insets lógicos, `forced-colors`, fallback `@supports`); `#user-badge` clicable sin duplicado *Aspirante · Aspirante*; clave `noticias` duplicada eliminada de `VIEW_SEO`; `sw.js` `v18`.
 
 > [!IMPORTANT]
 > **Fuente única de verdad de Diseño y UI (`DESIGN_SYSTEM` canónico).**  
@@ -90,3 +99,7 @@
 
 
 
+
+## Actualización UI — Panel Opt-In, Estados Bloqueados y Módulo HV (2026-12-22)
+- Se incorporaron estilos en `web/styles/main.css` (`.optin-panel-card`, `.optin-locked-card`, `.perfil-rings-grid`, `.hv-analyzer-card`, `.hv-phases-grid`, `.hv-zones-grid`) usando la paleta oficial (`#061126`, `#2563eb`/`#3b82f6`, `#10b981`/`#34d399`), tipografías **Fraunces + Figtree** y respeto a `prefers-reduced-motion`.
+- Se estandarizaron las etiquetas visibles de hábito y racha eliminando referencias a marcas externas.

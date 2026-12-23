@@ -36,6 +36,55 @@ const DEFAULT_PROFILE = (user) => ({
   preferenciasWidget: {},
 });
 
+/**
+ * Normaliza los atributos de consentimiento (opt-in Ley 1581 de 2012) desde Firestore `perfiles/{uid}.preferenciasWidget`.
+ * Nunca lee ni persiste estos atributos en localStorage.
+ */
+export function getProfilePreferences(profile) {
+  const w =
+    profile?.preferenciasWidget && typeof profile.preferenciasWidget === 'object' ? profile.preferenciasWidget : {};
+  const isStaff = profile?.rol === 'root' || profile?.rol === 'admin';
+  return {
+    allowFullSimulators: w.allowFullSimulators !== undefined ? Boolean(w.allowFullSimulators) : isStaff,
+    allowProfileCharts: w.allowProfileCharts !== undefined ? Boolean(w.allowProfileCharts) : isStaff,
+    allowHvAnalysis: Boolean(w.allowHvAnalysis),
+    hvConvocatoria: typeof w.hvConvocatoria === 'string' ? w.hvConvocatoria.slice(0, 120) : '',
+    hvNivel: typeof w.hvNivel === 'string' ? w.hvNivel.slice(0, 32) : '',
+    hvHorasDia: Number.isFinite(Number(w.hvHorasDia)) ? Math.max(0.5, Math.min(12, Number(w.hvHorasDia))) : 2,
+    hvDiasSemana: Number.isFinite(Number(w.hvDiasSemana)) ? Math.max(1, Math.min(7, Number(w.hvDiasSemana))) : 5,
+    hvScorePct: Number.isFinite(Number(w.hvScorePct)) ? Math.max(0, Math.min(100, Math.round(Number(w.hvScorePct)))) : 0,
+    hvUpdatedAt: typeof w.hvUpdatedAt === 'string' ? w.hvUpdatedAt.slice(0, 32) : '',
+  };
+}
+
+function sanitizePreferencesWidget(current = {}, patch = {}) {
+  const merged = { ...(current && typeof current === 'object' ? current : {}), ...(patch || {}) };
+  const clean = {
+    allowFullSimulators: Boolean(merged.allowFullSimulators),
+    allowProfileCharts: Boolean(merged.allowProfileCharts),
+    allowHvAnalysis: Boolean(merged.allowHvAnalysis),
+  };
+  if (typeof merged.hvConvocatoria === 'string' && merged.hvConvocatoria.trim()) {
+    clean.hvConvocatoria = merged.hvConvocatoria.trim().slice(0, 120);
+  }
+  if (typeof merged.hvNivel === 'string' && ['asistencial', 'tecnico', 'profesional'].includes(merged.hvNivel)) {
+    clean.hvNivel = merged.hvNivel;
+  }
+  if (Number.isFinite(Number(merged.hvHorasDia))) {
+    clean.hvHorasDia = Math.max(0.5, Math.min(12, Number(merged.hvHorasDia)));
+  }
+  if (Number.isFinite(Number(merged.hvDiasSemana))) {
+    clean.hvDiasSemana = Math.max(1, Math.min(7, Number.parseInt(merged.hvDiasSemana, 10) || 5));
+  }
+  if (Number.isFinite(Number(merged.hvScorePct))) {
+    clean.hvScorePct = Math.max(0, Math.min(100, Math.round(Number(merged.hvScorePct))));
+  }
+  if (typeof merged.hvUpdatedAt === 'string' && merged.hvUpdatedAt.trim()) {
+    clean.hvUpdatedAt = merged.hvUpdatedAt.trim().slice(0, 32);
+  }
+  return clean;
+}
+
 class TuAsesorApi {
   constructor() {
     this.runtime = null;
@@ -226,6 +275,35 @@ class TuAsesorApi {
     const ref = fsMod.doc(db, 'perfiles', this.user.uid);
     await fsMod.updateDoc(ref, { ...safePatch, actualizadoEn: fsMod.serverTimestamp() });
     this.profile = { ...this.profile, ...safePatch };
+    return this.profile;
+  }
+
+  getProfilePreferences() {
+    return getProfilePreferences(this.profile);
+  }
+
+  /**
+   * Persiste atributos opt-in (Ley 1581 de 2012) en Firestore `perfiles/{uid}.preferenciasWidget` (nunca en localStorage).
+   */
+  async updateProfilePreferences(prefsPatch) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const current = getProfilePreferences(this.profile);
+    const nextPrefs = sanitizePreferencesWidget(current, prefsPatch);
+
+    if (this.runtime?.mode === 'injected') {
+      this.profile = await this.runtime.backend.updateProfile(this.user.uid, {
+        preferenciasWidget: nextPrefs,
+      });
+      return this.profile;
+    }
+
+    const { db, fsMod } = this.runtime;
+    const ref = fsMod.doc(db, 'perfiles', this.user.uid);
+    await fsMod.updateDoc(ref, {
+      preferenciasWidget: nextPrefs,
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    this.profile = { ...this.profile, preferenciasWidget: nextPrefs };
     return this.profile;
   }
 
@@ -1068,6 +1146,115 @@ class TuAsesorApi {
     await fsMod.updateDoc(fsMod.doc(db, 'comunidad_publicaciones', postId), {
       aplausos: Math.min(100000, Math.max(0, Number(currentCount) || 0) + 1),
     });
+  }
+
+  /* ============================================================================
+     PANEL DE EVALUACIÓN DEL ASESORADO (/perfiles/{uid}/evaluaciones_asesor)
+     ============================================================================ */
+  async listAdvisorEvaluations(targetUid) {
+    if (!this.user) return [];
+    const uid = String(targetUid || this.user.uid || '').trim();
+    if (!uid) return [];
+    const isAdmin = this.profile?.rol === 'root' || this.profile?.rol === 'admin';
+    if (!isAdmin && uid !== this.user.uid) return [];
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.listAdvisorEvaluations?.(uid)) || [];
+    }
+    try {
+      const { db, fsMod } = this.runtime;
+      const q = fsMod.query(
+        fsMod.collection(db, 'perfiles', uid, 'evaluaciones_asesor'),
+        fsMod.orderBy('creadoEn', 'desc'),
+        fsMod.limit(20)
+      );
+      const snap = await fsMod.getDocs(q);
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch {
+      return [];
+    }
+  }
+
+  async createAdvisorEvaluation(targetUid, data = {}) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const isAdmin = this.profile?.rol === 'root' || this.profile?.rol === 'admin';
+    if (!isAdmin) throw new Error('Solo el asesor o administrador puede emitir evaluaciones.');
+    const uid = String(targetUid || '').trim().slice(0, 128);
+    if (!uid) throw new Error('Selecciona un asesorado válido.');
+
+    const fases = new Set([
+      'diagnostico',
+      'simulacros',
+      'vrm_simo',
+      'pruebas_escritas',
+      'antecedentes',
+      'entrevista',
+      'lista_elegibles',
+    ]);
+    const dictamenes = new Set(['listo_competir', 'en_progreso', 'requiere_refuerzo', 'riesgo_vrm']);
+    const clampScore = (v) => Math.max(1, Math.min(5, Math.round(Number(v) || 3)));
+    const r = data.rubrica || {};
+    const rubrica = {
+      perfilSimoVrm: clampScore(r.perfilSimoVrm),
+      dominioNormativo: clampScore(r.dominioNormativo),
+      juicioSituacional: clampScore(r.juicioSituacional),
+      gestionTiempo: clampScore(r.gestionTiempo),
+      constanciaHabito: clampScore(r.constanciaHabito),
+      preparacionEmocional: clampScore(r.preparacionEmocional),
+    };
+    const vals = Object.values(rubrica);
+    const computedPct = Math.round((vals.reduce((a, b) => a + b, 0) / (vals.length * 5)) * 100);
+    const puntajeGeneral =
+      data.puntajeGeneral !== undefined
+        ? Math.max(0, Math.min(100, Math.round(Number(data.puntajeGeneral) || 0)))
+        : computedPct;
+    const proximaRaw = String(data.proximaRevision || '').trim().slice(0, 32);
+    const proximaRevision = !proximaRaw || /^\d{4}-\d{2}-\d{2}/.test(proximaRaw) ? proximaRaw : '';
+
+    const payload = {
+      usuarioId: uid,
+      evaluadorUid: this.user.uid,
+      evaluadorNombre: String(this.profile?.nombre || 'Asesor TuAsesorCM').trim().slice(0, 120) || 'Asesor TuAsesorCM',
+      convocatoriaOpec: String(data.convocatoriaOpec || '').trim().slice(0, 140),
+      faseConcurso: fases.has(data.faseConcurso) ? data.faseConcurso : 'diagnostico',
+      dictamen: dictamenes.has(data.dictamen) ? data.dictamen : 'en_progreso',
+      puntajeGeneral,
+      rubrica,
+      fortalezas: String(data.fortalezas || '').trim().slice(0, 600),
+      brechas: String(data.brechas || '').trim().slice(0, 600),
+      planAccion: String(data.planAccion || '').trim().slice(0, 800),
+      proximaRevision,
+      compartirConAsesorado: data.compartirConAsesorado !== false,
+    };
+
+    if (this.runtime?.mode === 'injected') {
+      return (await this.runtime.backend.createAdvisorEvaluation?.(uid, payload)) || {
+        id: `ev-${Date.now()}`,
+        ...payload,
+        creadoEn: new Date().toISOString(),
+      };
+    }
+    const { db, fsMod } = this.runtime;
+    const ref = await fsMod.addDoc(fsMod.collection(db, 'perfiles', uid, 'evaluaciones_asesor'), {
+      ...payload,
+      creadoEn: fsMod.serverTimestamp(),
+      actualizadoEn: fsMod.serverTimestamp(),
+    });
+    return { id: ref.id, ...payload, creadoEn: new Date().toISOString() };
+  }
+
+  async deleteAdvisorEvaluation(targetUid, evalId) {
+    if (!this.user) throw new Error('Sesión requerida.');
+    const isAdmin = this.profile?.rol === 'root' || this.profile?.rol === 'admin';
+    if (!isAdmin) throw new Error('Solo el asesor o administrador puede eliminar evaluaciones.');
+    const uid = String(targetUid || '').trim();
+    const id = String(evalId || '').trim();
+    if (!uid || !id) return;
+    if (this.runtime?.mode === 'injected') {
+      await this.runtime.backend.deleteAdvisorEvaluation?.(uid, id);
+      return;
+    }
+    const { db, fsMod } = this.runtime;
+    await fsMod.deleteDoc(fsMod.doc(db, 'perfiles', uid, 'evaluaciones_asesor', id));
   }
 
   async askChatbot(mensaje) {

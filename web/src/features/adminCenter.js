@@ -39,7 +39,8 @@ import {
 } from '../core/dom.js';
 import { enableDialogLightDismiss, enhanceAccessibleSwitches } from '../core/formA11y.js';
 import { createAccessibleTabs } from '../core/tabs.js';
-import { api } from '../services/api.js';
+import { api, getProfilePreferences } from '../services/api.js';
+import { renderAdvisorEvaluationPanel, renderLatestAdvisorEvalCard } from './advisorEvaluator.js';
 import { destroyEmbeddingProjectors, mountEmbeddingProjector } from './embeddingProjector.js';
 import { buildContinuousImprovementAnalysis } from './postulationsEngine.js';
 import {
@@ -80,12 +81,20 @@ function getInitials(name) {
 
 // Llave maestra de bóveda y pestaña activa SOLO en memoria de sesión (nunca en localStorage ni Firestore)
 let sessionVaultMasterKey = '';
-let activeAdminTab = 'usuarios';
+let activeAdminTab = 'resumen';
+let activeEvalTargetUid = '';
 
 /**
  * Abre el modal de Informe Ejecutivo Individual por Usuario (reutilizable desde #panel e #informes).
  */
-export function openUserReportDialog({ user, results = [], appointments = [], payments = [], coach = null }) {
+export function openUserReportDialog({
+  user,
+  results = [],
+  appointments = [],
+  payments = [],
+  coach = null,
+  advisorEvaluations = [],
+}) {
   let dialog = $('user-report-dialog');
   if (!dialog) {
     dialog = el('dialog', null, document.body, {
@@ -182,11 +191,45 @@ export function openUserReportDialog({ user, results = [], appointments = [], pa
     );
   }
 
+  const userPrefs = getProfilePreferences(user);
+  const hvBox = el('div', null, dialog, { className: 'card u-mt-12 u-mb-0' });
+  const hvHead = el('div', null, hvBox, { className: 'widget-head' });
+  el('strong', 'Seguimiento HV / VRM y Consentimiento Opt-In (Ley 1581)', hvHead);
+  el(
+    'span',
+    userPrefs.hvScorePct > 0 ? `Cumplimiento HV: ${userPrefs.hvScorePct}%` : 'Diagnóstico HV pendiente',
+    hvHead,
+    { className: `status-pill ${userPrefs.hvScorePct >= 80 ? 'is-ok' : userPrefs.hvScorePct > 0 ? 'is-warn' : 'is-info'}` }
+  );
+  const optBadges = el('div', null, hvBox, { className: 'badge-row u-mt-8' });
+  el('span', `Simuladores completos: ${userPrefs.allowFullSimulators ? 'Activo' : 'Bloqueado'}`, optBadges, {
+    className: `status-pill ${userPrefs.allowFullSimulators ? 'is-ok' : 'is-warn'}`,
+  });
+  el('span', `Gráficos perfil: ${userPrefs.allowProfileCharts ? 'Activo' : 'Oculto'}`, optBadges, {
+    className: `status-pill ${userPrefs.allowProfileCharts ? 'is-ok' : 'is-warn'}`,
+  });
+  el('span', `Análisis HV: ${userPrefs.allowHvAnalysis ? 'Autorizado' : 'Pendiente'}`, optBadges, {
+    className: `status-pill ${userPrefs.allowHvAnalysis ? 'is-ok' : 'is-warn'}`,
+  });
+  el(
+    'p',
+    userPrefs.hvConvocatoria
+      ? `Convocatoria objetivo: ${userPrefs.hvConvocatoria} (${userPrefs.hvNivel || 'por definir'}) · Ritmo: ${userPrefs.hvHorasDia} h/día × ${userPrefs.hvDiasSemana} días/sem${userPrefs.hvUpdatedAt ? ` · Actualizado: ${userPrefs.hvUpdatedAt}` : ''}.`
+      : 'El cliente aún no ha ejecutado su diagnóstico de Hoja de Vida (HV) en #perfil.',
+    hvBox,
+    { className: 'hint u-mt-8 u-mb-0' }
+  );
+
   const pdcaGrid = el('div', null, dialog, { className: 'pdca-grid u-mt-12' });
   for (const step of pdcaData.pdca) {
     const tile = el('div', null, pdcaGrid, { className: `pdca-step is-${step.status}` });
     el('strong', step.step, tile);
     el('p', step.detail, tile, { className: 'hint u-mt-0 u-mb-0' });
+  }
+
+  if (advisorEvaluations.length) {
+    const evalWrap = el('div', null, dialog, { className: 'u-mt-12' });
+    renderLatestAdvisorEvalCard(evalWrap, advisorEvaluations);
   }
 
   // Historial de evaluaciones del usuario
@@ -267,7 +310,7 @@ export function openUserReportDialog({ user, results = [], appointments = [], pa
 }
 
 export async function renderExecutiveAdminCenter(container, initialTab = activeAdminTab) {
-  activeAdminTab = initialTab || 'usuarios';
+  activeAdminTab = initialTab || 'resumen';
   destroyEmbeddingProjectors('admin-projector');
   clear(container);
   el('p', 'Cargando Dashboard Ejecutivo y analítica en tiempo real...', container, { className: 'hint' });
@@ -334,6 +377,30 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
   });
 
   // =========================================================================
+  // 0. BARRA DE SALUDO EJECUTIVO + ACCIONES RÁPIDAS (Dashboard-First)
+  // =========================================================================
+  const greet = el('div', null, container, { className: 'dash-greeting-bar' });
+  const greetMeta = el('div', null, greet, { className: 'dash-greeting-meta' });
+  const hour = new Date().getHours();
+  const saludo = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const adminName = String(api.profile?.nombre || 'Dirección').split(/\s+/)[0];
+  el('h3', `${saludo}, ${adminName}`, greetMeta);
+  el(
+    'p',
+    `${totalClientes} clientes · ${evalCount} evaluaciones analizadas · ${payments.length} registros de pago · ${activeCitas.length} citas próximas.`,
+    greetMeta,
+    { className: 'hint u-mb-0' }
+  );
+  const greetActions = el('div', null, greet, { className: 'dash-greeting-actions' });
+  const quickEvalBtn = el('button', 'Evaluar asesorado →', greetActions, {
+    type: 'button',
+    id: 'admin-quick-eval-btn',
+    className: 'btn-primary-glow btn-compact',
+  });
+  el('a', 'Informes PDCA', greetActions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
+  el('a', 'Tienda MP', greetActions, { href: '#tienda', className: 'btn btn-secondary btn-compact' });
+
+  // =========================================================================
   // 1. FILA DE 4 TARJETAS KPI CON SPARKLINES (Estilo Quantro / Luxury / ServiceFlow)
   // =========================================================================
   const kpiGrid = el('div', null, container, {
@@ -394,8 +461,9 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
   }
 
   // =========================================================================
-  // 2. FILA ANALÍTICA PRINCIPAL: ÁREA MULTI-SERIE + DONA DE DISTRIBUCIÓN
+  // 2. PESTAÑA 1 «Resumen Analítico»: ÁREA MULTI-SERIE + DONA + PROYECTOR 3D + TOP TIENDA + BARRAS
   // =========================================================================
+  const renderResumenTab = (container) => {
   const analyticsRow = el('div', null, container, { className: 'exec-analytics-grid' });
 
   // Panel Izquierdo: Panorama de Evaluaciones Analizadas e Ingresos
@@ -561,40 +629,98 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
       ],
     })
   );
+  };
 
   // =========================================================================
-  // 4. PESTAÑAS OPERATIVAS DEL CENTRO DE MANDO (Conservando 100 % IDs E2E)
+  // 3. 5 PESTAÑAS CONSOLIDADAS DEL CENTRO DE MANDO (justo debajo de los KPIs)
   // =========================================================================
   const reloadAll = (tabId = activeAdminTab) => renderExecutiveAdminCenter(container, tabId);
+  const legacyMap = { pagos: 'finanzas', contabilidad: 'finanzas', alertas: 'operacion', calendario: 'operacion', grafo: 'avanzado', boveda: 'avanzado' };
+  if (legacyMap[activeAdminTab]) activeAdminTab = legacyMap[activeAdminTab];
 
   const tabsHost = el('div', null, container);
+  let evalPanelInner = null;
+  const openEvaluationFor = (uid) => {
+    activeEvalTargetUid = uid || '';
+    activeAdminTab = 'evaluacion';
+    const tabBtn = document.getElementById('admin-cmd-tab-evaluacion');
+    if (tabBtn) tabBtn.click();
+    if (evalPanelInner) {
+      renderAdvisorEvaluationPanel(evalPanelInner, {
+        userAnalytics,
+        initialUid: activeEvalTargetUid,
+        onOpenUserReport: (entry, evs) =>
+          openUserReportDialog({
+            user: entry.user,
+            results,
+            appointments,
+            payments,
+            coach: entry.coach,
+            advisorEvaluations: evs,
+          }),
+      });
+    }
+  };
+  quickEvalBtn.addEventListener('click', () => openEvaluationFor(activeEvalTargetUid));
+
   createAccessibleTabs(tabsHost, {
     idPrefix: 'admin-cmd',
-    ariaLabel: 'Módulos del centro de mando ejecutivo',
+    ariaLabel: 'Módulos del Dashboard Ejecutivo',
     initialId: activeAdminTab,
     onSelect: (id) => {
       activeAdminTab = id;
     },
     tabs: [
       {
+        id: 'resumen',
+        label: 'Resumen',
+        badge: '3D',
+        render: (inner) => renderResumenTab(inner),
+      },
+      {
+        id: 'evaluacion',
+        label: 'Evaluar',
+        badge: '6D',
+        render: (inner) => {
+          evalPanelInner = inner;
+          renderAdvisorEvaluationPanel(inner, {
+            userAnalytics,
+            initialUid: activeEvalTargetUid,
+            onOpenUserReport: (entry, evs) =>
+              openUserReportDialog({
+                user: entry.user,
+                results,
+                appointments,
+                payments,
+                coach: entry.coach,
+                advisorEvaluations: evs,
+              }),
+          });
+        },
+      },
+      {
         id: 'usuarios',
-        label: `Usuarios e Informes (${users.length})`,
-        render: (inner) => renderUsersTab(inner, { users, userAnalytics, results, appointments, payments, reloadAll: () => reloadAll('usuarios') }),
-      },
-      {
-        id: 'pagos',
-        label: `Pagos y Mercado Pago (${payments.length})`,
-        render: (inner) => renderPaymentsTab(inner, { payments, users, reloadAll: () => reloadAll('pagos') }),
-      },
-      {
-        id: 'alertas',
-        label: 'Alertas y Agente IA',
-        render: (inner) => renderAlertsAgentTab(inner, { userAnalytics, accounting, payments, activeCitas }),
-      },
-      {
-        id: 'contabilidad',
-        label: `Contabilidad (${accounting.length})`,
+        label: 'Usuarios',
+        badge: users.length,
         render: (inner) =>
+          renderUsersTab(inner, {
+            users,
+            userAnalytics,
+            results,
+            appointments,
+            payments,
+            reloadAll: () => reloadAll('usuarios'),
+            onEvaluateUser: (uid) => openEvaluationFor(uid),
+          }),
+      },
+      {
+        id: 'finanzas',
+        label: 'Finanzas',
+        badge: payments.length + accounting.length,
+        render: (inner) => {
+          el('h3', 'Registros de pago · Mercado Pago', inner, { className: 'dash-subsection-title' });
+          renderPaymentsTab(inner, { payments, users, reloadAll: () => reloadAll('finanzas') });
+          el('h3', 'Contabilidad COP', inner, { className: 'dash-subsection-title u-mt-16' });
           renderAccountingTab(inner, {
             accounting,
             users,
@@ -602,23 +728,31 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
             egresos,
             pendientes,
             balance,
-            reloadAll: () => reloadAll('contabilidad'),
-          }),
+            reloadAll: () => reloadAll('finanzas'),
+          });
+        },
       },
       {
-        id: 'grafo',
-        label: 'Red Neuronal',
-        render: (inner) => renderNeuralGraphTab(inner, { userAnalytics }),
+        id: 'operacion',
+        label: 'Alertas y Agenda',
+        badge: activeCitas.length,
+        render: (inner) => {
+          el('h3', 'Alertas inteligentes · Agente Analista IA', inner, { className: 'dash-subsection-title' });
+          renderAlertsAgentTab(inner, { userAnalytics, accounting, payments, activeCitas });
+          el('h3', 'Agenda maestra · Google Calendar', inner, { className: 'dash-subsection-title u-mt-16' });
+          renderCalendarTab(inner, { appointments });
+        },
       },
       {
-        id: 'calendario',
-        label: `Agenda & Calendar (${appointments.length})`,
-        render: (inner) => renderCalendarTab(inner, { appointments }),
-      },
-      {
-        id: 'boveda',
-        label: `Bóveda Accesos (${vaultEntries.length})`,
-        render: (inner) => renderVaultTab(inner, { vaultEntries, reloadAll: () => reloadAll('boveda') }),
+        id: 'avanzado',
+        label: 'Red y Bóveda',
+        badge: vaultEntries.length,
+        render: (inner) => {
+          el('h3', 'Red neuronal de clientes y convocatorias', inner, { className: 'dash-subsection-title' });
+          renderNeuralGraphTab(inner, { userAnalytics });
+          el('h3', 'Bóveda Zero-Knowledge AES-GCM-256', inner, { className: 'dash-subsection-title u-mt-16' });
+          renderVaultTab(inner, { vaultEntries, reloadAll: () => reloadAll('avanzado') });
+        },
       },
     ],
   });
@@ -627,7 +761,7 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
 /* ============================================================================
    TAB 1: CONTROL DE USUARIOS, MENSUALIDADES, ANÁLISIS PDCA E INFORME INDIVIDUAL
    ============================================================================ */
-function renderUsersTab(panel, { userAnalytics, results, appointments, payments, reloadAll }) {
+function renderUsersTab(panel, { userAnalytics, results, appointments, payments, reloadAll, onEvaluateUser }) {
   const topCard = el('div', null, panel, { className: 'card' });
   el(
     'p',
@@ -747,7 +881,7 @@ function renderUsersTab(panel, { userAnalytics, results, appointments, payments,
         addControlSwitch('controlPagosActivo', 'Control pagos / mensualidad', Boolean(u.controlPagosActivo));
         addControlSwitch('accesoTienda', 'Acceso Tienda MP', u.accesoTienda !== false);
         addControlSwitch('accesoComunidad', 'Mini Red Social', u.accesoComunidad !== false);
-        addControlSwitch('alertasHabitoActivas', 'Alertas hábito Duolingo', u.alertasHabitoActivas !== false);
+        addControlSwitch('alertasHabitoActivas', 'Alertas de hábito diario', u.alertasHabitoActivas !== false);
 
         if (api.profile.rol === 'root' && u.uid !== api.profile.uid) {
           addControlSwitch('rol', 'Rol administrador', u.rol === 'admin', async (checked) => {
@@ -856,17 +990,31 @@ function renderUsersTab(panel, { userAnalytics, results, appointments, payments,
       }
 
       const actions = el('div', null, card, { className: 'cta-row u-mt-8' });
+      const evalUserBtn = el('button', 'Evaluar asesorado', actions, {
+        type: 'button',
+        className: 'btn-primary-glow btn-compact',
+        dataset: { evalUser: u.uid },
+      });
+      evalUserBtn.addEventListener('click', () => {
+        if (typeof onEvaluateUser === 'function') onEvaluateUser(u.uid);
+      });
+
       const reportBtn = el('button', 'Ver informe por usuario', actions, {
         type: 'button',
         className: 'btn-compact',
         dataset: { userReport: u.uid },
       });
-      reportBtn.addEventListener('click', () => {
-        openUserReportDialog({ user: u, results, appointments, payments, coach });
+      reportBtn.addEventListener('click', async () => {
+        const evs = await api.listAdvisorEvaluations(u.uid).catch(() => []);
+        openUserReportDialog({ user: u, results, appointments, payments, coach, advisorEvaluations: evs });
       });
 
+      const uPrefs = getProfilePreferences(u);
+      const hvSummary = uPrefs.hvScorePct > 0
+        ? ` | HV/VRM: ${uPrefs.hvScorePct}% (${uPrefs.hvConvocatoria || 'CNSC'})`
+        : '';
       const waText = encodeURIComponent(
-        `Hola ${u.nombre || 'aspirante'}, desde TuAsesorCM revisamos tu avance (${coach.avgPct}%, ${uRes.length} evaluaciones, madurez ${pdca.maturityIndex}/100). Recomendación: ${
+        `Hola ${u.nombre || 'aspirante'}, desde TuAsesorCM revisamos tu avance (${coach.avgPct}%, ${uRes.length} evaluaciones, madurez ${pdca.maturityIndex}/100${hvSummary}). Recomendación: ${
           u.notaSeguimiento || pdca.gaps[0] || 'continuar tu plan semanal.'
         }`
       );

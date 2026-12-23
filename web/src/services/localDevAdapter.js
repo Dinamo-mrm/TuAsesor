@@ -274,5 +274,24 @@ export function createLocalDevBackend() {
       const res = await reqJson(`/api/local/social/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: {} });
       return res.item;
     },
+
+    async listAdvisorEvaluations(uid) {
+      const res = await reqJson(`/api/local/advisor-evals?uid=${encodeURIComponent(uid)}`);
+      return res.items || [];
+    },
+
+    async createAdvisorEvaluation(uid, payload) {
+      const res = await reqJson('/api/local/advisor-evals', {
+        method: 'POST',
+        body: { ...payload, usuarioId: uid },
+      });
+      return res.item;
+    },
+
+    async deleteAdvisorEvaluation(uid, evalId) {
+      await reqJson(`/api/local/advisor-evals/${encodeURIComponent(uid)}/${encodeURIComponent(evalId)}`, {
+        method: 'DELETE',
+      });
+    },
   };
 }
