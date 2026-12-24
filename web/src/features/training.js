@@ -190,19 +190,25 @@ export async function renderEntrenamientoView() {
         return false;
       }
       if (!state.query) return true;
-      const hay = [
-        item.titulo,
-        item.categoria,
-        item.subtitulo,
-        item.tipo,
-        item.convocatoriaSigla,
-        ...(item.subtemas || []),
-        ...(item.marcoNormativo || []),
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(state.query);
+      const normText = (v) =>
+        String(v || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      const hay = normText(
+        [
+          item.titulo,
+          item.categoria,
+          item.subtitulo,
+          item.tipo,
+          item.convocatoriaSigla,
+          ...(item.subtemas || []),
+          ...(item.marcoNormativo || []),
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
+      return hay.includes(normText(state.query));
     };
 
     const paintTabs = () => {

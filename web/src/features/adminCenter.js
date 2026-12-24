@@ -397,6 +397,11 @@ export async function renderExecutiveAdminCenter(container, initialTab = activeA
     id: 'admin-quick-eval-btn',
     className: 'btn-primary-glow btn-compact',
   });
+  el('button', 'Cursos 2027 (+10 pts)', greetActions, {
+    type: 'button',
+    className: 'btn-secondary btn-compact',
+    dataset: { openPromo2027: 'admin-greet' },
+  });
   el('a', 'Informes PDCA', greetActions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
   el('a', 'Tienda MP', greetActions, { href: '#tienda', className: 'btn btn-secondary btn-compact' });
 

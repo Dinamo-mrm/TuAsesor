@@ -1,8 +1,9 @@
 /**
- * Service Worker de TuAsesorCM (PWA + Cache seguro de App Shell v21).
+ * Service Worker de TuAsesorCM (PWA + Network-First con Fallback Offline Seguro v23).
  * Regla de privacidad: JAMÁS cachear /api/*, tokens Auth ni respuestas de Firestore con datos de usuario.
+ * Estrategia Network-First: garantiza que cada despliegue en Hosting se vea al instante sin quedar atrapado en caché viejo.
  */
-const CACHE_NAME = 'tuasesor-shell-v22';
+const CACHE_NAME = 'tuasesor-shell-v23';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -68,17 +69,14 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/material-local/')) return;
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((resp) => {
-          if (resp && resp.ok && resp.type === 'basic') {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(request)
+      .then((resp) => {
+        if (resp && resp.ok && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(request))
   );
 });

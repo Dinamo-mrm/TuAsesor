@@ -266,14 +266,20 @@ export function renderCourses2027Catalog(container, { compact = false, onCloseMo
     }
   };
 
+  const stripAccents = (s) =>
+    String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
   const paintRows = () => {
     clear(tbody);
-    const q = searchIn.value.trim().toLowerCase();
+    const q = stripAccents(searchIn.value.trim());
     const eje = ejeSel.value;
     const filtered = PROYECCION_CURSOS_2027.filter((item) => {
       if (eje !== 'Todos los ejes' && item.eje !== eje) return false;
       if (!q) return true;
-      return `${item.programa} ${item.eje} ${item.impactoSimo} ${item.horas}`.toLowerCase().includes(q);
+      return stripAccents(`${item.programa} ${item.eje} ${item.impactoSimo} ${item.horas}`).includes(q);
     });
 
     if (!selectedIds.size) {
