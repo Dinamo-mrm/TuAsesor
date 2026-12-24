@@ -9,6 +9,7 @@ import { $, clear, el, setStatus } from '../core/dom.js';
 import { createAccessibleTabs } from '../core/tabs.js';
 import { api } from '../services/api.js';
 import { destroyActiveCourse, mountInteractiveCourse } from './courses.js';
+import { PROYECCION_CURSOS_2027, renderCourses2027Catalog } from './promoCourses2027.js';
 import { destroyActiveSimulator, mountTrainingSimulator } from './simulator.js';
 
 function formatFileSize(kb) {
@@ -139,7 +140,7 @@ export async function renderEntrenamientoView() {
     // Buscador y filtros globales
     const filters = el('div', null, root, { className: 'card filter-bar' });
 
-    const qField = el('div', null, filters, { className: 'field', style: 'margin:0' });
+    const qField = el('div', null, filters, { className: 'field u-mb-0' });
     el('label', 'Buscar tema, ley o convocatoria', qField, { for: 'training-search' });
     const searchInput = el('input', null, qField, {
       id: 'training-search',
@@ -148,7 +149,7 @@ export async function renderEntrenamientoView() {
       placeholder: 'Ej. Ley 909, DIAN, SENA, Bloom...',
     });
 
-    const lvField = el('div', null, filters, { className: 'field', style: 'margin:0' });
+    const lvField = el('div', null, filters, { className: 'field u-mb-0' });
     el('label', 'Nivel jerárquico', lvField, { for: 'training-level' });
     const levelSel = el('select', null, lvField, { id: 'training-level' });
     [
@@ -160,7 +161,7 @@ export async function renderEntrenamientoView() {
     ].forEach(([val, lbl]) => el('option', lbl, levelSel, { value: val }));
     levelSel.value = state.nivel;
 
-    const convField = el('div', null, filters, { className: 'field', style: 'margin:0' });
+    const convField = el('div', null, filters, { className: 'field u-mb-0' });
     el('label', 'Convocatoria', convField, { for: 'training-conv' });
     const convSel = el('select', null, convField, { id: 'training-conv' });
     el('option', 'Todas las convocatorias y transversales', convSel, { value: 'ALL' });
@@ -253,8 +254,8 @@ export async function renderEntrenamientoView() {
                   el('span', `${sim.totalPreguntas} ítems · ${sim.tiempoMinutos} min`, head, { className: 'widget-badge' });
                   el('span', sim.nivel, head, { className: 'widget-badge' });
 
-                  el('h3', sim.titulo, card, { style: 'margin-top:8px' });
-                  el('p', sim.tipo, card, { className: 'hint', style: 'margin:4px 0 10px' });
+                  el('h3', sim.titulo, card, { className: 'u-mt-8' });
+                  el('p', sim.tipo, card, { className: 'hint u-mt-4 u-mb-10' });
 
                   const btn = el('button', canTake ? 'Iniciar simulacro' : 'Requiere activación', card, {
                     type: 'button',
@@ -288,10 +289,10 @@ export async function renderEntrenamientoView() {
               for (const c of courseList) {
                 const card = el('article', null, grid, { className: 'card' });
                 el('span', c.categoria, card, { className: 'widget-badge' });
-                el('h3', c.titulo, card, { style: 'margin-top:8px' });
+                el('h3', c.titulo, card, { className: 'u-mt-8' });
                 el('p', c.subtitulo, card, { className: 'hint' });
                 if (Array.isArray(c.modulos) && c.modulos.length) {
-                  const modWrap = el('div', null, card, { className: 'badge-row', style: 'margin:8px 0 12px' });
+                  const modWrap = el('div', null, card, { className: 'badge-row u-mt-8 u-mb-12' });
                   for (const m of c.modulos) el('span', m, modWrap, { className: 'widget-badge' });
                 }
                 const btn = el('button', 'Abrir curso interactivo', card, {
@@ -330,7 +331,7 @@ export async function renderEntrenamientoView() {
                   'p',
                   `${conv.simulacrosCount} simulacros (${conv.preguntasCount} ítems) · ${conv.cursosCount} cursos · ${conv.documentosCount} documentos`,
                   card,
-                  { style: 'font-weight:600;font-size:0.9rem' }
+                  { className: 'u-bold' }
                 );
                 const actions = el('div', null, card, { className: 'cta-row' });
                 const expBtn = el('button', hasOwn ? 'Ver material de esta convocatoria' : 'Entrenar con Competencias Básicas', actions, {
@@ -390,6 +391,23 @@ export async function renderEntrenamientoView() {
               }
             },
           },
+          {
+            id: 'cursos2027',
+            label: `Proyección 2027 (${PROYECCION_CURSOS_2027.length})`,
+            render: (inner) => {
+              const wrap = el('article', null, inner, { className: 'card' });
+              el('span', 'Fortalecimiento Hoja de Vida SIMO · +10 pts Antecedentes', wrap, { className: 'card-tag' });
+              el('h3', 'Proyección Oficial de Cursos Certificables 2027 (1.050 Horas)', wrap, { className: 'u-mt-8' });
+              el(
+                'p',
+                'Selecciona los programas de formación que deseas cursar en 2027 para potenciar tu puntaje en Valoración de Antecedentes CNSC.',
+                wrap,
+                { className: 'hint u-mb-12' }
+              );
+              const tableHost = el('div', null, wrap);
+              renderCourses2027Catalog(tableHost, { compact: true });
+            },
+          },
         ],
       });
 
@@ -399,8 +417,9 @@ export async function renderEntrenamientoView() {
         cursos: courseList.length,
         convocatorias: (catalog.convocatorias || []).length,
         biblioteca: docList.length,
+        cursos2027: PROYECCION_CURSOS_2027.length,
       };
-      if (state.activeTab !== 'convocatorias' && tabCounts[state.activeTab] === 0) {
+      if (state.activeTab !== 'convocatorias' && state.activeTab !== 'cursos2027' && tabCounts[state.activeTab] === 0) {
         const bestTab = simList.length > 0 ? 'simulacros' : docList.length > 0 ? 'biblioteca' : courseList.length > 0 ? 'cursos' : null;
         if (bestTab) {
           state.activeTab = bestTab;

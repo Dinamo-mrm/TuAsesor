@@ -7,9 +7,11 @@
 import { CFG } from '../../config.js';
 import { $, clear, el } from '../core/dom.js';
 import { api } from '../services/api.js';
+import { openPromo2027Modal } from './promoCourses2027.js';
 
 const QUICK_CHIPS = [
-  { label: 'Tienda y Mercado Pago', prompt: 'Quiero ver la tienda y pagar con Mercado Pago' },
+  { label: 'Cursos 2027 (+10 pts)', prompt: 'Proyección de Cursos 2027' },
+  { label: 'Tienda (2 Paquetes)', prompt: 'Quiero ver la tienda y pagar con Mercado Pago' },
   { label: '+10 pts HV (Formación)', prompt: '+10 pts HV (Formación)' },
   { label: 'Material Drive (Gmail)', prompt: 'Material Drive (Gmail)' },
   { label: 'Audios Spotify', prompt: 'Audios Spotify' },
@@ -109,7 +111,14 @@ export function initChatbot({ onNavigate }) {
         });
         log.scrollTop = log.scrollHeight;
       }
-      if (res.action && typeof onNavigate === 'function') {
+      if (res.action === 'promo-2027') {
+        const promoBtn = el('button', 'Ver los 17 Cursos 2027 (Flotante) →', log.lastElementChild || log, {
+          type: 'button',
+          className: 'btn-secondary btn-compact chat-cta-link',
+        });
+        promoBtn.addEventListener('click', () => openPromo2027Modal({ force: true }));
+        log.scrollTop = log.scrollHeight;
+      } else if (res.action && typeof onNavigate === 'function') {
         const isPublicAction = res.action === 'privacidad' || res.action === 'inicio';
         if (!api.user && !isPublicAction) {
           appendBubble('Inicia sesión para abrir esta sección protegida.', {

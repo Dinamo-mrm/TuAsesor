@@ -355,6 +355,9 @@ export const eliminarCuentaYDatos = onRequest(
       const evalAsesorSnap = await db.collection('perfiles').doc(uid).collection('evaluaciones_asesor').get();
       evalAsesorSnap.forEach((doc) => batch.delete(doc.ref));
 
+      const practicasSnap = await db.collection('perfiles').doc(uid).collection('practicas_simulacro').get();
+      practicasSnap.forEach((doc) => batch.delete(doc.ref));
+
       const citasSnap = await db.collection('citas').where('usuarioId', '==', uid).get();
       citasSnap.forEach((doc) => batch.delete(doc.ref));
 

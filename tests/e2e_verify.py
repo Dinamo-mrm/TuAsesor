@@ -548,6 +548,16 @@ def run_suite():
             attach_guards(page1)
             page1.goto(f"{base_url}/#inicio", wait_until="networkidle")
 
+            # Verificar Pantalla Flotante Promocional al ingreso: Proyección de Cursos 2027 (17 programas · 1.050 h)
+            page1.wait_for_selector("#promo-2027-modal[open]")
+            assert page1.locator("#promo-2027-modal tbody tr").count() == 17, "Se esperaban los 17 cursos proyectados 2027"
+            promo_txt = page1.locator("#promo-2027-modal").inner_text()
+            assert "1.050" in promo_txt and "OFIMÁTICA Y MANEJO DEL INTERNET" in promo_txt
+            page1.wait_for_timeout(340)
+            page1.screenshot(path=str(ARTIFACTS_DIR / "23_promo_cursos_2027_flotante.png"), full_page=False)
+            page1.click("#promo-2027-close")
+            page1.wait_for_function("() => !document.getElementById('promo-2027-modal')?.open")
+
             html = page1.content()
             for forbidden in ["Carlos Eduardo Barahona", "Root DinamoDev", "claude:search", "service_role", "Ã"]:
                 assert forbidden not in html, f"Contenido prohibido encontrado en DOM: {forbidden}"
@@ -669,7 +679,7 @@ def run_suite():
             assert pub_proj and pub_proj["w"] == 402 and pub_proj["h"] == 515 and pub_proj["vis"], f"Proyector 3D público falló: {pub_proj}"
             page1.click("#pub-dash-tab-tienda")
             page1.wait_for_selector("#public-store-host button[data-pub-mp-buy]")
-            assert page1.locator("#public-store-host button[data-pub-mp-buy]").count() >= 4, "Tienda pública incompleta"
+            assert page1.locator("#public-store-host button[data-pub-mp-buy]").count() == 2, "Tienda pública debe mostrar exactamente los 2 paquetes oficiales"
             page1.click("#pub-dash-tab-postulaciones")
             page1.wait_for_selector("#public-postulations-host .store-card")
             page1.click("#pub-dash-tab-resumen")
@@ -698,6 +708,11 @@ def run_suite():
             page_mob = ctx_mob.new_page()
             attach_guards(page_mob)
             page_mob.goto(f"{base_url}/#inicio", wait_until="networkidle")
+            page_mob.wait_for_selector("#promo-2027-modal[open]")
+            mob_promo_overflow = page_mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
+            assert not mob_promo_overflow, "Overflow horizontal en móvil con modal Cursos 2027 abierto"
+            page_mob.click("#promo-2027-close")
+            page_mob.wait_for_function("() => !document.getElementById('promo-2027-modal')?.open")
             mob_overflow = page_mob.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
             assert not mob_overflow, "Overflow horizontal detectado en móvil 390x844"
             assert page_mob.locator("#mobile-bottom-nav").is_visible(), "Falta barra inferior móvil"
@@ -745,11 +760,13 @@ def run_suite():
             page.wait_for_function("() => document.getElementById('quiz-msg').textContent.includes('3 de 3')")
             assert STATE.quiz_calls == 1, "No invocó /api/calificar en servidor"
 
-            # Abrir Centro de Entrenamiento (#entrenamiento) — Material Concursos vinculado
+            # Abrir Módulo Unificado Entrenamiento y Pruebas (#entrenamiento) — sin botón duplicado #pruebas en menú lateral
+            assert page.locator('#nav a[href="#pruebas"]').count() == 0, "No debe existir ítem duplicado Pruebas CNSC en el sidebar"
             page.click('a[href="#entrenamiento"]')
             page.wait_for_selector("#entrenamiento.on #training-search")
             page.wait_for_timeout(250)
             assert "64" in page.locator("#d-entrenamiento").inner_text()
+            assert page.locator("#training-tab-cursos2027").count() == 1, "Falta pestaña Proyección 2027 en Entrenamiento"
             page.screenshot(path=str(ARTIFACTS_DIR / "05_entrenamiento_catalogo.png"), full_page=False)
 
             # Probar navegación por teclado en pestañas accesibles (ArrowRight -> Cursos)
@@ -805,9 +822,13 @@ def run_suite():
             except urllib.error.HTTPError as e:
                 assert e.code == 403, f"Se esperaba 403 para HTML en /material-local/, obtuvo {e.code}"
 
-            # Abrir Mi Dashboard (saludo + 4 KPIs + 3 pestañas: Resumen / Bienestar / Encaje 3D)
+            # Abrir Mi Dashboard (saludo + promoción en cuenta Cursos 2027 + 4 KPIs + 3 pestañas)
             page.click('a[href="#mio"]')
             page.wait_for_selector(".bento-grid")
+            page.wait_for_selector("#promo-2027-modal[open]")
+            assert "beneficio exclusivo en tu cuenta" in page.locator("#promo-2027-modal").inner_text().lower()
+            page.click("#promo-2027-close")
+            page.wait_for_function("() => !document.getElementById('promo-2027-modal')?.open")
             page.wait_for_selector(".user-resources-band")
             assert page.locator("#d-mio .exec-kpi-card").count() == 4, "Se esperaban 4 KPIs en Mi Dashboard"
             assert page.locator("#d-mio [role='tab']").count() == 3, "Se esperaban 3 pestañas en Mi Dashboard"
@@ -893,9 +914,10 @@ def run_suite():
             page.wait_for_timeout(180)
             page.screenshot(path=str(ARTIFACTS_DIR / "16_informes_usuario.png"), full_page=False)
 
-            # Tienda y Mercado Pago (autenticado): crear orden en modal y verificar comprobante
+            # Tienda y Mercado Pago (autenticado): verificar exactamente 2 paquetes oficiales, crear orden en modal y verificar comprobante
             page.click('#nav a[href="#tienda"]')
             page.wait_for_selector('#tienda.on #d-tienda button[data-mp-buy="pack-simulacros-64"]')
+            assert page.locator("#d-tienda button[data-mp-buy]").count() == 2, "Tienda autenticada debe mostrar exactamente los 2 paquetes oficiales"
             page.wait_for_timeout(200)
             page.screenshot(path=str(ARTIFACTS_DIR / "13_tienda_mercadopago.png"), full_page=False)
             page.click('#d-tienda button[data-mp-buy="pack-simulacros-64"]')
@@ -990,6 +1012,10 @@ def run_suite():
             page.click("#login-submit")
             # Dashboard-First: root aterriza directamente en #panel (Dashboard Ejecutivo) con 6 pestañas (incl. Evaluar Asesorado)
             page.wait_for_function("() => location.hash === '#panel'")
+            page.wait_for_timeout(320)
+            if page.locator("#promo-2027-modal[open]").count() > 0:
+                page.click("#promo-2027-close")
+                page.wait_for_function("() => !document.getElementById('promo-2027-modal')?.open")
             page.wait_for_selector("#admin-cmd-tab-resumen[aria-selected='true']")
             assert page.locator("#admin-box [role='tab']").count() == 6, "Se esperaban 6 pestañas en Dashboard Ejecutivo"
             page.wait_for_selector("#admin-embedding-canvas")
@@ -1081,6 +1107,9 @@ def run_suite():
             page.fill("#login-password", "Segura2026!")
             page.click("#login-submit")
             page.wait_for_selector('a[href="#perfil"]')
+            if page.locator("#promo-2027-modal[open]").count() > 0:
+                page.click("#promo-2027-close")
+                page.wait_for_function("() => !document.getElementById('promo-2027-modal')?.open")
             page.click('a[href="#perfil"]')
             page.click("#open-delete-account")
             page.fill("#confirm-delete-input", "ELIMINAR")

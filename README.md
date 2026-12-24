@@ -1,4 +1,7 @@
-# TuAsesorCM — Plataforma Ejecutiva para Concursos de Mérito (v4.4)
+# TuAsesorCM — Plataforma Ejecutiva para Concursos de Mérito (v4.5)
+
+> [!NOTE]
+> **v4.5 Observaciones del Cliente + Proyección Cursos 2027 (23-dic-2026):** Calificación y retroalimentación normativa ítem por ítem activa en producción Firebase Spark para los **64 simulacros** (tanto en perfil asesor como usuario autorizado), fusión de `Entrenamiento` y `Pruebas` en un único módulo **`Entrenamiento CNSC`**, **Tienda Oficial con los 2 paquetes principales**, **Pantalla Flotante Promocional de Proyección de Cursos 2027 (`17` programas · `1.050` horas certificables · `+10 pts HV`)** al ingreso y dentro de la cuenta, distinción clara de miembros reales vs. perfiles guía en Comunidad y `sw.js v21`.
 
 > [!NOTE]
 > **v4.4 Evaluación UI/UX y Refinamiento Moderno (23-dic-2026):** Nitidez total bajo el pliegue (`card-scroll-enter`), alineación perfecta con **CSS Subgrid** en las 12 tarjetas de simuladores de 7 minutos, navegación de escritorio sin duplicidades con buscador contextual centrado `#global-search-form`, tarjetas analíticas `.eval-context-tile` en `Evaluar (6D)`, contraste modo claro 3:1 (`in oklab`), soporte `forced-colors` y `sw.js` `v20` desplegados en Firebase Spark.

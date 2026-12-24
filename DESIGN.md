@@ -1,4 +1,7 @@
-# DESIGN.md — Sistema de Diseño Ejecutivo de TuAsesorCM (v4.4 — Subgrid, Contraste OKLab y Jerarquía Ejecutiva)
+# DESIGN.md — Sistema de Diseño Ejecutivo de TuAsesorCM (v4.5 — Ventana Promocional Cursos 2027, Tienda 2 Paquetes y Navegación Unificada)
+
+> [!NOTE]
+> **v4.5 Pantalla Flotante Cursos 2027 y Simplificación Comercial (23-dic-2026):** Diálogo nativo `<dialog id="promo-2027-modal" closedby="any">` con cabecera Azul Medianoche + Dorado, flujo de 3 nodos (`17 Programas` · `1.050 Horas` · `Hasta +10 pts HV`), tabla responsiva sticky `@container (width < 560px)` y barra CTA fija; grilla `.store-grid.is-two-pack` de 2 paquetes oficiales; ítem único `'Entrenamiento CNSC'` en barra lateral sin truncamiento; y ocultamiento del disparador inferior duplicado cuando `.chatbot-shell[open]` está desplegado.
 
 > [!NOTE]
 > **v4.4 Auditoría Forense UI/UX y Refinamiento Visual (23-dic-2026):** (1) `card-scroll-enter` calibrado (`opacity: 0.92 → 1`, `entry 0% entry 15%`, excluyendo `.executive-closing`) para 100 % nitidez bajo el pliegue; (2) barra lateral de `256px` con etiqueta íntegra `'Inicio y Simuladores'`, ocultamiento de `.header-jump-nav` redundante en `>=1024px` y activación del buscador centrado `#global-search-form`; (3) **CSS Subgrid** (`grid-row: span 4; grid-template-rows: auto auto 1fr auto; grid-template-rows: subgrid;`) en `.promo-sim-item`/`.promo-sim-upsell` + `flex-wrap: balance` en filas de CTAs/chips; (4) tarjetas de contexto de 3 niveles `.eval-context-tile` con `tabular-nums` y sin huérfanos en `Evaluar (6D)`; (5) contraste reforzado en modo claro (`--mu-light: #42536b`, `--line-light: #b9c7dc`, mezclas `in oklab`), `text-wrap: pretty` selectivo y `@media (forced-colors: active)`.

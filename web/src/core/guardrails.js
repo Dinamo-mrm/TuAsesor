@@ -21,6 +21,14 @@ const LOCAL_FAQ = [
     externalLabel: 'Solicitar acceso con Gmail ↗',
   },
   {
+    rx: /cursos?\s*2027|proyecci[oó]n\s*2027|ofim[aá]tica|excel\b|archivos?\s*de\s*gesti[oó]n|redacci[oó]n\s*de\s*documentos|atenci[oó]n\s*al\s*cliente|estad[ií]stica/,
+    reply:
+      'La Proyección de Cursos 2027 de TuAsesorCM reúne 17 programas certificables (1.050 horas totales, desde 40 h hasta 220 h en Gestión Documental, Archivo, Ofimática/Excel, Servicio al Ciudadano, Proyectos y Estadística) diseñados para sumar hasta +10 puntos en Valoración de Antecedentes SIMO.',
+    action: 'promo-2027',
+    externalUrl: 'https://forms.gle/BqNCcMcSwnZzPkLMA',
+    externalLabel: 'Preinscribirme (+10 pts HV) ↗',
+  },
+  {
     rx: /formulario|10\s*puntos|\+10\s*pts?|formaci[oó]n\s*certific|acci[oó]n\s*de\s*formaci[oó]n|valoraci[oó]n\s*(de\s*)?antecedentes|antecedentes|\bhv\b/,
     reply:
       'Antes de que cierren inscripciones o actualices soportes en SIMO, regístrate en nuestra Acción de Formación Certificable. Puede sumar hasta +10 puntos adicionales en Valoración de Antecedentes (15%–20% en convocatorias CNSC) y marcar la diferencia en la lista de elegibles.',
@@ -75,8 +83,9 @@ const LOCAL_FAQ = [
   },
   {
     rx: /prueba|simulacro|examen/,
-    reply: 'Te llevo al portal de pruebas (calificación segura en servidor).',
-    action: 'pruebas',
+    reply:
+      'Te llevo al módulo unificado de Entrenamiento y Pruebas (64 simulacros con retroalimentación normativa inmediata, 6 cursos y diagnóstico rápido).',
+    action: 'entrenamiento',
   },
   {
     rx: /cita|agend|asesor|program/,
@@ -224,4 +233,98 @@ export function validateAppointmentInput(tipo, inicioStr) {
     return { ok: false, error: 'Elige una fecha y hora futuras.' };
   }
   return { ok: true, date: parsed };
+}
+
+export function validateQuizPayload(body) {
+  if (!body || typeof body !== 'object' || !Array.isArray(body.respuestas)) {
+    return { ok: false, error: 'Formato inválido: se requiere el arreglo "respuestas".' };
+  }
+  let simulacroId = null;
+  if (body.simulacroId !== undefined && body.simulacroId !== null && body.simulacroId !== '') {
+    const rawSim = String(body.simulacroId).trim();
+    if (!/^[a-z0-9_-]{2,80}$/.test(rawSim)) {
+      return { ok: false, error: 'Identificador de simulacro inválido.' };
+    }
+    simulacroId = rawSim;
+  }
+  const { respuestas } = body;
+  if (respuestas.length === 0 || respuestas.length > 160) {
+    return { ok: false, error: 'La cantidad de respuestas debe estar entre 1 y 160.' };
+  }
+  const seen = new Set();
+  const normalized = [];
+  for (const item of respuestas) {
+    if (!item || typeof item !== 'object') {
+      return { ok: false, error: 'Cada respuesta debe ser un objeto válido.' };
+    }
+    const preguntaId = String(item.preguntaId ?? '').trim();
+    const seleccion = Number(item.seleccion);
+    if (!preguntaId || preguntaId.length > 80 || !/^[A-Za-z0-9_-]+$/.test(preguntaId)) {
+      return { ok: false, error: 'Identificador de pregunta inválido.' };
+    }
+    if (seen.has(preguntaId)) {
+      return { ok: false, error: `Pregunta duplicada en el envío: ${preguntaId}.` };
+    }
+    if (!Number.isInteger(seleccion) || seleccion < 0 || seleccion > 5) {
+      return { ok: false, error: `Selección fuera de rango para pregunta ${preguntaId}.` };
+    }
+    seen.add(preguntaId);
+    normalized.push({ preguntaId, seleccion });
+  }
+  return { ok: true, simulacroId, respuestas: normalized };
+}
+
+export function classifyPerformanceLevel(porcentaje) {
+  if (porcentaje >= 85) {
+    return { nivel: 'Experto', recomendacion: 'Dominio sobresaliente. Mantén práctica cronometrada de repaso.' };
+  }
+  if (porcentaje >= 70) {
+    return { nivel: 'Avanzado', recomendacion: 'Buen dominio. Refuerza los subtemas con menor precisión.' };
+  }
+  if (porcentaje >= 50) {
+    return { nivel: 'En proceso', recomendacion: 'Profundiza la normatividad y aplica el método LEER en los casos.' };
+  }
+  return { nivel: 'Inicial', recomendacion: 'Activa plan intensivo de lectura normativa y repite este simulacro.' };
+}
+
+export function scoreDetailedQuizAnswers(respuestas, clavesDetailMap) {
+  let puntaje = 0;
+  let total = 0;
+  const detalle = [];
+  const subtemasAcc = new Map();
+
+  for (const { preguntaId, seleccion } of respuestas) {
+    const clave = clavesDetailMap.get(preguntaId);
+    if (!clave || !Number.isInteger(clave.correcta)) continue;
+    total += 1;
+    const acierto = clave.correcta === seleccion;
+    if (acierto) puntaje += 1;
+
+    const sub = clave.subtema || 'General';
+    const cur = subtemasAcc.get(sub) || { subtema: sub, correctas: 0, total: 0 };
+    cur.total += 1;
+    if (acierto) cur.correctas += 1;
+    subtemasAcc.set(sub, cur);
+
+    detalle.push({
+      preguntaId,
+      seleccion,
+      correcta: clave.correcta,
+      acierto,
+      norma: clave.norma || '',
+      explicacion: clave.explicacion || '',
+      subtema: sub,
+    });
+  }
+
+  const porcentaje = total > 0 ? Math.round((puntaje / total) * 100) : 0;
+  const nivelDesempeno = classifyPerformanceLevel(porcentaje);
+  const resumenSubtemas = [...subtemasAcc.values()]
+    .map((s) => ({
+      ...s,
+      porcentaje: s.total > 0 ? Math.round((s.correctas / s.total) * 100) : 0,
+    }))
+    .sort((a, b) => a.porcentaje - b.porcentaje);
+
+  return { puntaje, total, porcentaje, nivelDesempeno, detalle, resumenSubtemas };
 }

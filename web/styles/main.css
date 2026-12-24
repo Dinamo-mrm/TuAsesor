@@ -6627,3 +6627,286 @@ input[type="checkbox"][switch][data-switch-fallback="1"]:checked::before {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   v4.5 — Publicidad Flotante Cursos 2027, Tienda 2 Paquetes y Pulido Chatbot
+   ========================================================================== */
+
+.u-mt-4 {
+  margin-top: 4px;
+}
+
+.u-mt-10 {
+  margin-top: 10px;
+}
+
+.u-mb-4 {
+  margin-bottom: 4px;
+}
+
+.u-mb-10 {
+  margin-bottom: 10px;
+}
+
+.sim-correct-answer {
+  font-weight: 700;
+  color: var(--ok);
+}
+
+/* Ocultar píldora inferior duplicada cuando el Asistente CNSC ya está desplegado */
+.chatbot-shell[open] > .chatbot-trigger {
+  display: none;
+}
+
+/* Píldora promocional en cabecera */
+.promo-2027-pill {
+  border-color: color-mix(in oklab, var(--gold) 52%, var(--line));
+  color: var(--acc);
+  font-weight: 700;
+}
+
+/* Tienda oficial de 2 paquetes equilibrados */
+.store-grid.is-two-pack {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
+/* Banner promocional dentro de la cuenta (#mio) */
+.account-promo-2027-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 18px;
+  margin-bottom: 16px;
+  border-inline-start: 4px solid var(--gold);
+  background:
+    radial-gradient(circle at 92% 15%, rgba(240, 185, 74, 0.14), transparent 45%),
+    var(--card);
+}
+
+.account-promo-2027-copy {
+  flex: 1 1 320px;
+}
+
+/* Contención de scroll detrás de diálogos modales (modern-web-guidance: prevent-page-scroll-under-modal-dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Ventana Flotante Promocional: Proyección de Cursos 2027 */
+dialog.promo-2027-dialog {
+  width: min(880px, calc(100dvw - 24px));
+  max-width: min(880px, calc(100dvw - 24px));
+  max-height: min(88dvh, 780px);
+  padding: 0;
+  border-radius: 20px;
+  border: 1px solid rgba(240, 185, 74, 0.44);
+  background: var(--card);
+  color: var(--tx);
+  box-shadow: 0 28px 68px rgba(3, 10, 24, 0.62);
+}
+
+.promo-2027-head {
+  color-scheme: only dark;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 2.6vw, 24px);
+  background:
+    radial-gradient(circle at 86% 18%, rgba(240, 185, 74, 0.24), transparent 46%),
+    linear-gradient(135deg, #061126 0%, #0e244c 100%);
+  color: #f4f7fc;
+  border-bottom: 1px solid rgba(240, 185, 74, 0.32);
+}
+
+.promo-2027-badge {
+  margin-bottom: 8px;
+}
+
+.promo-2027-title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.18;
+  color: #ffffff;
+}
+
+.promo-2027-sub {
+  margin: 8px 0 0;
+  font-size: 0.91rem;
+  line-height: 1.48;
+  color: #cdd9ee;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+
+.promo-2027-close {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.promo-2027-body {
+  padding: clamp(14px, 2.2vw, 22px);
+  display: grid;
+  gap: 14px;
+}
+
+.promo-2027-flow {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card-elev);
+  border: 1px solid var(--line);
+}
+
+.promo-2027-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 680px) {
+  .promo-2027-flow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.promo-2027-node {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.promo-2027-node.is-gold {
+  border-color: color-mix(in oklab, var(--gold) 65%, var(--line));
+  background: color-mix(in oklab, var(--gold) 12%, var(--card));
+}
+
+.promo-2027-node strong {
+  font-size: 1rem;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-2027-node span {
+  font-size: 0.8rem;
+  color: var(--mu);
+  line-height: 1.35;
+}
+
+.promo-2027-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .promo-2027-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.promo-2027-count-badge {
+  justify-self: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo-2027-table-wrap {
+  max-block-size: min(230px, 31dvh);
+  overflow: auto;
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.promo-2027-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.promo-2027-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--card-elev);
+}
+
+.promo-2027-table th,
+.promo-2027-table td {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--line);
+  vertical-align: middle;
+  text-align: start;
+}
+
+.promo-2027-table tbody tr.is-high-hours {
+  background: color-mix(in oklab, var(--gold) 7%, var(--card));
+}
+
+.promo-2027-prog-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--tx);
+}
+
+.promo-2027-prog-sub {
+  font-weight: 400;
+  font-size: 0.77rem;
+  color: var(--mu);
+  margin-top: 2px;
+}
+
+@container (width < 560px) {
+  .promo-2027-table,
+  .promo-2027-table thead,
+  .promo-2027-table tbody,
+  .promo-2027-table tr,
+  .promo-2027-table th,
+  .promo-2027-table td {
+    display: block;
+  }
+
+  .promo-2027-table thead {
+    display: none;
+  }
+
+  .promo-2027-table tbody tr {
+    padding: 10px 12px;
+    border-block-end: 2px solid var(--line);
+  }
+
+  .promo-2027-table tbody th,
+  .promo-2027-table tbody td {
+    padding: 4px 0;
+    border-block-end: 0;
+  }
+}
+
+.promo-2027-cta-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 3;
+  background: var(--card);
+  border-block-start: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+}

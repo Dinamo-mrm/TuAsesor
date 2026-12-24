@@ -23,6 +23,14 @@ const DETERMINISTIC_FAQ = [
     externalLabel: 'Solicitar acceso con Gmail ↗',
   },
   {
+    pattern: /cursos?\s*2027|proyecci[oó]n\s*2027|ofim[aá]tica|excel\b|archivos?\s*de\s*gesti[oó]n|redacci[oó]n\s*de\s*documentos|atenci[oó]n\s*al\s*cliente|estad[ií]stica/,
+    reply:
+      'La Proyección de Cursos 2027 de TuAsesorCM reúne 17 programas certificables (1.050 horas totales, desde 40 h hasta 220 h en Gestión Documental, Archivo, Ofimática/Excel, Servicio al Ciudadano, Proyectos y Estadística) para sumar hasta +10 puntos en Valoración de Antecedentes SIMO.',
+    action: 'promo-2027',
+    externalUrl: 'https://forms.gle/BqNCcMcSwnZzPkLMA',
+    externalLabel: 'Preinscribirme (+10 pts HV) ↗',
+  },
+  {
     pattern: /formulario|10\s*puntos|\+10\s*pts?|formaci[oó]n\s*certific|acci[oó]n\s*de\s*formaci[oó]n|valoraci[oó]n\s*(de\s*)?antecedentes|antecedentes|\bhv\b/,
     reply:
       'Antes de que cierren inscripciones o actualices soportes en SIMO, regístrate en nuestra Acción de Formación Certificable. Puede sumar hasta +10 puntos adicionales en Valoración de Antecedentes (15%–20% en convocatorias CNSC) y marcar la diferencia en la lista de elegibles.',
@@ -79,8 +87,8 @@ const DETERMINISTIC_FAQ = [
   {
     pattern: /prueba|simulacro|examen|puntaje|calific/,
     reply:
-      'El portal de pruebas califica tus respuestas en servidor de forma segura y registra tu evolución histórica en Informes.',
-    action: 'pruebas',
+      'El módulo unificado de Entrenamiento y Pruebas califica tus respuestas con retroalimentación normativa inmediata y registra tu evolución histórica en Informes.',
+    action: 'entrenamiento',
   },
   {
     pattern: /cita|agend|asesor[ií]a|program|horario/,

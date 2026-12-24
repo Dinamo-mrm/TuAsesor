@@ -25,6 +25,7 @@ import { destroyEmbeddingProjectors, mountEmbeddingProjector } from './embedding
 import { DEFAULT_HABIT_CONFIG, refreshNotificationCenter } from './habitNotifier.js';
 import { renderHvAnalyzerSection, renderLockedAttributeCard } from './hvAnalyzer.js';
 import { buildContinuousImprovementAnalysis, getMatchedPostulations, NIVELES_LABEL } from './postulationsEngine.js';
+import { openPromo2027Modal, renderAccountPromo2027Banner } from './promoCourses2027.js';
 import { formatCOP } from './storePayments.js';
 import { createProgressRing, renderWellnessCoachSection } from './wellnessCoach.js';
 
@@ -383,8 +384,16 @@ export async function renderMiPanelView() {
     { className: 'hint u-mb-0' }
   );
   const greetActions = el('div', null, greet, { className: 'dash-greeting-actions' });
-  el('a', 'Entrenar (64) →', greetActions, { href: '#entrenamiento', className: 'btn btn-primary-glow btn-compact' });
+  el('a', 'Entrenamiento y Pruebas (64) →', greetActions, { href: '#entrenamiento', className: 'btn btn-primary-glow btn-compact' });
+  const c2027Btn = el('button', 'Cursos 2027 (+10 pts)', greetActions, {
+    type: 'button',
+    className: 'btn-secondary btn-compact',
+  });
+  c2027Btn.addEventListener('click', () => openPromo2027Modal({ force: true, isAccount: true }));
   el('a', 'Mis informes', greetActions, { href: '#informes', className: 'btn btn-secondary btn-compact' });
+
+  // Banner promocional en cuenta: Proyección de Cursos 2027
+  renderAccountPromo2027Banner(root);
 
   // 4 KPIs con sparklines
   const kpiGrid = el('div', null, root, { className: 'exec-kpi-grid', 'aria-label': 'Indicadores de tu preparación' });

@@ -100,6 +100,23 @@ rules_version = '2';
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
 //   - actualizadoEn: timestamp (required, == request.time on create & update)
 //
+// Subcollection: /perfiles/{uid}/practicas_simulacro/{practicaId}
+// Document ID: auto-generated ID (append-only Spark-mode graded training practice history; PII -> owner or admin/root read only)
+// Create: Owner ONLY with active exam access (`isAdminOrRoot() || puedePresentarPruebas()`) and existing parent profile.
+// Update: DENIED on client (append-only practice records). Delete: owner or admin/root.
+// Fields (all 11 required, strictly allowlisted):
+//   - usuarioId: string (required, == path uid, 1..128 chars)
+//   - usuarioNombre: string (required, 1..120 chars)
+//   - simulacroId: string (required, 2..80 chars, matches ^[a-z0-9_-]{2,80}$)
+//   - simulacroTitulo: string (required, 2..180 chars)
+//   - categoria: string (required, 2..80 chars)
+//   - puntaje: int (required, 0..160, <= total)
+//   - total: int (required, 1..160)
+//   - porcentaje: int (required, 0..100)
+//   - nivelDesempeno: string (required, 2..40 chars)
+//   - modoCalificacion: string (required, literal 'spark_verificado')
+//   - creadoEn: timestamp (required, == request.time on create)
+//
 // Collection: /preguntas/{preguntaId}
 // Document ID: auto-generated ID (linked 1:1 with /claves/{preguntaId})
 // Fields:
@@ -255,6 +272,11 @@ rules_version = '2';
 //   - contenido: string (required, 3..280 chars, immutable)
 //   - aplausos: int (required, 0..100000; 0 on create; +1 atomic increment only on update)
 //   - creadoEn: timestamp (required, == request.time on create, immutable)
+//
+// Collection: /simulacros_retro/{simulacroId}
+// Document ID: simulacroId (read-only normative feedback rubrics for the 64 training simulacros, seeded via Admin/IAM REST API)
+// Access: single-document `get` ONLY for `isAdminOrRoot() || puedePresentarPruebas()`.
+// `list` DENIED (prevents bulk scraping/enumeration). All client writes (`create, update, delete`) DENIED.
 //
 // ===============================================================
 
@@ -843,6 +865,34 @@ service cloud.firestore {
         && data.creadoEn is timestamp;
     }
 
+    function isValidPracticaSimulacro(data, uid) {
+      return hasOnlyAllowedFields(data, [
+          'usuarioId', 'usuarioNombre', 'simulacroId', 'simulacroTitulo',
+          'categoria', 'puntaje', 'total', 'porcentaje',
+          'nivelDesempeno', 'modoCalificacion', 'creadoEn'
+        ])
+        && hasRequiredFields(data, [
+          'usuarioId', 'usuarioNombre', 'simulacroId', 'simulacroTitulo',
+          'categoria', 'puntaje', 'total', 'porcentaje',
+          'nivelDesempeno', 'modoCalificacion', 'creadoEn'
+        ])
+        && isStringLen(data.usuarioId, 1, 128)
+        && data.usuarioId == uid
+        && isStringLen(data.usuarioNombre, 1, 120)
+        && isStringLen(data.simulacroId, 2, 80)
+        && data.simulacroId.matches('^[a-z0-9_-]{2,80}$')
+        && isStringLen(data.simulacroTitulo, 2, 180)
+        && isStringLen(data.categoria, 2, 80)
+        && isIntRange(data.total, 1, 160)
+        && isIntRange(data.puntaje, 0, 160)
+        && data.puntaje <= data.total
+        && isIntRange(data.porcentaje, 0, 100)
+        && isStringLen(data.nivelDesempeno, 2, 40)
+        && data.modoCalificacion is string
+        && data.modoCalificacion == 'spark_verificado'
+        && data.creadoEn is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -976,6 +1026,22 @@ service cloud.firestore {
           && request.resource.data.actualizadoEn == request.time;
 
         allow delete: if isAdminOrRoot();
+      }
+
+      // 2e. Per-User Graded Training Practice History Subcollection (Spark mode; append-only; owner + admin/root)
+      match /practicas_simulacro/{practicaId} {
+        allow read: if isOwner(uid) || isAdminOrRoot();
+
+        allow create: if isOwner(uid)
+          && (isAdminOrRoot() || puedePresentarPruebas())
+          && existsAfter(/databases/$(database)/documents/perfiles/$(uid))
+          && isValidPracticaSimulacro(request.resource.data, uid)
+          && request.resource.data.creadoEn == request.time;
+
+        // Append-only practice history; owner or admin/root may delete records instead of mutating scores
+        allow update: if false;
+
+        allow delete: if isOwner(uid) || isAdminOrRoot();
       }
     }
 
@@ -1261,7 +1327,14 @@ service cloud.firestore {
         && (resource.data.usuarioId == request.auth.uid || isAdminOrRoot());
     }
 
-    // 16. Default Deny Catch-All
+    // 16. Training Simulacros Normative Feedback Rubrics (read-only single-doc `get`, zero bulk listing, seeded via Admin/IAM)
+    match /simulacros_retro/{simulacroId} {
+      allow get: if isAdminOrRoot() || puedePresentarPruebas();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // 17. Default Deny Catch-All
     match /{document=**} {
       allow read, write: if false;
     }

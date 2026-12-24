@@ -497,10 +497,15 @@ export async function renderTiendaView() {
   // Barra superior de Tienda + Carrito
   const topBar = el('div', null, host, { className: 'store-topbar card' });
   const topLeft = el('div', null, topBar);
-  el('span', 'Tienda Oficial · Mercado Pago Colombia', topLeft, { className: 'mp-brand-pill' });
-  el('p', 'Adquiere acceso a los 64 simulacros, auditoría SIMO, formación certificable (+10 pts HV) o acompañamiento 360° con registro inmediato de pagos.', topLeft, {
-    className: 'hint u-mt-8 u-mb-0',
-  });
+  el('span', 'Tienda Oficial · 2 Paquetes Oficiales Mercado Pago', topLeft, { className: 'mp-brand-pill' });
+  el(
+    'p',
+    'Elige entre nuestros 2 paquetes oficiales (Entrenamiento Total 64 Simulacros o Acompañamiento Integral 360° hasta Nombramiento) con registro inmediato de pagos.',
+    topLeft,
+    {
+      className: 'hint u-mt-8 u-mb-0',
+    }
+  );
 
   const cartSummary = el('div', null, topBar, { className: 'store-cart-box' });
 
@@ -531,10 +536,15 @@ export async function renderTiendaView() {
     });
   };
 
-  // Filtros por categoría
-  const filterStrip = el('div', null, host, { className: 'conv-pill-strip', role: 'group', 'aria-label': 'Categorías de tienda' });
+  // Filtros por categoría (solo cuando existen más de 2 paquetes)
+  const filterStrip =
+    products.length > 2
+      ? el('div', null, host, { className: 'conv-pill-strip', role: 'group', 'aria-label': 'Categorías de tienda' })
+      : null;
   const catBtns = [];
-  const gridHost = el('div', null, host, { className: 'store-grid' });
+  const gridHost = el('div', null, host, {
+    className: products.length <= 2 ? 'store-grid is-two-pack' : 'store-grid',
+  });
 
   const paintCatalog = () => {
     clear(gridHost);
@@ -600,18 +610,20 @@ export async function renderTiendaView() {
     }
   };
 
-  categories.forEach((cat) => {
-    const b = el('button', cat, filterStrip, {
-      type: 'button',
-      className: `chip-btn${cat === activeCategory ? ' is-active' : ''}`,
+  if (filterStrip) {
+    categories.forEach((cat) => {
+      const b = el('button', cat, filterStrip, {
+        type: 'button',
+        className: `chip-btn${cat === activeCategory ? ' is-active' : ''}`,
+      });
+      b.addEventListener('click', () => {
+        activeCategory = cat;
+        catBtns.forEach((n) => n.classList.toggle('is-active', n.textContent === cat));
+        paintCatalog();
+      });
+      catBtns.push(b);
     });
-    b.addEventListener('click', () => {
-      activeCategory = cat;
-      catBtns.forEach((n) => n.classList.toggle('is-active', n.textContent === cat));
-      paintCatalog();
-    });
-    catBtns.push(b);
-  });
+  }
 
   renderCartBar();
   paintCatalog();

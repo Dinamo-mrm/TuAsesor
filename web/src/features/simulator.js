@@ -118,7 +118,7 @@ function renderBriefing(container, sim, callbacks) {
   el('span', `Nivel: ${sim.nivel}`, badges, { className: 'widget-badge' });
   el('span', sim.tipo, badges, { className: 'widget-badge' });
 
-  el('h3', sim.titulo, card, { style: 'margin-top:10px;font-size:1.45rem' });
+  el('h3', sim.titulo, card, { className: 'u-mt-10' });
   el(
     'p',
     'Calificación 100 % en servidor (Zero-Trust). Las claves oficiales y la retroalimentación normativa se revelan exclusivamente después de enviar tus respuestas.',
@@ -146,7 +146,7 @@ function renderBriefing(container, sim, callbacks) {
     }
   }
 
-  const modeField = el('div', null, card, { className: 'field', style: 'margin-top:16px' });
+  const modeField = el('div', null, card, { className: 'field u-mt-16' });
   el('label', 'Modalidad de entrenamiento', modeField, { for: 'sim-mode-select' });
   const modeSelect = el('select', null, modeField, { id: 'sim-mode-select', name: 'mode' });
 
@@ -361,7 +361,7 @@ function runActiveSimulator(container, sim, preguntas, durationSec, callbacks) {
       }
     });
 
-    const rightBtns = el('div', null, footer, { className: 'cta-row', style: 'margin-top:0' });
+    const rightBtns = el('div', null, footer, { className: 'cta-row u-mt-0' });
     if (currentIdx < preguntas.length - 1) {
       const nextBtn = el('button', 'Siguiente →', rightBtns, {
         type: 'button',
@@ -418,7 +418,7 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
     el('span', `Nivel: ${result.nivelDesempeno.nivel}`, badges, { className: 'widget-badge' });
   }
 
-  el('h3', sim.titulo, infoCol, { style: 'margin-top:8px' });
+  el('h3', sim.titulo, infoCol, { className: 'u-mt-8' });
   el(
     'p',
     `Aciertos verificados: ${result.puntaje} de ${result.total} (${result.porcentaje} %) · Tiempo empleado: ${formatClock(elapsedSec)}.`,
@@ -447,8 +447,8 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
     el('h3', 'Diagnóstico por subtema / competencia', subCard);
     for (const s of result.resumenSubtemas) {
       const row = el('div', null, subCard, { className: 'subtema-row' });
-      const head = el('div', null, row, { className: 'widget-head', style: 'margin-bottom:4px' });
-      el('span', s.subtema, head, { style: 'font-weight:600' });
+      const head = el('div', null, row, { className: 'widget-head u-mb-4' });
+      el('span', s.subtema, head, { className: 'u-bold' });
       el('span', `${s.correctas}/${s.total} (${s.porcentaje} %)`, head, { className: 'widget-badge' });
       el('progress', `${s.porcentaje}%`, row, { max: 100, value: s.porcentaje, 'aria-label': s.subtema });
     }
@@ -457,9 +457,8 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
     if (weakTopics.length) {
       const taskBtn = el('button', `Agregar ${weakTopics.length} tema(s) débil(es) a mi Plan de Estudio`, subCard, {
         type: 'button',
-        className: 'btn-secondary btn-compact',
+        className: 'btn-secondary btn-compact u-mt-12',
         id: 'sim-add-weak-tasks',
-        style: 'margin-top:12px',
       });
       const taskStatus = el('p', '', subCard, { className: 'status-msg', role: 'status', 'aria-live': 'polite' });
       taskBtn.addEventListener('click', async () => {
@@ -493,17 +492,17 @@ function renderResults(container, sim, preguntas, result, elapsedSec, callbacks)
         className: item.acierto ? 'is-ok-sum' : 'is-err-sum',
       });
       const body = el('div', null, det, { className: 'accordion-body' });
-      if (q?.enunciado) el('p', q.enunciado, body, { style: 'font-weight:600' });
+      if (q?.enunciado) el('p', q.enunciado, body, { className: 'u-bold' });
       const selTxt = q?.opciones?.[item.seleccion] ?? `Opción ${item.seleccion + 1}`;
       const corrTxt = q?.opciones?.[item.correcta] ?? `Opción ${item.correcta + 1}`;
       el('p', `Tu respuesta: ${String.fromCharCode(65 + item.seleccion)}. ${selTxt}`, body, { className: 'hint' });
       if (!item.acierto) {
         el('p', `Respuesta correcta: ${String.fromCharCode(65 + item.correcta)}. ${corrTxt}`, body, {
-          style: 'font-weight:600;color:var(--ok)',
+          className: 'sim-correct-answer',
         });
       }
       if (item.norma) el('span', `Norma: ${item.norma}`, body, { className: 'widget-badge' });
-      if (item.explicacion) el('p', item.explicacion, body, { style: 'margin-top:8px' });
+      if (item.explicacion) el('p', item.explicacion, body, { className: 'u-mt-8' });
     });
   }
 }

@@ -228,10 +228,15 @@ export async function renderSocialNetworkView({ flashMessage = '' } = {}) {
   const myHabit = { ...DEFAULT_HABIT_CONFIG, ...(habitRaw || {}) };
   const myEvalCount = results.filter((r) => r.usuarioId === api.profile.uid).length;
 
+  const DEMO_UID_SET = new Set(DEMO_COMMUNITY_PEERS.map((d) => d.uid));
+  const realActiveCount = profilesRaw.filter((p) => p?.uid && p.visible !== false).length;
+
   // Fusionar perfiles reales + perfiles guía cuando la comunidad recién arranca
   const mergedMap = new Map();
   for (const p of [...profilesRaw, ...DEMO_COMMUNITY_PEERS]) {
-    if (p?.uid && !mergedMap.has(p.uid)) mergedMap.set(p.uid, p);
+    if (p?.uid && !mergedMap.has(p.uid)) {
+      mergedMap.set(p.uid, { ...p, isReferencePeer: DEMO_UID_SET.has(p.uid) });
+    }
   }
   const allPeers = [...mergedMap.values()].filter((p) => p.uid !== api.profile.uid && p.visible !== false);
 
@@ -303,7 +308,12 @@ export async function renderSocialNetworkView({ flashMessage = '' } = {}) {
   const discoverHead = el('div', null, box, { className: 'training-toolbar u-mt-16' });
   const dLeft = el('div', null, discoverHead);
   el('h3', 'Compañeros sugeridos por afinidad CNSC', dLeft, { className: 'u-mb-0' });
-  el('span', 'Haz clic en cualquier perfil para ver su racha, insignias y agregarlo a tu círculo.', dLeft, { className: 'hint' });
+  el(
+    'span',
+    `${realActiveCount} miembro(s) registrado(s) activo(s) · ${DEMO_COMMUNITY_PEERS.length} perfiles guía CNSC de referencia.`,
+    dLeft,
+    { className: 'hint' }
+  );
 
   const searchIn = el('input', null, discoverHead, {
     id: 'social-peer-search',
@@ -403,6 +413,9 @@ export async function renderSocialNetworkView({ flashMessage = '' } = {}) {
       el('span', `${affinity.score}% afín`, head, { className: 'delta-pill is-up' });
 
       const badges = el('div', null, card, { className: 'badge-row u-mt-8' });
+      el('span', peer.isReferencePeer ? 'Perfil guía CNSC' : 'Miembro activo', badges, {
+        className: peer.isReferencePeer ? 'widget-badge' : 'status-pill is-ok',
+      });
       el('span', `Racha ${peer.rachaDias || 0}d`, badges, { className: 'widget-badge' });
       el('span', `${peer.evaluaciones || 0} eval.`, badges, { className: 'widget-badge' });
       el('span', affinity.reasons[0], badges, { className: 'status-pill is-info' });

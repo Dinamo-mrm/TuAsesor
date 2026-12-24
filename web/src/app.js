@@ -21,6 +21,7 @@ import {
   stopHabitScheduler,
 } from './features/habitNotifier.js';
 import { getMatchedPostulations } from './features/postulationsEngine.js';
+import { initPromo2027Modal, openPromo2027Modal } from './features/promoCourses2027.js';
 import { destroyPromoSimulator, initPromoSimulator } from './features/promoSimulator.js';
 import {
   destroyPublicDashboardWidgets,
@@ -52,8 +53,8 @@ import { api } from './services/api.js';
 const PROTECTED_VIEWS = {
   panel: 'Dashboard Ejecutivo',
   mio: 'Mi Dashboard',
-  entrenamiento: 'Entrenamiento',
-  pruebas: 'Pruebas CNSC',
+  entrenamiento: 'Entrenamiento y Pruebas',
+  pruebas: 'Entrenamiento y Pruebas',
   informes: 'Informes y PDCA',
   noticias: 'Postulaciones',
   habitos: 'Hábitos & Alertas',
@@ -457,6 +458,10 @@ function initGlobalSearch() {
     e.preventDefault();
     const q = input.value.trim().toLowerCase();
     if (!q) return;
+    if (/2027|proyecci|ofim[aá]tica|excel|archivo|redacci[oó]n|atenci[oó]n al cliente|estad[ií]stica/.test(q)) {
+      openPromo2027Modal({ force: true });
+      return;
+    }
     if (/pago|mercado|tienda|precio|pack|comprar|simo|hv/.test(q)) {
       if (api.user) {
         navigateTo('tienda');
@@ -597,7 +602,7 @@ function buildNavGroups(isLogged, isAdmin) {
         items: [
           { key: 'inicio', href: '#inicio', label: 'Inicio y Simuladores', icon: 'dashboard', badge: '11', pubTab: 'pub-panel-resumen' },
           { key: 'pub-3d', href: '#public-dash-tabs', label: 'Proyector 3D CNSC', icon: 'cube', badge: '3D', pubTab: 'pub-panel-proyector' },
-          { key: 'pub-tienda', href: '#public-dash-tabs', label: 'Tienda Mercado Pago', icon: 'bag', badge: '6', pubTab: 'pub-panel-tienda' },
+          { key: 'pub-tienda', href: '#public-dash-tabs', label: 'Tienda Mercado Pago', icon: 'bag', badge: '2', pubTab: 'pub-panel-tienda' },
           { key: 'pub-post', href: '#public-dash-tabs', label: 'Postulaciones CNSC', icon: 'bell', pubTab: 'pub-panel-postulaciones' },
         ],
       },
@@ -627,8 +632,7 @@ function buildNavGroups(isLogged, isAdmin) {
     principal.push({ key: 'mio', href: '#mio', label: 'Mi Dashboard', icon: 'dashboard' });
   }
   principal.push(
-    { key: 'entrenamiento', href: '#entrenamiento', label: 'Entrenamiento', icon: 'book', badge: '64' },
-    { key: 'pruebas', href: '#pruebas', label: 'Pruebas CNSC', icon: 'check' },
+    { key: 'entrenamiento', href: '#entrenamiento', label: 'Entrenamiento CNSC', icon: 'book', badge: '64' },
     { key: 'informes', href: '#informes', label: 'Informes y PDCA', icon: 'chart' }
   );
 
@@ -739,7 +743,7 @@ function updateNavAndHeader(activeView) {
     const grpEl = el('div', null, nav, { className: 'nav-group' });
     el('div', grp.title, grpEl, { className: 'sidebar-section-label' });
     for (const item of grp.items) {
-      const isCurrent = item.key === activeView;
+      const isCurrent = item.key === activeView || (item.key === 'entrenamiento' && activeView === 'pruebas');
       const a = el('a', null, grpEl, {
         href: item.href,
         className: isCurrent ? 'on' : '',
@@ -799,7 +803,7 @@ function updateNavAndHeader(activeView) {
     for (const grp of groups) {
       el('div', grp.title, drawerLinks, { className: 'drawer-group-label' });
       for (const item of grp.items) {
-        const isCurrent = item.key === activeView;
+        const isCurrent = item.key === activeView || (item.key === 'entrenamiento' && activeView === 'pruebas');
         const a = el('a', null, drawerLinks, {
           href: item.href,
           className: isCurrent ? 'on' : '',
@@ -982,6 +986,19 @@ async function renderRoute() {
     if (view === 'agenda') await renderAgendaView();
     if (view === 'informes') await renderInformesView();
     if (view === 'panel') await renderAdminView();
+    if (view === 'mio' || view === 'panel') {
+      setTimeout(() => {
+        if (api.user && (location.hash === '#mio' || location.hash === '#panel')) {
+          openPromo2027Modal({ isAccount: true });
+        }
+      }, 260);
+    }
+  } else if (view === 'inicio' && !shouldOpenLoginModal && !justLoggedOut) {
+    setTimeout(() => {
+      if (!api.user && (!location.hash || location.hash === '#inicio')) {
+        openPromo2027Modal({ isAccount: false });
+      }
+    }, 260);
   }
 }
 
@@ -997,6 +1014,7 @@ async function bootstrap() {
   initThemeToggle();
   initMobileDrawer();
   initLoginModal();
+  initPromo2027Modal();
   setGuestDiscoverHandler((reason) => {
     destino = '';
     openLoginModal({ reason });

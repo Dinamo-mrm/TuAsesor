@@ -151,6 +151,7 @@
       </form>
 
       <div class="header-actions">
+        <button id="promo-2027-trigger" type="button" class="btn-secondary btn-compact promo-2027-pill hide-mobile" data-open-promo-2027>Cursos 2027 · +10 pts</button>
         <a id="user-badge" href="#perfil" class="user-identity-chip" hidden aria-label="Abrir mi perfil y seguridad"></a>
         <button id="notif-trigger" type="button" popovertarget="notif-popover" class="btn-secondary btn-compact notif-bell-btn" aria-label="Alertas y novedades TuAsesorCM">
           <span class="notif-bell-icon" aria-hidden="true">🔔</span>
@@ -243,7 +244,7 @@
             </button>
             <button id="pub-dash-tab-tienda" type="button" role="tab" class="ta-tab-btn" aria-selected="false" aria-controls="pub-panel-tienda" data-tab-target="pub-panel-tienda" tabindex="-1">
               <span class="ta-tab-label">Tienda y Mercado Pago</span>
-              <span class="ta-tab-count">6</span>
+              <span class="ta-tab-count">2</span>
             </button>
             <button id="pub-dash-tab-postulaciones" type="button" role="tab" class="ta-tab-btn" aria-selected="false" aria-controls="pub-panel-postulaciones" data-tab-target="pub-panel-postulaciones" tabindex="-1">
               <span class="ta-tab-label">Postulaciones y Recursos</span>
@@ -532,7 +533,7 @@
       <div id="chat-chips" class="chat-chips" role="group" aria-label="Consultas frecuentes"></div>
       <form id="chat-form" class="chat-form">
         <label for="chat-input" class="visually-hidden">Escribe tu consulta</label>
-        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Ej. Tienda Mercado Pago, Drive o DIAN Día 1" enterkeyhint="send">
+        <input id="chat-input" name="mensaje" type="text" maxlength="500" placeholder="Cursos 2027, SIMO o Drive..." enterkeyhint="send">
         <button id="chat-send" type="submit" class="btn-compact">Enviar</button>
       </form>
     </div>
@@ -641,6 +642,22 @@
     </div>
     <p id="login-modal-subtitle" class="login-modal-subtitle">Ingresa con tu usuario o correo autorizado para acceder a tu panel, simulacros y acompañamiento.</p>
     <div id="login-box" class="login-modal-body"></div>
+  </dialog>
+
+  <!-- Ventana Flotante Promocional: Proyección de Cursos 2027 (+10 pts HV SIMO) -->
+  <dialog id="promo-2027-modal" class="app-dialog promo-2027-dialog" closedby="any" aria-labelledby="promo-2027-title">
+    <div class="promo-2027-head">
+      <div class="promo-2027-brand">
+        <div class="badge-pill promo-2027-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="promo-2027-kicker">Anuncio Oficial TuAsesorCM · Temporada de Concursos 2027</span>
+        </div>
+        <h1 id="promo-2027-title" class="promo-2027-title">Proyección de Cursos Certificables 2027 <em class="headline-accent is-inline">(+10 pts HV)</em></h1>
+        <p class="promo-2027-sub">Anticípate a las convocatorias CNSC 2027: <strong>17 programas de formación (1.050 horas certificables)</strong> diseñados para fortalecer tu perfil en SIMO y maximizar tu puntaje en Valoración de Antecedentes.</p>
+      </div>
+      <button id="promo-2027-close" type="button" class="btn-secondary btn-compact icon-close-btn promo-2027-close" aria-label="Cerrar ventana promocional Cursos 2027" autofocus>✕</button>
+    </div>
+    <div id="promo-2027-body" class="promo-2027-body"></div>
   </dialog>
 
   <!-- Panel Popover de Notificaciones (anclado implícitamente a #notif-trigger vía popovertarget) -->

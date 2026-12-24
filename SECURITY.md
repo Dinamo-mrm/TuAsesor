@@ -1,4 +1,7 @@
-# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (TuAsesorCM v4.4)
+# SECURITY.md — Política de Seguridad, Privacidad y Cumplimiento Google Play (TuAsesorCM v4.5)
+
+> [!NOTE]
+> **v4.5 Calificación Protegida en Firebase Spark (`/simulacros_retro` + `practicas_simulacro`, 23-dic-2026):** Reglas `firestore.rules` ampliadas y verificadas por `firestore-rules-author` (`--dry-run` + Emulator Exit 0): `/simulacros_retro/{simulacroId}` prohíbe `list` (`allow list: if false`, anti-scraping) y toda escritura cliente (`allow write: if false`), permitiendo `get` exclusivamente a `isAdminOrRoot() || puedePresentarPruebas()`; `/perfiles/{uid}/practicas_simulacro/{practicaId}` registra intentos *append-only* (`allow update: if false`) con validación estricta de 11 campos y purga en `eliminarCuentaYDatos`. `web/data/simulacros/` conserva `0` claves en cliente (`3.260` ítems auditados), `/claves` sigue bloqueada a estudiantes y `/resultados` permanece exclusiva de Cloud Functions v2.
 
 > [!NOTE]
 > **v4.4 Refinamiento UI/UX y Despliegue Spark `v20` (23-dic-2026):** Todas las mejoras visuales (CSS Subgrid, contraste `in oklab`, `.eval-context-tile` y `@media (forced-colors: active)`) preservan 100 % `CSP style-src 'self'` (`0` atributos `style=` en línea, `0` `innerHTML`, `0` PII en `localStorage`), Service Worker `tuasesor-shell-v20` y despliegue sincronizado de `firestore.rules` (`/perfiles/{uid}/evaluaciones_asesor` + `preferenciasWidget` Opt-In Ley 1581) en Firebase Spark.

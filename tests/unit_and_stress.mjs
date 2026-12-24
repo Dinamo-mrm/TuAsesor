@@ -29,6 +29,13 @@ import {
   suggestRubricFromAnalytics,
 } from '../web/src/features/advisorEvaluator.js';
 import { analyzeHvProfile, OFFICIAL_RESOURCES } from '../web/src/features/hvAnalyzer.js';
+import { CFG } from '../web/config.js';
+import {
+  answerLocalAssistant,
+  scoreDetailedQuizAnswers as scoreDetailedClient,
+  validateQuizPayload as validateQuizClient,
+} from '../web/src/core/guardrails.js';
+import { getTotalProjectedHours2027, PROYECCION_CURSOS_2027 } from '../web/src/features/promoCourses2027.js';
 import { getProfilePreferences } from '../web/src/services/api.js';
 import {
   buildTuAsesorEmbeddings,
@@ -505,6 +512,40 @@ await test('Panel de Evaluación del Asesorado (Rúbrica CNSC 6D, dictamen y pre
   for (const dim of RUBRICA_COMPETENCIAS) {
     assert.ok(suggested[dim.key] >= 1 && suggested[dim.key] <= 5, `Escala inválida en ${dim.key}`);
   }
+});
+
+await test('Proyección Cursos 2027 (17 programas · 1.050 h), Tienda 2 Paquetes Oficiales y Paridad Calificación Spark', () => {
+  assert.equal(PROYECCION_CURSOS_2027.length, 17);
+  assert.equal(getTotalProjectedHours2027(), 1050);
+  assert.ok(PROYECCION_CURSOS_2027.some((c) => c.programa.includes('OFIMÁTICA Y MANEJO DEL INTERNET') && c.horas === 220));
+  assert.ok(PROYECCION_CURSOS_2027.some((c) => c.programa.includes('UNIDADES ADMINISTRATIVAS') && c.horas === 120));
+
+  // Tienda Oficial: exactamente los 2 paquetes solicitados por el cliente
+  assert.equal(CFG.store.products.length, 2);
+  assert.equal(CFG.store.products[0].id, 'pack-simulacros-64');
+  assert.equal(CFG.store.products[1].id, 'acompanamiento-360-vip');
+
+  // Paridad de calificación detallada cliente (Spark Firestore) vs servidor (Cloud Functions)
+  const v = validateQuizClient({
+    simulacroId: 'simulacro_u01_ley909',
+    respuestas: [
+      { preguntaId: 'q1', seleccion: 1 },
+      { preguntaId: 'q2', seleccion: 0 },
+    ],
+  });
+  assert.equal(v.ok, true);
+  const clavesMap = new Map([
+    ['q1', { correcta: 1, norma: 'Ley 909/2004', explicacion: 'Carrera administrativa', subtema: 'Mérito' }],
+    ['q2', { correcta: 2, norma: 'Art. 125 C.P.', explicacion: 'Concurso público', subtema: 'Constitución' }],
+  ]);
+  const clientRes = scoreDetailedClient(v.respuestas, clavesMap);
+  const serverRes = scoreDetailedQuizAnswers(v.respuestas, clavesMap);
+  assert.deepEqual(clientRes, serverRes);
+
+  // Guardrail chatbot reconoce Cursos 2027 y módulo unificado de entrenamiento
+  const bot2027 = answerLocalAssistant('Quiero ver la proyección de cursos 2027');
+  assert.equal(bot2027.action, 'promo-2027');
+  assert.equal(answerDeterministicFAQ('Quiero presentar un simulacro o prueba').action, 'entrenamiento');
 });
 
 console.log(`ALL ${passed} UNIT & STRESS TESTS PASSED`);

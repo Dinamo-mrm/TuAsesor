@@ -6,7 +6,11 @@
  *  - Calificación, Chatbot Capa 2, Admin RBAC y Eliminación de Cuenta 100 % vía backend autenticado.
  */
 import { CFG } from '../../config.js';
-import { answerLocalAssistant } from '../core/guardrails.js';
+import {
+  answerLocalAssistant,
+  scoreDetailedQuizAnswers,
+  validateQuizPayload,
+} from '../core/guardrails.js';
 import { loadFirebaseRuntime } from './firebaseClient.js';
 
 const DEFAULT_PROFILE = (user) => ({
@@ -186,7 +190,10 @@ class TuAsesorApi {
       this.user = null;
       this.profile = null;
       try {
+        const keepAuthSeen = sessionStorage.getItem('ta_promo_2027_auth_seen');
         sessionStorage.clear();
+        sessionStorage.setItem('ta_promo_2027_guest_seen', '1');
+        if (keepAuthSeen) sessionStorage.setItem('ta_promo_2027_auth_seen', keepAuthSeen);
       } catch {
         // Ignorar si sessionStorage está restringido
       }
@@ -378,7 +385,95 @@ class TuAsesorApi {
 
   async submitQuiz(respuestas, simulacroId = null) {
     const payload = simulacroId ? { simulacroId, respuestas } : { respuestas };
-    return this._postProtected(`${CFG.apiBase}/calificar`, payload);
+    if (this.runtime?.mode === 'firebase' && !CFG.blazeFunctionsActive) {
+      return this._evaluateQuizSparkFirestore(payload);
+    }
+    try {
+      return await this._postProtected(`${CFG.apiBase}/calificar`, payload);
+    } catch (err) {
+      if (this.runtime?.mode === 'firebase' && /activación operativa/i.test(String(err?.message || ''))) {
+        return this._evaluateQuizSparkFirestore(payload);
+      }
+      throw err;
+    }
+  }
+
+  async _evaluateQuizSparkFirestore(rawPayload) {
+    if (!this.user || !this.profile) {
+      throw new Error('Inicia sesión para calificar tu simulacro.');
+    }
+    const isPrivileged = this.profile.rol === 'root' || this.profile.rol === 'admin';
+    if (!isPrivileged && !this.profile.puedePruebas) {
+      throw new Error('No tienes permiso habilitado para presentar pruebas.');
+    }
+    const validation = validateQuizPayload(rawPayload);
+    if (!validation.ok) {
+      throw new Error(validation.error);
+    }
+
+    const { db, fsMod } = this.runtime;
+    const bankId = validation.simulacroId || 'cnsc_base';
+    const bankSnap = await fsMod.getDoc(fsMod.doc(db, 'simulacros_retro', bankId));
+    if (!bankSnap.exists()) {
+      throw new Error('No se encontró el banco autorizado de retroalimentación para este simulacro.');
+    }
+
+    const bank = bankSnap.data() || {};
+    const clavesDetailMap = new Map();
+    for (const [qId, info] of Object.entries(bank.claves || {})) {
+      if (info && Number.isInteger(Number(info.correcta))) {
+        clavesDetailMap.set(qId, {
+          correcta: Number(info.correcta),
+          norma: String(info.norma || ''),
+          explicacion: String(info.explicacion || ''),
+          subtema: String(info.subtema || 'General'),
+        });
+      }
+    }
+
+    const { puntaje, total, porcentaje, nivelDesempeno, detalle, resumenSubtemas } = scoreDetailedQuizAnswers(
+      validation.respuestas,
+      clavesDetailMap
+    );
+    if (total === 0) {
+      throw new Error('No se encontraron claves válidas para las preguntas enviadas.');
+    }
+
+    const simulacroTitulo = String(bank.titulo || bankId).slice(0, 180);
+    const categoria = String(bank.categoria || 'Entrenamiento CNSC').slice(0, 80);
+    const usuarioNombre = String(this.profile.nombre || this.user.email || 'Aspirante').trim().slice(0, 120) || 'Aspirante';
+
+    let resultadoId = `spark-${Date.now()}`;
+    try {
+      const ref = await fsMod.addDoc(fsMod.collection(db, 'perfiles', this.user.uid, 'practicas_simulacro'), {
+        usuarioId: this.user.uid,
+        usuarioNombre,
+        simulacroId: bankId,
+        simulacroTitulo,
+        categoria,
+        puntaje,
+        total,
+        porcentaje,
+        nivelDesempeno: String(nivelDesempeno.nivel || 'En proceso').slice(0, 40),
+        modoCalificacion: 'spark_verificado',
+        creadoEn: fsMod.serverTimestamp(),
+      });
+      resultadoId = ref.id;
+    } catch {
+      // Mantiene la calificación y retroalimentación en pantalla aunque falle el guardado auxiliar
+    }
+
+    return {
+      resultadoId,
+      simulacroId: bankId,
+      simulacroTitulo,
+      puntaje,
+      total,
+      porcentaje,
+      nivelDesempeno,
+      resumenSubtemas,
+      detalle,
+    };
   }
 
   async loadTrainingCatalog() {
@@ -500,15 +595,58 @@ class TuAsesorApi {
           fsMod.orderBy('creadoEn', 'desc'),
           fsMod.limit(50)
         );
-    const snap = await fsMod.getDocs(q);
-    return snap.docs.map((d) => {
+
+    const normalizeDoc = (d) => {
       const data = d.data();
       return {
         id: d.id,
         ...data,
         creadoEn: data.creadoEn?.toDate ? data.creadoEn.toDate().toISOString() : data.creadoEn,
       };
-    });
+    };
+
+    const [officialSnap, sparkItems] = await Promise.all([
+      fsMod.getDocs(q).catch(() => ({ docs: [] })),
+      (async () => {
+        try {
+          if (!isAdmin) {
+            const pq = fsMod.query(
+              fsMod.collection(db, 'perfiles', this.user.uid, 'practicas_simulacro'),
+              fsMod.orderBy('creadoEn', 'desc'),
+              fsMod.limit(50)
+            );
+            const ps = await fsMod.getDocs(pq);
+            return ps.docs.map(normalizeDoc);
+          }
+          const usersSnap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, 'perfiles'), fsMod.limit(50)));
+          const visibleUids = usersSnap.docs
+            .filter((u) => this.profile?.rol === 'root' || u.data()?.rol !== 'root')
+            .map((u) => u.id);
+          const perUser = await Promise.all(
+            visibleUids.map(async (uid) => {
+              try {
+                const pq = fsMod.query(
+                  fsMod.collection(db, 'perfiles', uid, 'practicas_simulacro'),
+                  fsMod.orderBy('creadoEn', 'desc'),
+                  fsMod.limit(30)
+                );
+                const ps = await fsMod.getDocs(pq);
+                return ps.docs.map(normalizeDoc);
+              } catch {
+                return [];
+              }
+            })
+          );
+          return perUser.flat();
+        } catch {
+          return [];
+        }
+      })(),
+    ]);
+
+    const merged = [...officialSnap.docs.map(normalizeDoc), ...sparkItems];
+    merged.sort((a, b) => String(b.creadoEn || '').localeCompare(String(a.creadoEn || '')));
+    return merged;
   }
 
   async listAppointments() {
@@ -849,9 +987,18 @@ class TuAsesorApi {
   }
 
   async createMercadoPagoCheckout(order) {
-    // Si hay sesión, intenta generar preferencia en servidor (/api/pagos/mercadopago/preferencia);
-    // si opera en modo Spark sin Functions desplegadas, registra la orden segura en Firestore /pagos.
     if (this.user) {
+      if (this.runtime?.mode === 'firebase' && !CFG.blazeFunctionsActive) {
+        const created = await this.createPaymentOrder(order);
+        return {
+          id: created.id,
+          referencia: created.referencia,
+          estado: created.estado,
+          initPoint: order.mpLink || null,
+          checkoutLive: Boolean(order.mpLink),
+          source: 'firestore-order',
+        };
+      }
       try {
         const res = await this._postProtected(CFG.mercadoPago?.checkoutEndpoint || `${CFG.apiBase}/pagos/mercadopago/preferencia`, order);
         return { ...res, source: res.checkoutLive ? 'mercadopago-api' : 'server-order' };
